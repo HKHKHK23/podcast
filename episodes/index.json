@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "episodes": [
+  {
+   "id": "xy-sun-01-ai",
+   "json": "episodes/sun-01-ai.json",
+   "audio": "episodes/sun-01-ai.mp3",
+   "mime": "audio/mpeg",
+   "size": 3499500
+  },
+  {
+   "id": "xy-sun-02-invest",
+   "json": "episodes/sun-02-invest.json",
+   "audio": "episodes/sun-02-invest.mp3",
+   "mime": "audio/mpeg",
+   "size": 3210909
+  },
+  {
+   "id": "xy-sun-03-mind",
+   "json": "episodes/sun-03-mind.json",
+   "audio": "episodes/sun-03-mind.mp3",
+   "mime": "audio/mpeg",
+   "size": 3066688
+  }
+ ]
+}

@@ -234,7 +234,7 @@ textarea{min-height:8rem;resize:vertical;line-height:1.45}
 
 <script>
 'use strict';
-const APP_VERSION='1.0';
+const APP_VERSION='1.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
@@ -256,7 +256,7 @@ const DB={db:null,
  del:(s,k)=>DB.tx(s,'readwrite',o=>o.delete(k)),
  all:s=>DB.tx(s,'readonly',o=>o.getAll())};
 const EP=new Map();let KV={};
-const DEF={back:15,fwd:30,auto:true,key:'',model:'gemini-3.8-flash-tts',queue:[],last:null,speeds:{},vA:'',vB:'',gA:'Kore',gB:'Puck',engine:'speech'};
+const DEF={back:15,fwd:30,auto:true,key:'',model:'gemini-3.8-flash-tts',queue:[],last:null,speeds:{},vA:'',vB:'',gA:'Kore',gB:'Puck',engine:'speech',builtinGone:[]};
 async function kvSave(k,v){KV[k]=v;try{await DB.put('kv',v,k)}catch(e){toast('没存上：'+e.message)}}
 async function loadAll(){await DB.open();for(const e of await DB.all('ep'))EP.set(e.id,e);
  const keys=Object.keys(DEF);for(const k of keys){const v=await DB.get('kv',k);KV[k]=v===undefined?structuredClone(DEF[k]):v}
@@ -296,7 +296,7 @@ async function b64ToBlob(data,mime){if(data.startsWith('data:')){const i=data.in
  const bin=atob(data);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime||'audio/mpeg'})}
 function normEp(j){const e={id:j.id||uid(),v:1,show:j.show||'信源',title:j.title||'未命名',summary:j.summary||'',date:j.date||'',duration:+j.duration||0,
  names:j.names||{},chapters:(j.chapters||[]).map(c=>({title:c.title,t:c.t!=null?+c.t:null,seg:c.seg})),transcript:(j.transcript||[]).map(s=>({sp:s.sp||'A',text:s.text||'',t:s.t!=null?+s.t:null,d:s.d!=null?+s.d:null})),
- sources:j.sources||[],hasAudio:false,mode:'speech',pos:0,played:false,added:Date.now(),marks:[],voices:j.voices||null};
+ sources:j.sources||[],hasAudio:false,mode:'speech',pos:0,played:false,added:Date.now(),marks:[],voices:j.voices||null,builtin:!!j.builtin};
  return e}
 async function importFiles(files){
  const groups=new Map();for(const f of files){const b=baseName(f.name);if(!groups.has(b))groups.set(b,[]);groups.get(b).push(f)}
@@ -319,6 +319,19 @@ async function importFiles(files){
  renderLib();toast(bad.length?`导入 ${n} 集；${bad.length} 个失败：${bad[0]}`:`导入 ${n} 集`);
 }
 
+/* ---------- built-in episodes: shipped with the site, loaded on first open ---------- */
+async function preloadBuiltin(){
+ let idx;try{const r=await fetch('episodes/index.json',{cache:'no-store'});if(!r.ok)return;idx=await r.json()}catch(e){return}
+ const gone=new Set(KV.builtinGone||[]);const todo=(idx.episodes||[]).filter(it=>!EP.has(it.id)&&!gone.has(it.id));if(!todo.length)return;
+ if(!EP.size)$('#libBody').innerHTML='<div class="empty"><b>正在放入节目…</b>第一次打开要下载 '+todo.length+' 期音频，稍等。</div>';
+ let n=0;
+ for(const it of todo){
+  try{const [jr,ar]=await Promise.all([fetch(it.json),fetch(it.audio)]);if(!jr.ok||!ar.ok)continue;
+   const e=normEp(await jr.json());e.builtin=true;const blob=new Blob([await ar.arrayBuffer()],{type:it.mime||'audio/mpeg'});
+   await DB.put('audio',blob,e.id);e.hasAudio=true;e.mode='audio';e.size=blob.size;await saveEp(e);n++;renderLib()}catch(err){}
+ }
+ renderLib();if(n)toast(`放好 ${n} 期节目，点开就能听`);
+}
 /* ---------- player ---------- */
 const au=$('#au');
 const SP={on:false,i:0,start:0,off:0,tok:0,rate:1,
@@ -440,7 +453,7 @@ function epMenu(id){const e=EP.get(id);if(!e)return;const inQ=KV.queue.includes(
   else if(k==='pl'){e.played=!e.played;if(e.played)e.pos=0;saveEp(e)}
   else if(k==='ex')exportEp(e);
   else if(k==='del'){if(PL.ep&&PL.ep.id===id){PL.pause(true);PL.ep=null;au.removeAttribute('src');$('#mini').classList.add('hidden');closeSheet('#player')}
-   EP.delete(id);await DB.del('ep',id);await DB.del('audio',id);KV.queue=KV.queue.filter(x=>x!==id);kvSave('queue',KV.queue);toast('已删除')}
+   if(EP.get(id)?.builtin)kvSave('builtinGone',[...new Set([...(KV.builtinGone||[]),id])]);EP.delete(id);await DB.del('ep',id);await DB.del('audio',id);KV.queue=KV.queue.filter(x=>x!==id);kvSave('queue',KV.queue);toast('已删除')}
   renderLib()}}
 async function exportEp(e){const blob=e.hasAudio?await DB.get('audio',e.id):null;const out={...e};delete out.pos;delete out.played;delete out.marks;delete out.hasAudio;delete out.mode;delete out.added;delete out.lastPlayed;delete out.size;
  if(blob){out.audioMime=blob.type||'audio/mpeg';out.audioData=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)})}
@@ -611,7 +624,7 @@ $('#sTest').onclick=async()=>{const s=$('#sTestStat');s.className='stat';if(!KV.
 $('#sPersist').parentElement.onclick=async()=>{if(navigator.storage&&navigator.storage.persist){await navigator.storage.persist();renderSettings()}};
 $('#sClearPlayed').onclick=async ev=>{const b=ev.currentTarget;const played=[...EP.values()].filter(e=>e.played&&!(PL.ep&&PL.ep.id===e.id));if(!played.length){toast('没有已听完的节目');return}
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.querySelector('span').textContent=`再点一次，删除 ${played.length} 集`;setTimeout(()=>{b.dataset.sure='';b.querySelector('span').textContent='删除已听完的节目'},4000);return}
- for(const e of played){EP.delete(e.id);await DB.del('ep',e.id);await DB.del('audio',e.id)}KV.queue=KV.queue.filter(x=>EP.has(x));kvSave('queue',KV.queue);b.dataset.sure='';b.querySelector('span').textContent='删除已听完的节目';toast(`已删除 ${played.length} 集`);renderLib();renderSettings()};
+ for(const e of played){if(e.builtin)KV.builtinGone=[...new Set([...(KV.builtinGone||[]),e.id])];EP.delete(e.id);await DB.del('ep',e.id);await DB.del('audio',e.id)}kvSave('builtinGone',KV.builtinGone||[]);KV.queue=KV.queue.filter(x=>EP.has(x));kvSave('queue',KV.queue);b.dataset.sure='';b.querySelector('span').textContent='删除已听完的节目';toast(`已删除 ${played.length} 集`);renderLib();renderSettings()};
 
 /* ---------- shell ---------- */
 document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
@@ -625,7 +638,8 @@ function maybeReload(){if(!pendingUpdate)return;if(PL.playing()||document.queryS
 (async()=>{try{await loadAll()}catch(err){$('#libBody').innerHTML='<div class="empty"><b>打不开本地存储</b>'+esc(err.message)+'</div>';return}
  ['mShow','mNameA','mNameB'].forEach(async id=>{const v=await DB.get('kv','make_'+id);if(v)$('#'+id).value=v});
  $('#mEngine').value=KV.engine||'speech';fillVoices();renderLib();
- if(KV.last&&EP.has(KV.last))PL.load(KV.last,false)})();
+ if(KV.last&&EP.has(KV.last))PL.load(KV.last,false);
+ preloadBuiltin()})();
 window.__xy={parseScript,PL,EP,KV,importFiles,DB,speakable};
 </script>
 </body>
