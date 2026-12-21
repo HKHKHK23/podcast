@@ -57,7 +57,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 #quiz{padding:.3rem 0 .6rem;max-height:54vh;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:.3rem}
 #quiz p{margin:0 0 .7rem;font-weight:600;font-size:1.08rem;line-height:1.45}
 #quiz .o{display:flex;gap:.7rem;align-items:center;width:100%;min-height:3rem;padding:.6rem .9rem;margin:.45rem 0;background:var(--bg);border:2px solid transparent;border-radius:.8rem;line-height:1.4}
-#quiz .o em{font-style:normal;font-weight:600;color:var(--on);width:1.1rem;flex:none}
+#quiz .o em{font-style:normal;font-weight:600;color:var(--on);width:1.2rem;flex:none}#quiz .o svg{width:1.2rem;height:1.2rem;display:block}
 #quiz .o.yes{border-color:var(--ok)}#quiz .o.yes em{color:var(--ok)}#quiz .o.no{border-color:var(--no)}#quiz .o.no em{color:var(--no)}
 #quiz .why{font-weight:400;font-size:.95rem;margin:.7rem 0 0}#quiz .why b{color:var(--ok)}#quiz .why b.x{color:var(--no)}
 #quiz .foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--sub);font-size:.85rem}
@@ -86,7 +86,7 @@ const VERSION='2.1',AUDIO='xy-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-const ICON={done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="听完了"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>'};
+const ICON={no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="听完了"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let eps=store.get('eps',[]),pos=store.get('pos',{}),rate=store.get('rate',1),ep=null,doc=null,now=-1;
 
@@ -146,7 +146,7 @@ function quiz(){const Q=doc?.quiz||[],t=au.currentTime,L=$('left');if(L&&qi>=0)L
  $('quiz').dataset.s=i+'|'+pick+'|'+told;$('quiz').hidden=i<0;if(ep)$('dots').innerHTML=dots(ep,got);if(i<0)return;
  const q=Q[i],open=pick!==null||told;
  const ok=pick===q.answer;
- $('quiz').innerHTML=`<p>${esc(q.q)}</p>`+q.options.map((o,k)=>`<button class="o${open&&k===q.answer?' yes':k===pick?' no':''}" data-k="${k}"${open?' disabled':''}><em>${open&&k===q.answer?'✓':k===pick?'✕':'ABCD'[k]}</em>${esc(o)}</button>`).join('')+
+ $('quiz').innerHTML=`<p>${esc(q.q)}</p>`+q.options.map((o,k)=>`<button class="o${open&&k===q.answer?' yes':k===pick?' no':''}" data-k="${k}"${open?' disabled':''}><em>${open&&k===q.answer?ICON.done:k===pick?ICON.no:(k+1)}</em>${esc(o)}</button>`).join('')+
   (open?`<div class="why">${pick===null?'':ok?'<b>答对了。</b>':'<b class="x">答错了。</b>'}${esc(q.explain)}</div><div class="foot">${pick!==null&&!ok?'<button class="go" data-go="again">重听这一段</button>':'<span></span>'}<button class="go" data-go="end">接着听</button></div>`
   :'<div id="left"></div><div class="foot"><span>不点也行，一会儿会念答案</span><button class="go" data-go="end">跳过</button></div>')}
 $('quiz').onclick=e=>{const b=e.target.closest('button'),q=doc?.quiz?.[qi];if(!b||!q)return;
@@ -160,7 +160,7 @@ const clean=t=>t.replace(/\[[\d\s,，、]+\]/g,'');
 function times(){const L=doc.transcript;if(L.every(s=>s.t!=null))return L.map(s=>s.t);const n=L.map(s=>clean(s.text).length),all=n.reduce((a,b)=>a+b,0)||1;let k=0;return n.map(x=>{const t=k/all*dur();k+=x;return t})}
 function renderText(){if(!doc){$('body').innerHTML='<p class="msg">文稿没取到，检查网络。</p>';return}
  const ch=new Map((doc.chapters||[]).map(c=>[c.seg,c.title]));
- $('body').innerHTML=`<h2>${esc(doc.title)}</h2>`+doc.transcript.map((s,i)=>(ch.has(i)?`<h3>${esc(ch.get(i))}</h3>`:'')+`<button class="line${s.sp==='B'?' b':''}" data-i="${i}">${esc(s.text)}</button>`+(doc.quiz||[]).filter(q=>q.seg===i).map(q=>`<div class="ask">${esc(q.q)}<br>${q.options.map((o,k)=>'ABCD'[k]+'　'+esc(o)).join('<br>')}<details><summary>看答案</summary>${'ABCD'[q.answer]}。${esc(q.explain)}</details></div>`).join('')).join('')+
+ $('body').innerHTML=`<h2>${esc(doc.title)}</h2>`+doc.transcript.map((s,i)=>(ch.has(i)?`<h3>${esc(ch.get(i))}</h3>`:'')+`<button class="line${s.sp==='B'?' b':''}" data-i="${i}">${esc(s.text)}</button>`+(doc.quiz||[]).filter(q=>q.seg===i).map(q=>`<div class="ask">${esc(q.q)}<br>${q.options.map((o,k)=>(k+1)+'　'+esc(o)).join('<br>')}<details><summary>看答案</summary>${(q.answer+1)}。${esc(q.explain)}</details></div>`).join('')).join('')+
  (doc.sources?.length?'<h3>来源</h3><ol>'+doc.sources.map(s=>`<li value="${+s.n}">${/^https?:/.test(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`:esc(s.title)}<small>${esc([s.date,s.note].filter(Boolean).join(' · '))}</small></li>`).join('')+'</ol>':'');now=-1;follow(true)}
 function follow(jump){if(!doc||$('text').hidden)return;const i=times().findLastIndex(t=>t<=au.currentTime+.05);if(i===now)return;now=i;document.querySelector('.line.now')?.classList.remove('now');
  const l=document.querySelector(`.line[data-i="${i}"]`);if(l){l.classList.add('now');if(jump||!au.paused)l.scrollIntoView({block:'center',behavior:jump?'auto':'smooth'})}}

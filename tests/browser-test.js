@@ -9,19 +9,19 @@ function serve(st){return new Promise(res=>{const s=http.createServer((q,r)=>{le
  const m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');if(m){const a=+m[1],z=m[2]?+m[2]:b.length-1;r.writeHead(206,{...h,'content-range':`bytes ${a}-${z}/${b.length}`});return r.end(b.subarray(a,z+1))}
  r.writeHead(200,h);r.end(b)});s.listen(0,()=>res({url:`http://127.0.0.1:${s.address().port}/`,close:()=>s.close()}))})}
 const phone={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true};
-const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes;
+const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes.filter(e=>e.show==='孙宇晨');const ALL=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes;
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  const open=async(st,o={})=>{const s=await serve(st);const ctx=await b.newContext({...phone,...o});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));return{s,ctx,p}};
  const rows=(p,n)=>p.waitForFunction(n=>document.querySelectorAll('.ep').length===n,n,{timeout:20000});
  const saved=(p,n)=>p.waitForFunction(async n=>(await(await caches.open('xy-audio')).keys()).filter(k=>k.url.includes('.mp3')).length===n,n,{timeout:20000});
  const plays=(p,d)=>p.waitForFunction(d=>{const a=document.getElementById('au');return a.currentTime>1&&!a.paused&&(!d||Math.abs(a.duration-d)<1.5)},d,{timeout:9000}).then(()=>true,()=>false);
- const N=IDS.length,tm=p=>p.evaluate(()=>document.getElementById('au').currentTime);
+ const N=ALL.length,tm=p=>p.evaluate(()=>document.getElementById('au').currentTime);
  await Promise.all([
  (async()=>{ // 新手机
   const{s,p,ctx}=await open({root:NEW});await p.goto(s.url);await rows(p,N);ok(true,`打开列出 ${N} 期`);await p.screenshot({path:out+'/list.png'});
   ok(await p.evaluate(()=>!document.querySelector('textarea,select,input:not([type=range])')),'网页里没有任何生成或填写功能');
-  for(const it of IDS){await p.tap(`.ep[data-id="${it.id}"]`);ok(await plays(p,it.duration),'点一下就播 '+it.id)}
+  for(const it of [...ALL.filter(e=>e.show!=='孙宇晨'),...IDS]){await p.tap(`.ep[data-id="${it.id}"]`);ok(await plays(p,it.duration),'点一下就播 '+it.id)}
   await p.screenshot({path:out+'/playing.png'});
   const box=await p.evaluate(()=>[...document.querySelectorAll('.ep,.ctl button')].every(b=>b.getBoundingClientRect().height>=44));ok(box,'按钮都够大（44 像素以上）');
   await p.tap('#play');ok(await p.evaluate(()=>document.getElementById('au').paused),'暂停');await p.tap('#play');
@@ -42,8 +42,8 @@ const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes;
   await p.tap('.ep');await plays(p);ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320 宽不溢出');await p.screenshot({path:out+'/dark.png'});s.close()})(),
  (async()=>{ // 中途的题、分档、自动接下一集
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true,filter:f=>!f.includes('.git')});const ix=dir+'/episodes/index.json',J=JSON.parse(fs.readFileSync(ix));
-  for(const n of[2,1])J.episodes.push({...J.episodes[0],id:'ai-0'+n,show:'AI 基础',n,title:'测试第 '+n+' 集',date:'2026-12-2'+n});fs.writeFileSync(ix,JSON.stringify(J));
-  const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,N+2);
+  J.episodes=J.episodes.filter(e=>e.show==='孙宇晨');const S=J.episodes.length;for(const n of[2,1])J.episodes.push({...J.episodes.find(e=>e.id==='xy-sun-01-ai'),id:'ai-0'+n,show:'AI 基础',n,title:'测试第 '+n+' 集',date:'2026-12-2'+n});fs.writeFileSync(ix,JSON.stringify(J));
+  const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,S+2);
   ok(await p.evaluate(()=>[...document.querySelectorAll('.show')].map(x=>x.firstChild.data).sort().join())===['AI 基础','孙宇晨'].sort().join(),'两档节目分开列');
   ok(await p.evaluate(()=>[...document.querySelectorAll('.ep')].map(x=>x.dataset.id).filter(x=>x.startsWith('ai')).join())==='ai-01,ai-02','有集数的从第 1 集排起');await p.screenshot({path:out+'/groups.png'});
   const Q=JSON.parse(fs.readFileSync(dir+'/episodes/sun-01-ai.json')).quiz,at=t=>p.evaluate(t=>{au.currentTime=t},t),card=()=>p.locator('#quiz').isVisible(),near=async t=>Math.abs(await tm(p)-t)<1.6;
@@ -60,7 +60,7 @@ const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes;
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  OLD&&(async()=>{const st={root:OLD};const{s,p}=await open(st);await p.goto(s.url);await p.waitForFunction(()=>window.__xy&&[...__xy.EP.values()].filter(e=>e.hasAudio).length===4,null,{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker.controller);
   st.root=NEW;await p.reload().catch(()=>{});await rows(p,N);await p.waitForTimeout(800);ok(true,'装过旧版的手机打开一次就换成新版');ok(!p.errs.length,'没有报错 '+p.errs.join());
-  ok(await p.evaluate(async()=>!(await indexedDB.databases()).some(d=>d.name==='xinyuan')),'旧数据清掉');s.close()})(),
+  ok(await p.waitForFunction(async()=>!(await indexedDB.databases()).some(d=>d.name==='xinyuan'),null,{timeout:8000}).then(()=>true,()=>false),'旧数据清掉');s.close()})(),
  process.env.API&&(async()=>{ // MCP 收进来的节目
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true,filter:f=>!f.includes('.git')});const h=dir+'/index.html';fs.writeFileSync(h,fs.readFileSync(h,'utf8').replace(/const FEEDS=\[.*\];/,`const FEEDS=['episodes/index.json','${process.env.API}/index.json'];`));
   const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,N+1);ok(true,'MCP 发布的节目出现在列表');await p.tap('.ep[data-id="test-ep"]');ok(await plays(p),'能播');await p.tap('#name');ok(await p.locator('.line').count()>10,'文稿能看');ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),

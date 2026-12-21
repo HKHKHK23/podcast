@@ -68,6 +68,9 @@ def parse_script(txt):
                 s["note"] = " · ".join(rest)
                 ep["sources"].append(s)
             continue
+        m = re.match(r"^[~～]\s*(\d+)$", l)
+        if m and ep["transcript"]:  # 留白几秒，让听的人自己说一遍
+            ep["transcript"][-1]["hold"] = int(m.group(1)); continue
         m = re.match(r"^[?？]\s*(.+)", l)
         if m:  # 中途的选择题，插在上一句之后
             ep["quiz"].append({"seg": len(ep["transcript"]) - 1, "q": m.group(1), "options": [], "answer": -1, "explain": ""}); continue
@@ -164,6 +167,16 @@ class VoxCPM:
         return resample(np.asarray(self.m.generate(text=text, cfg_value=2.0, inference_timesteps=10, **kw), dtype=np.float32), self.sr)
 
 
+def chime(sec):
+    """留白，开头和结尾各一声轻提示音，让人知道没断。"""
+    g = np.zeros(int(sec * SR), np.float32)
+    n = int(0.16 * SR)
+    for at, f in ((0.3, 660), (sec - 0.5, 880)):
+        i = int(at * SR)
+        g[i:i + n] += (0.12 * np.sin(2 * np.pi * f * np.arange(n) / SR) * np.hanning(n)).astype(np.float32)
+    return g
+
+
 def split_long(text, limit=180):
     if len(text) <= limit:
         return [text]
@@ -243,13 +256,15 @@ def main():
         s["t"] = round(t, 2)
         s["d"] = add(s["text"], s["sp"])
         prev = s["sp"]
+        if s.get("hold"):
+            pieces.append(chime(s["hold"])); t += s["hold"]
         for q in [q for q in ep["quiz"] if q["seg"] == i]:
             rest(0.8); q["t_q"] = round(t, 2)
-            add("考你一下。" + q["q"], "A")
+            add("来，选一选。" + q["q"], "A")
             for k, o in enumerate(q["options"]):
-                rest(0.35); add(f"{'ABCD'[k]}，{o}。", "A")
-            q["t_wait"] = round(t, 2); rest(THINK); q["t_ans"] = round(t, 2)
-            add(f"答案是 {'ABCD'[q['answer']]}。{q['explain']}", "A")
+                rest(0.35); add(f"选{'一二三四'[k]}，{o}。", "B")
+            q["t_wait"] = round(t, 2); pieces.append(chime(THINK)); t += THINK; q["t_ans"] = round(t, 2)
+            add(f"答案是{'一二三四'[q['answer']]}，{q['options'][q['answer']]}。{q['explain']}", "A")
             rest(0.5); q["t_end"] = round(t, 2); prev = None
         print(f"\r{i + 1}/{n}  {t / 60:.1f} 分钟", end="", flush=True)
     print()
