@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>选声音</title>
+<style>:root{--bg:#f4f3f8;--card:#fff;--text:#17142a;--sub:#625d76;--on:#5a3fd0;color-scheme:light dark}@media (prefers-color-scheme:dark){:root{--bg:#0f0d1c;--card:#1c1931;--text:#f1eff8;--sub:#a9a4bf;--on:#a898ff}}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;line-height:1.55}
+main{max-width:38rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 1rem) 1rem 3rem}a{color:var(--on);font-weight:600;text-decoration:none;display:inline-block;min-height:2.8rem;line-height:2.8rem}h1{font-size:1.8rem;margin:0}
+section{background:var(--card);border-radius:1rem;padding:1rem 1.1rem;margin:1rem 0}h2{font-size:1.1rem;margin:0}p{margin:.2rem 0 .8rem;color:var(--sub);font-size:.92rem}audio{width:100%;display:block}</style></head>
+<body><main><a href="./">‹ 返回列表</a><h1>选声音</h1><p>三个念的是同一段稿，约 50 秒，直接比声音。告诉 Claude「用 1」「用 2」或「用 3」就行。</p>
+<section><h2>1　VoxCPM2</h2><p>本机模型生成，免费。</p><audio controls preload="metadata" src="voices/1.mp3"></audio></section>
+<section><h2>2　CosyVoice3</h2><p>本机模型生成，免费。</p><audio controls preload="metadata" src="voices/2.mp3"></audio></section>
+<section><h2>3　现在用的 Edge</h2><p>放在这里对照。</p><audio controls preload="metadata" src="voices/3.mp3"></audio></section>
+</main><script>document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>a!==e.target&&a.pause()),true)</script></body></html>

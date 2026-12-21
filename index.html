@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f3f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0d1c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="信源">
@@ -12,30 +12,41 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>信源</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--text:#1a1a1c;--sub:#6d6c70;--line:rgba(0,0,0,.1);--on:#c2334d;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#111113;--card:#1d1d20;--text:#f2f1ee;--sub:#a09fa5;--line:rgba(255,255,255,.13);--on:#ff7d92}}
+:root{--bg:#f4f3f8;--card:#fff;--text:#17142a;--sub:#625d76;--line:#dedbe8;--on:#5a3fd0;--onfg:#fff;--ok:#1c7048;--no:#b8234f;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0d1c;--card:#1c1931;--text:#f1eff8;--sub:#a9a4bf;--line:#353050;--on:#a898ff;--onfg:#17142a;--ok:#6fd6a2;--no:#ff86a6}}
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;line-height:1.5}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-offset:2px;border-radius:.4rem}
-main{max-width:38rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 1.2rem) 1.2rem calc(env(safe-area-inset-bottom) + 11rem)}
-h1{font-size:1.7rem;margin:0 0 .6rem}
-.ep{display:block;width:100%;padding:1rem 0;border-bottom:1px solid var(--line)}
-.ep b{display:block;font-size:1.08rem;line-height:1.4}
-.ep span{color:var(--sub);font-size:.85rem}
-.ep.on b{color:var(--on)}
+main{max-width:38rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 1.4rem) 1rem calc(env(safe-area-inset-bottom) + 13rem)}
+h1{font-size:2rem;line-height:1.2;margin:0 .2rem;letter-spacing:.02em}
+h2.show{display:flex;justify-content:space-between;align-items:baseline;font-size:1.15rem;margin:1.7rem .2rem .6rem}h2.show span{font-size:.82rem;font-weight:400;color:var(--sub)}
+.eps{background:var(--card);border-radius:1rem;overflow:hidden}
+.ep{display:grid;grid-template-columns:1.6rem 1fr;column-gap:.7rem;width:100%;padding:.9rem 1rem .95rem .8rem}
+.ep+.ep{border-top:1px solid var(--line)}
+.ep svg{width:1.6rem;height:1.6rem;color:var(--on)}
+.ep b{display:block;font-size:1.02rem;line-height:1.4}
+.ep small{display:block;color:var(--sub);font-size:.82rem;margin-top:.1rem}
+.ep.done b{color:var(--sub);font-weight:500}.ep.on b{color:var(--on)}
+.tk{position:relative;display:block;height:3px;border-radius:2px;margin:.6rem .3rem .2rem 0;background:linear-gradient(to right,var(--on) var(--p,0%),var(--line) var(--p,0%))}
+.tk i,.sl i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--card);border:2px solid var(--sub);pointer-events:none}
+.tk i.r,.sl i.r{background:var(--ok);border-color:var(--ok)}.tk i.w,.sl i.w{border-color:var(--no)}
 .msg{color:var(--sub);padding:2rem 0}.msg button{color:var(--on);font-weight:600;padding:.5rem 0}
-#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:.7rem 1.2rem calc(env(safe-area-inset-bottom) + .7rem)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:1.2rem 1.2rem 0 0;box-shadow:0 -1px 0 var(--line),0 -8px 30px rgba(15,13,28,.1);padding:.8rem 1.1rem calc(env(safe-area-inset-bottom) + .5rem)}
 #bar>div{max-width:35.6rem;margin:0 auto}
-#name{display:block;width:100%;font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.8rem}
-#name i{font-style:normal;color:var(--on);margin-right:.5rem}
-#seek{width:100%;margin:.2rem 0 0;accent-color:var(--on)}
+#name{display:flex;gap:.8rem;align-items:center;justify-content:space-between;width:100%;min-height:2.75rem;font-weight:600;font-size:.98rem}
+#name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#name i{flex:none;font-style:normal;font-size:.88rem;color:var(--on);background:color-mix(in srgb,var(--on) 12%,transparent);padding:.3rem .8rem;border-radius:2rem}
+.sl{position:relative;height:1.9rem;margin-top:.2rem}
+#seek{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:linear-gradient(to right,var(--on) var(--p,0%),var(--line) var(--p,0%)) center/calc(100% - 4px) 5px no-repeat}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--on);border:3px solid var(--card)}
+#seek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--on);border:3px solid var(--card)}
 .time{display:flex;justify-content:space-between;color:var(--sub);font-size:.75rem;font-variant-numeric:tabular-nums}
-.ctl{display:flex;align-items:center;justify-content:space-between}
-.ctl button{min-width:4rem;min-height:3rem;font-weight:600;font-size:.92rem;text-align:center}
-#play svg{width:2.6rem;height:2.6rem;display:block;margin:auto}
-#text{position:fixed;inset:0 0 auto 0;height:100%;background:var(--bg);overflow:auto;padding:0 1.2rem calc(env(safe-area-inset-bottom) + 11rem);-webkit-overflow-scrolling:touch}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:.1rem}
+.ctl button{min-width:4.4rem;min-height:3rem;font-weight:600;font-size:.95rem;text-align:center;white-space:nowrap}
+#play{min-width:3.7rem;width:3.7rem;height:3.7rem;border-radius:50%;background:var(--on);color:var(--onfg)}
+#play svg{width:2rem;height:2rem;display:block;margin:auto}
+#text{position:fixed;inset:0 0 auto 0;height:100%;background:var(--bg);overflow:auto;padding:0 1.2rem calc(env(safe-area-inset-bottom) + 13rem);-webkit-overflow-scrolling:touch}
 #text>div{max-width:35.6rem;margin:0 auto}
 #close{position:sticky;top:0;display:block;width:100%;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0;min-height:calc(env(safe-area-inset-top) + 3.2rem);color:var(--on);font-weight:600}
 #text h2{font-size:1.3rem;margin:.4rem 0}#text h3{font-size:.95rem;margin:1.6rem 0 .4rem;color:var(--sub)}
@@ -43,6 +54,16 @@ h1{font-size:1.7rem;margin:0 0 .6rem}
 #text .line.b{padding-left:1rem;color:color-mix(in srgb,var(--text) 78%,var(--bg))}
 #text .line.now{color:var(--on)}
 #text li{margin:.5rem 0;font-size:.88rem;word-break:break-word}#text li a{color:inherit}#text small{color:var(--sub);display:block}
+#quiz{padding:.3rem 0 .6rem;max-height:54vh;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:.3rem}
+#quiz p{margin:0 0 .7rem;font-weight:600;font-size:1.08rem;line-height:1.45}
+#quiz .o{display:flex;gap:.7rem;align-items:center;width:100%;min-height:3rem;padding:.6rem .9rem;margin:.45rem 0;background:var(--bg);border:2px solid transparent;border-radius:.8rem;line-height:1.4}
+#quiz .o em{font-style:normal;font-weight:600;color:var(--on);width:1.1rem;flex:none}
+#quiz .o.yes{border-color:var(--ok)}#quiz .o.yes em{color:var(--ok)}#quiz .o.no{border-color:var(--no)}#quiz .o.no em{color:var(--no)}
+#quiz .why{font-weight:400;font-size:.95rem;margin:.7rem 0 0}#quiz .why b{color:var(--ok)}#quiz .why b.x{color:var(--no)}
+#quiz .foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--sub);font-size:.85rem}
+#quiz .go{min-height:2.8rem;color:var(--on);font-weight:600;font-size:.95rem;white-space:nowrap}
+#left{height:3px;border-radius:2px;margin:.7rem 0 0;background:var(--on);transform-origin:left;transition:transform .3s linear}
+.ask{margin:.8rem 0;padding:.7rem .9rem;border-left:3px solid var(--line);color:var(--sub);font-size:.92rem}.ask summary{cursor:pointer;min-height:2.4rem;padding:.4rem 0;color:var(--on)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -50,8 +71,9 @@ h1{font-size:1.7rem;margin:0 0 .6rem}
 <main><h1>信源</h1><div id="list"><p class="msg">正在取节目…</p></div></main>
 <div id="text" hidden><div><button id="close">‹ 返回列表</button><div id="body"></div></div></div>
 <div id="bar" hidden><div>
+  <div id="quiz" hidden></div>
   <button id="name"></button>
-  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="进度">
+  <div class="sl"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="进度"><span id="dots"></span></div>
   <div class="time"><span id="cur">0:00</span><span id="rem"></span></div>
   <div class="ctl"><button id="back">退 15 秒</button><button id="play" aria-label="播放"></button><button id="rate" aria-label="速度">1×</button></div>
 </div></div>
@@ -60,65 +82,90 @@ h1{font-size:1.7rem;margin:0 0 .6rem}
 'use strict';
 // 节目来自两处：网页自带的 episodes/，和 MCP 接口收进来的（FEEDS 第二项，部署后填地址）
 const FEEDS=['episodes/index.json'];
-const VERSION='2.0',AUDIO='xy-audio';
+const VERSION='2.1',AUDIO='xy-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>'};
+const ICON={done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="听完了"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let eps=store.get('eps',[]),pos=store.get('pos',{}),rate=store.get('rate',1),ep=null,doc=null,now=-1;
 
 /* 列表 */
 function renderList(fail){
  if(!eps.length){$('list').innerHTML=`<p class="msg">${fail?'节目没取到，检查网络。<br><button id="retry">重试</button>':'还没有节目。'}</p>`;if(fail)$('retry').onclick=sync;return}
- $('list').innerHTML=eps.map(e=>{const p=pos[e.id],left=p&&p.rev===e.rev;const s=left&&p.done?'听完了':left&&p.t>5?`还剩 ${mmss(e.duration-p.t)}`:mmss(e.duration);
-  return `<button class="ep${ep&&ep.id===e.id?' on':''}" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><span>${esc(e.date)} · ${s}</span></button>`}).join('')}
+ const row=e=>{const p=pos[e.id],on=ep&&ep.id===e.id,done=p&&p.done&&!on;
+  const s=p&&p.done?'听完了':p&&p.t>5?`还剩 ${mmss(e.duration-p.t)}`:mmss(e.duration),q=p&&p.n?` · 答对 ${p.right}/${p.n} 题`:e.marks?.length&&!p?.t?` · ${e.marks.length} 道题`:'';
+  return `<button class="ep${on?' on':''}${done?' done':''}" data-id="${esc(e.id)}">${done?ICON.done:on&&!au.paused?ICON.pause:ICON.play}<span><b>${esc(e.title)}</b><small>${e.n?`第 ${+e.n} 集`:esc(e.date)} · ${s}${q}</small><span class="tk" style="--p:${p?p.done?100:p.t/e.duration*100:0}%">${dots(e,p?.got)}</span></span></button>`};
+ $('list').innerHTML=[...new Set(eps.map(e=>e.show||'其他'))].map(g=>`<h2 class="show">${esc(g)}<span>${series(g).length} 期</span></h2><div class="eps">${series(g).map(row).join('')}</div>`).join('')}
+// 进度条上的小圆点是题目的位置，答过的变色
+const dots=(e,g={})=>(e.marks||[]).map((t,i)=>`<i style="left:${t/e.duration*100}%"${i in g?` class="${g[i]?'r':'w'}"`:''}></i>`).join('');
+// 同一档节目：有集数的从第 1 集排起，没有的新的在前
+const series=g=>{const l=eps.filter(e=>(e.show||'其他')===g);return l.every(e=>e.n)?l.sort((a,b)=>a.n-b.n):l};
 async function sync(){
  const got=await Promise.all(FEEDS.map(async f=>{const base=/^https:|^http:/.test(f)?f:location.href;const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw 0;
-  return (await r.json()).episodes.map(e=>({...e,json:new URL(e.json+'?r='+e.rev,base).href,audio:new URL(e.audio+'?r='+e.rev,base).href,feed:f}))}).map(p=>p.catch(()=>null)));
+  return (await r.json()).episodes.filter(e=>e&&/^[\w-]+$/.test(e.id)&&e.title&&e.json&&e.audio&&e.duration>0).map(e=>({...e,json:new URL(e.json+'?r='+e.rev,base).href,audio:new URL(e.audio+'?r='+e.rev,base).href,feed:f}))}).map(p=>p.catch(()=>null)));
  const bad=FEEDS.filter((f,i)=>!got[i]);
- eps=[...got.filter(Boolean).flat(),...eps.filter(e=>bad.includes(e.feed))].sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+ const seen=new Set();eps=[...got.filter(Boolean).flat(),...eps.filter(e=>bad.includes(e.feed))].filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>String(b.date+b.id).localeCompare(a.date+a.id));
  store.set('eps',eps);renderList(bad.length);if(!bad.length)keepOffline()}
-async function keepOffline(){ // 存到手机，断网也能听；sw.js 负责从这里取
- if(!window.caches)return;try{const c=await caches.open(AUDIO),want=new Set(eps.flatMap(e=>[e.audio,e.json]));
+async function keepOffline(){ // 没听完的存到手机（最多 30 期），断网也能听；听完的不再占空间。sw.js 负责从这里取
+ if(!window.caches)return;try{const c=await caches.open(AUDIO),keep=eps.filter(e=>!pos[e.id]?.done||e.id===ep?.id).slice(0,30),want=new Set(keep.flatMap(e=>[e.audio,e.json]));
   for(const k of await c.keys())if(!want.has(k.url))await c.delete(k);
   for(const u of want)if(!await c.match(u)){const r=await fetch(u);if(r.ok)await c.put(u,r)}}catch{}}
 
 /* 播放 */
-function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=-1;
- au.src=e.audio;au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];if(p&&p.rev===e.rev&&!p.done&&p.t>5)au.currentTime=p.t;
+function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=-1;got={...(!pos[id]?.done&&pos[id]?.got)};quiz();
+ au.src=e.audio;au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];if(p&&!p.done&&p.t>5)au.currentTime=Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2); // 换过配音就按比例接上
+
  if(play)au.play().catch(()=>{});
- store.set('last',id);$('bar').hidden=false;$('name').innerHTML=`<i>${$('text').hidden?'看文稿':'收起'}</i>`+esc(e.title);$('rate').textContent=rate+'×';renderList();ui();media();
- fetch(e.json).then(r=>r.json()).then(d=>{if(ep===e){doc=d;if(!$('text').hidden)renderText()}}).catch(()=>{})}
-function save(done){done=done||au.ended;if(!ep||!(done||au.currentTime))return;pos[ep.id]={t:done?0:au.currentTime,done:!!done,rev:ep.rev};store.set('pos',pos)}
+ store.set('last',id);$('bar').hidden=false;$('name').innerHTML=`<span>${esc(e.title)}</span><i>${$('text').hidden?'文稿':'收起'}</i>`;$('rate').textContent=rate+'×';renderList();ui();media();
+ fetch(e.json).then(r=>r.json()).then(d=>{if(ep===e){doc=d;ui();if(!$('text').hidden)renderText()}}).catch(()=>{})}
+function save(done){done=done||au.ended;if(!ep||!(done||au.currentTime))return;const g=Object.values(got);pos[ep.id]={t:done?0:au.currentTime,done:!!done,d:ep.duration,got,n:g.length,right:g.filter(Boolean).length};store.set('pos',pos)}
 const dur=()=>isFinite(au.duration)&&au.duration||(ep?ep.duration:0);
 const seek=t=>{au.currentTime=Math.max(0,Math.min(dur()-.3,t));ui()};
 let drag=false;
 function ui(){const t=au.currentTime,d=dur();$('play').innerHTML=au.paused?ICON.play:ICON.pause;$('play').setAttribute('aria-label',au.paused?'播放':'暂停');
- if(!drag){$('seek').value=d?t/d*1000:0;$('cur').textContent=mmss(t)}$('rem').textContent='-'+mmss(d-t);follow()}
-function media(){if(!('mediaSession' in navigator))return;const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:ep.title,artist:'信源',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+ if(!drag){$('seek').value=d?t/d*1000:0;$('seek').style.setProperty('--p',(d?t/d*100:0)+'%');$('cur').textContent=mmss(t)}
+ $('rem').textContent='-'+mmss(d-t);quiz();follow()}
+function media(){if(!('mediaSession' in navigator))return;const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:ep.title,artist:ep.show||'信源',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
  for(const[a,f]of Object.entries({play:()=>au.play(),pause:()=>au.pause(),seekbackward:()=>seek(au.currentTime-15),seekforward:()=>seek(au.currentTime+15),seekto:d=>seek(d.seekTime)}))try{m.setActionHandler(a,f)}catch{}}
 $('list').onclick=e=>{const b=e.target.closest('.ep');if(!b)return;if(ep&&ep.id===b.dataset.id)return au.paused?au.play():au.pause();load(b.dataset.id,true)};
 $('play').onclick=()=>au.paused?au.play():au.pause();$('back').onclick=()=>seek(au.currentTime-15);
 $('rate').onclick=()=>{rate={1:1.25,1.25:1.5,1.5:2}[rate]||1;au.playbackRate=au.defaultPlaybackRate=rate;store.set('rate',rate);$('rate').textContent=rate+'×'};
-$('seek').oninput=()=>{drag=true;$('cur').textContent=mmss($('seek').value/1000*dur())};$('seek').onchange=()=>{drag=false;seek($('seek').value/1000*dur())};
+$('seek').oninput=()=>{drag=true;$('seek').style.setProperty('--p',$('seek').value/10+'%');$('cur').textContent=mmss($('seek').value/1000*dur())};$('seek').onchange=()=>{drag=false;seek($('seek').value/1000*dur())};
 let last=0;au.ontimeupdate=()=>{ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
-au.onplay=au.onloadedmetadata=ui;au.onpause=()=>{ui();if(!au.ended){save();renderList()}};au.onended=()=>{save(true);renderList();ui()};
+au.onplay=()=>{ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{ui();if(!au.ended){save();renderList()}};au.onended=()=>{save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
 au.onerror=()=>{if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';ep=null};
 au.onseeked=()=>save();addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{if(ep)ui();sync()}});
+
+/* 中途的题：念题、留 8 秒、念答案都录在音频里，不点也照常往下走；点了就直接跳到讲解 */
+let qi=-1,pick=null,got={};
+function quiz(){const Q=doc?.quiz||[],t=au.currentTime,L=$('left');if(L&&qi>=0)L.style.transform=`scaleX(${Math.max(0,Math.min(1,(Q[qi].t_ans-t)/(Q[qi].t_ans-Q[qi].t_wait)))})`;
+ const i=Q.findIndex(q=>t>=q.t_q-.05&&t<q.t_end-.05),told=i>=0&&t>=Q[i].t_ans;
+ if(i!==qi){qi=i;pick=null}else if($('quiz').dataset.s===i+'|'+pick+'|'+told)return;
+ $('quiz').dataset.s=i+'|'+pick+'|'+told;$('quiz').hidden=i<0;if(ep)$('dots').innerHTML=dots(ep,got);if(i<0)return;
+ const q=Q[i],open=pick!==null||told;
+ const ok=pick===q.answer;
+ $('quiz').innerHTML=`<p>${esc(q.q)}</p>`+q.options.map((o,k)=>`<button class="o${open&&k===q.answer?' yes':k===pick?' no':''}" data-k="${k}"${open?' disabled':''}><em>${open&&k===q.answer?'✓':k===pick?'✕':'ABCD'[k]}</em>${esc(o)}</button>`).join('')+
+  (open?`<div class="why">${pick===null?'':ok?'<b>答对了。</b>':'<b class="x">答错了。</b>'}${esc(q.explain)}</div><div class="foot">${pick!==null&&!ok?'<button class="go" data-go="again">重听这一段</button>':'<span></span>'}<button class="go" data-go="end">接着听</button></div>`
+  :'<div id="left"></div><div class="foot"><span>不点也行，一会儿会念答案</span><button class="go" data-go="end">跳过</button></div>')}
+$('quiz').onclick=e=>{const b=e.target.closest('button'),q=doc?.quiz?.[qi];if(!b||!q)return;
+ if(b.dataset.k){pick=+b.dataset.k;if(!(qi in got))got[qi]=pick===q.answer;seek(q.t_ans+.01)}
+ else if(b.dataset.go==='end')seek(q.t_end+.01);
+ else{const from=qi?doc.quiz[qi-1].t_end:0;seek(Math.max(from,...(doc.chapters||[]).filter(c=>c.seg<=q.seg&&c.t!=null).map(c=>c.t)))}
+ au.play()};
 
 /* 文稿和来源 */
 const clean=t=>t.replace(/\[[\d\s,，、]+\]/g,'');
 function times(){const L=doc.transcript;if(L.every(s=>s.t!=null))return L.map(s=>s.t);const n=L.map(s=>clean(s.text).length),all=n.reduce((a,b)=>a+b,0)||1;let k=0;return n.map(x=>{const t=k/all*dur();k+=x;return t})}
 function renderText(){if(!doc){$('body').innerHTML='<p class="msg">文稿没取到，检查网络。</p>';return}
  const ch=new Map((doc.chapters||[]).map(c=>[c.seg,c.title]));
- $('body').innerHTML=`<h2>${esc(doc.title)}</h2>`+doc.transcript.map((s,i)=>(ch.has(i)?`<h3>${esc(ch.get(i))}</h3>`:'')+`<button class="line${s.sp==='B'?' b':''}" data-i="${i}">${esc(s.text)}</button>`).join('')+
+ $('body').innerHTML=`<h2>${esc(doc.title)}</h2>`+doc.transcript.map((s,i)=>(ch.has(i)?`<h3>${esc(ch.get(i))}</h3>`:'')+`<button class="line${s.sp==='B'?' b':''}" data-i="${i}">${esc(s.text)}</button>`+(doc.quiz||[]).filter(q=>q.seg===i).map(q=>`<div class="ask">${esc(q.q)}<br>${q.options.map((o,k)=>'ABCD'[k]+'　'+esc(o)).join('<br>')}<details><summary>看答案</summary>${'ABCD'[q.answer]}。${esc(q.explain)}</details></div>`).join('')).join('')+
  (doc.sources?.length?'<h3>来源</h3><ol>'+doc.sources.map(s=>`<li value="${+s.n}">${/^https?:/.test(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`:esc(s.title)}<small>${esc([s.date,s.note].filter(Boolean).join(' · '))}</small></li>`).join('')+'</ol>':'');now=-1;follow(true)}
 function follow(jump){if(!doc||$('text').hidden)return;const i=times().findLastIndex(t=>t<=au.currentTime+.05);if(i===now)return;now=i;document.querySelector('.line.now')?.classList.remove('now');
  const l=document.querySelector(`.line[data-i="${i}"]`);if(l){l.classList.add('now');if(jump||!au.paused)l.scrollIntoView({block:'center',behavior:jump?'auto':'smooth'})}}
 // 文稿页放进浏览历史：点「返回列表」、手机左滑、系统返回键都能回到列表
-const label=()=>{const i=$('name').querySelector('i');if(i)i.textContent=$('text').hidden?'看文稿':'收起'};
+const label=()=>{const i=$('name').querySelector('i');if(i)i.textContent=$('text').hidden?'文稿':'收起'};
 const shut=()=>{$('text').hidden=true;label();if(history.state?.text)history.back()};
 if(history.state?.text)history.replaceState(null,'');
 addEventListener('popstate',()=>{$('text').hidden=true;label()});

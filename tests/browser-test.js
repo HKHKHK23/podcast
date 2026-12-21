@@ -40,6 +40,24 @@ const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes;
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  (async()=>{const st={root:NEW,block:q=>/episodes/.test(q.url)};const{s,p}=await open(st,{viewport:{width:320,height:600},colorScheme:'dark'});await p.goto(s.url);await p.waitForSelector('#retry');st.block=null;await p.click('#retry');await rows(p,N);ok(true,'取不到有提示，重试成功');
   await p.tap('.ep');await plays(p);ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320 宽不溢出');await p.screenshot({path:out+'/dark.png'});s.close()})(),
+ (async()=>{ // 中途的题、分档、自动接下一集
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true,filter:f=>!f.includes('.git')});const ix=dir+'/episodes/index.json',J=JSON.parse(fs.readFileSync(ix));
+  for(const n of[2,1])J.episodes.push({...J.episodes[0],id:'ai-0'+n,show:'AI 基础',n,title:'测试第 '+n+' 集',date:'2026-12-2'+n});fs.writeFileSync(ix,JSON.stringify(J));
+  const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,N+2);
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.show')].map(x=>x.firstChild.data).sort().join())===['AI 基础','孙宇晨'].sort().join(),'两档节目分开列');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.ep')].map(x=>x.dataset.id).filter(x=>x.startsWith('ai')).join())==='ai-01,ai-02','有集数的从第 1 集排起');await p.screenshot({path:out+'/groups.png'});
+  const Q=JSON.parse(fs.readFileSync(dir+'/episodes/sun-01-ai.json')).quiz,at=t=>p.evaluate(t=>{au.currentTime=t},t),card=()=>p.locator('#quiz').isVisible(),near=async t=>Math.abs(await tm(p)-t)<1.6;
+  await p.tap('.ep[data-id="ai-01"]');await plays(p);ok(!await card(),'平时看不到题');
+  await at(Q[0].t_q-1);await p.waitForSelector('#quiz .o',{timeout:4000});ok(true,'到点才出题');await p.screenshot({path:out+'/quiz.png'});
+  ok(await p.evaluate(()=>{const r=document.getElementById('quiz').getBoundingClientRect();return r.top>=0&&[...document.querySelectorAll('#quiz .o,#quiz .go')].every(b=>b.getBoundingClientRect().height>=44)}),'题目整块在屏幕里，选项够大');
+  const wrong=(Q[0].answer+1)%Q[0].options.length;await p.tap(`#quiz .o[data-k="${wrong}"]`);await p.waitForSelector('#quiz .why');ok(/答错了/.test(await p.textContent('#quiz .why'))&&await near(Q[0].t_ans),'答错给解释并跳到讲解');await p.screenshot({path:out+'/quiz-wrong.png'});
+  await p.tap('[data-go=again]');await p.waitForTimeout(400);ok(await tm(p)<Q[0].t_q-5&&!await card(),'答错能重听这一段');
+  await at(Q[1].t_q+1);await p.waitForSelector('#quiz .o');await p.tap(`#quiz .o[data-k="${Q[1].answer}"]`);await p.waitForSelector('#quiz .why');ok(/答对了/.test(await p.textContent('#quiz .why')),'答对有提示');await p.tap('[data-go=end]');await p.waitForTimeout(400);ok(!await card()&&await near(Q[1].t_end),'接着听');
+  await at(Q[2].t_q+1);await p.waitForSelector('#quiz .o');await p.tap('[data-go=end]');await p.waitForTimeout(400);ok(!await card()&&await near(Q[2].t_end),'一键跳过');
+  await at(Q[2].t_ans-.6);await p.waitForSelector('#quiz .yes',{timeout:4000});ok(!await p.evaluate(()=>au.paused),'不点也照常播，到时间自己亮答案');await at(Q[2].t_end-.6);await p.waitForSelector('#quiz',{state:'hidden',timeout:4000});ok(!await p.evaluate(()=>au.paused),'题目过后自动收起接着播');
+  await p.tap('#name');ok(await p.locator('.ask').count()===Q.length,'文稿里也能看到题');await p.tap('#close');
+  await p.evaluate(()=>{au.currentTime=au.duration-.8});await p.waitForFunction(()=>ep.id==='ai-02'&&!au.paused&&au.currentTime>.5,null,{timeout:9000}).then(()=>ok(true,'播完自动接下一集'),()=>ok(false,'播完自动接下一集'));ok(/答对 1\/2 题/.test(await p.textContent('.ep[data-id="ai-01"]')),'列表显示答对几题');
+  ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  OLD&&(async()=>{const st={root:OLD};const{s,p}=await open(st);await p.goto(s.url);await p.waitForFunction(()=>window.__xy&&[...__xy.EP.values()].filter(e=>e.hasAudio).length===4,null,{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker.controller);
   st.root=NEW;await p.reload().catch(()=>{});await rows(p,N);await p.waitForTimeout(800);ok(true,'装过旧版的手机打开一次就换成新版');ok(!p.errs.length,'没有报错 '+p.errs.join());
   ok(await p.evaluate(async()=>!(await indexedDB.databases()).some(d=>d.name==='xinyuan')),'旧数据清掉');s.close()})(),

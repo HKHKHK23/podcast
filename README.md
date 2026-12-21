@@ -1,50 +1,53 @@
-# 信源 · 自己的播客
+# 信源
 
-手机上用的播客网页（PWA，和「时间记录」一样，加到主屏幕当 App 用）。把素材做成双人对话播客，带章节、文字稿、来源编号，导入手机就能听。
+手机上听的播客网页：https://hkhkhk23.github.io/podcast/ 。用 Safari 打开，加到主屏幕，就和 App 一样。
 
-在线地址（开启 GitHub Pages 后）：https://hkhkhk23.github.io/podcast/
+网页只负责列节目、播放、中途答题和看文稿。写稿和配音在外面做，做好后放进来。
 
-## 四层
+## 放进一期节目
 
-1. **选音色**：自带节目用 Edge 神经音色（免费、不要 key）；网页里自己做的用手机自带语音（免费、离线）；备用是离线 Kokoro，或用 VoxCPM 克隆你自己的声音。不依赖任何付费语音 API。
-2. **提示词出稿**：「制作」页点「复制提示词」，贴到任意 AI（例如 Claude），得到固定格式的对话稿：每个事实标 [n]，文末列来源（标题 | 日期 | 链接）。提示词原文在 `tools/prompts/podcast-script.md`。
-3. **朗读**：网页里直接生成，或在电脑上跑 `tools/make_episode.py`。
-4. **导入播放**：「收听」页点「导入」，选 `.podcast.json`（一个文件含音频和文字稿），或 `.mp3` + `.json` 一对，或只有文字稿的 `.md`（用手机语音朗读）。
+**办法一：连 MCP。** `mcp/worker.js` 是一个 MCP 接口，部署在 Cloudflare Workers 免费版。能连 MCP 的 AI 写好稿、配好音，调用 `publish_episode` 就放进来了，网页打开就有。工具有四个：取上传地址、发布、列出、删除。写入要密钥，密钥只存在 Cloudflare，不进仓库。
 
-## 播放功能（照主流播客 App）
+**办法二：在电脑上。**
 
-锁屏控制、倍速（每个节目单独记）、睡眠定时、章节跳转、文字稿跟读和点句跳转、来源编号点开看出处、书签、待播队列、自动续播、断点续听、已播标记、导出分享。所有数据只存在手机浏览器里（IndexedDB），不上传。
+```
+pip install edge-tts numpy          # 还需要 ffmpeg
+python tools/make_episode.py scripts/节目.md --publish
+```
 
-## 文字稿格式
+推送到 main 后手机上就有。配音默认用微软 Edge 的免费音色，其他引擎见脚本开头。
+
+## 文稿格式
 
 ```
 # 标题
-> 一句话摘要
-@show: 节目名
-@date: 2026-12-07
-@A: 若禾
-@B: 知远
+> 一句话简介
+@show: 孙宇晨
+@n: 1
+@date: 2026-12-21
 
 ## 章节名
 A: 说话内容，事实后面标来源[1]。
-B: ……[2]
+B: 另一个人的话。
+
+? 题干
+- 错误选项
++ 正确选项
+- 错误选项
+= 一句解释
 
 ## 来源
 - [1] 标题 | 日期 | 链接 | 类型
 ```
 
-完整例子见 `examples/sample.md`。
+- `@show` 相同的排在一起。写了 `@n`（第几集）的按集数排，播完自动接下一集；没写的新的在前。
+- 题目可以不写。写了会录进音频：念题，念选项，停 8 秒，念答案和解释。网页到点弹出题目，点了显示对错，不点就照常往下播。
+- 写稿提示词在 `tools/prompts/podcast-script.md`。
 
-## 在电脑上生成音频
+## 数据存在哪
 
-```
-pip install edge-tts numpy
-python tools/make_episode.py examples/sample.md --out out
-```
-
-需要 ffmpeg。加 `--publish` 会直接写进 `episodes/` 并更新 `index.json`，推送到 main 后手机打开就有新节目。
-
-输出 `out/sample.mp3`、`out/sample.json`、`out/sample.podcast.json`。其他引擎见脚本开头说明。
+- 播放进度和答题结果只存在这台手机上，换手机不会跟过去。重新配音后会按比例接上原来的位置。
+- 没听完的节目自动存到手机，断网能听，最多 30 期；听完的不再占空间。
 
 ## 测试
 
@@ -52,7 +55,4 @@ python tools/make_episode.py examples/sample.md --out out
 node tests/browser-test.js
 ```
 
-## 说明
-
-- 自带节目在 episodes/，文字稿原文在 scripts/。打开网页就列出全部，能直接在线听，同时存到手机供离线听；换了新配音会自动更新。
-- 节目内容只做信息整理，不构成投资或医疗建议。
+节目内容只做信息整理，不构成投资或医疗建议。

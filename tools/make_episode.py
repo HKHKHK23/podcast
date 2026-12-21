@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把「信源」格式的文字稿（.md）做成一集播客：MP3 + 带时间点的文稿 + 可一键导入的 .podcast.json。
+"""把「信源」格式的文字稿（.md）做成一集播客：MP3 + 带时间点的文稿和题目（.json）。
 
 用法（在电脑上）：
   pip install edge-tts            # 默认引擎，免费，要联网
@@ -11,14 +11,14 @@
   python tools/make_episode.py ep1.md --engine voxcpm \
       --ref-a 我的声音.wav --ref-a-text "这段录音里说的原话"                               # 用你自己的声音（VoxCPM 克隆）
 
-需要 ffmpeg 在 PATH 里。生成的 *.podcast.json 发到手机（例如存进 Google 网盘），
-在「信源」里点「导入」选它，就能播放；同名的 .mp3 也能单独用别的播放器听。
+需要 ffmpeg 在 PATH 里。
 """
-import argparse, asyncio, base64, hashlib, json, os, re, subprocess, sys, tempfile, time
+import argparse, asyncio, hashlib, json, os, re, subprocess, sys, tempfile, time
 
 import numpy as np
 
 SR = 24000
+THINK = 8.0  # 念完选项后留几秒给人想
 CITE = re.compile(r"\[(\d+(?:\s*[,，、]\s*\d+)*)\]")
 
 
@@ -27,7 +27,7 @@ def speakable(t):
 
 
 def parse_script(txt):
-    ep = {"title": "", "summary": "", "show": "", "date": "", "names": {}, "chapters": [], "transcript": [], "sources": []}
+    ep = {"title": "", "summary": "", "show": "", "date": "", "names": {}, "chapters": [], "transcript": [], "quiz": [], "sources": []}
     in_src = False
     txt = re.sub(r"^```\w*$", "", txt, flags=re.M)
     for raw in txt.splitlines():
@@ -52,6 +52,7 @@ def parse_script(txt):
             k, v = m.group(1).lower(), m.group(2).strip()
             if k == "show": ep["show"] = v
             elif k == "date": ep["date"] = v[:10]
+            elif k == "n": ep["n"] = int(v)
             elif len(k) == 1: ep["names"][k.upper()] = v
             continue
         if in_src:
@@ -67,11 +68,25 @@ def parse_script(txt):
                 s["note"] = " · ".join(rest)
                 ep["sources"].append(s)
             continue
+        m = re.match(r"^[?？]\s*(.+)", l)
+        if m:  # 中途的选择题，插在上一句之后
+            ep["quiz"].append({"seg": len(ep["transcript"]) - 1, "q": m.group(1), "options": [], "answer": -1, "explain": ""}); continue
+        m = re.match(r"^([-+=])\s*(.+)", l)
+        if m and ep["quiz"] and ep["quiz"][-1]["seg"] == len(ep["transcript"]) - 1:
+            q = ep["quiz"][-1]
+            if m.group(1) == "=": q["explain"] = m.group(2)
+            else:
+                if m.group(1) == "+": q["answer"] = len(q["options"])
+                q["options"].append(m.group(2))
+            continue
         m = re.match(r"^([A-Z])\s*[:：]\s*(.+)", l)
         if m:
             ep["transcript"].append({"sp": m.group(1), "text": m.group(2).strip()}); continue
         if ep["transcript"] and not l.startswith(("-", "*")):
             ep["transcript"][-1]["text"] += l
+    for q in ep["quiz"]:
+        if q["seg"] < 0 or q["answer"] < 0 or not 2 <= len(q["options"]) <= 4 or not q["explain"]:
+            sys.exit("这道题没写全（要有 2–4 个选项、一个 + 正确项、一句 = 解释，且前面有对话）：" + q["q"])
     return ep
 
 
@@ -173,7 +188,9 @@ def publish(meta, mp3):
     p = os.path.join(d, "index.json")
     idx = json.load(open(p, encoding="utf-8"))
     item = {"id": meta["id"], "rev": hashlib.sha256(data + text.encode()).hexdigest()[:10], "json": f"episodes/{base}.json",
-            "audio": f"episodes/{base}.mp3", "mime": "audio/mpeg", "size": len(data)}
+            "audio": f"episodes/{base}.mp3", "mime": "audio/mpeg", "size": len(data),
+            "show": meta["show"], **({"n": meta["n"]} if "n" in meta else {}), "title": meta["title"], "date": meta["date"], "duration": meta["duration"],
+            "marks": [q["t_q"] for q in meta["quiz"]]}
     idx["episodes"] = [x for x in idx["episodes"] if x["id"] != item["id"]] + [item]
     idx["episodes"].sort(key=lambda x: x["id"])
     json.dump(idx, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -203,21 +220,37 @@ def main():
 
     chap_starts = {c["seg"] for c in ep["chapters"]}
     pieces, t, prev = [], 0.0, None
-    n = len(ep["transcript"])
-    for i, s in enumerate(ep["transcript"]):
-        gap = 0.0 if i == 0 else (0.9 if i in chap_starts else (0.32 if s["sp"] != prev else 0.18))
-        if gap:
-            pieces.append(np.zeros(int(gap * SR), np.float32)); t += gap
-        s["t"] = round(t, 2)
-        audio = [eng.say(part, s["sp"]) for part in split_long(speakable(s["text"])) if part.strip()]
+
+    def add(text, sp):
+        """读一句，返回时长。去掉首尾静音，避免停顿忽长忽短。"""
+        nonlocal t
+        audio = [eng.say(part, sp) for part in split_long(speakable(text)) if part.strip()]
         a = np.concatenate(audio) if audio else np.zeros(int(0.3 * SR), np.float32)
-        # 去掉首尾静音，避免停顿忽长忽短
         nz = np.where(np.abs(a) > 0.01)[0]
         if len(nz):
             a = a[max(0, nz[0] - int(0.03 * SR)): nz[-1] + int(0.08 * SR)]
         pieces.append(a); t += len(a) / SR
-        s["d"] = round(len(a) / SR, 2)
+        return round(len(a) / SR, 2)
+
+    def rest(sec):
+        nonlocal t
+        pieces.append(np.zeros(int(sec * SR), np.float32)); t += sec
+
+    n = len(ep["transcript"])
+    for i, s in enumerate(ep["transcript"]):
+        if i:
+            rest(0.9 if i in chap_starts else (0.32 if s["sp"] != prev else 0.18))
+        s["t"] = round(t, 2)
+        s["d"] = add(s["text"], s["sp"])
         prev = s["sp"]
+        for q in [q for q in ep["quiz"] if q["seg"] == i]:
+            rest(0.8); q["t_q"] = round(t, 2)
+            add("考你一下。" + q["q"], "A")
+            for k, o in enumerate(q["options"]):
+                rest(0.35); add(f"{'ABCD'[k]}，{o}。", "A")
+            q["t_wait"] = round(t, 2); rest(THINK); q["t_ans"] = round(t, 2)
+            add(f"答案是 {'ABCD'[q['answer']]}。{q['explain']}", "A")
+            rest(0.5); q["t_end"] = round(t, 2); prev = None
         print(f"\r{i + 1}/{n}  {t / 60:.1f} 分钟", end="", flush=True)
     print()
     for c in ep["chapters"]:
@@ -234,19 +267,16 @@ def main():
                     "-metadata", f"title={ep['title']}", "-metadata", f"artist={ep['show'] or '信源'}", mp3],
                    input=pcm.tobytes(), check=True)
 
-    meta = {"v": 1, "id": args.id or ("xy-" + base), "show": ep["show"] or "信源", "title": ep["title"] or base,
+    meta = {"v": 1, "id": args.id or ("xy-" + base), "show": ep["show"] or "信源", **({"n": ep["n"]} if "n" in ep else {}), "title": ep["title"] or base,
             "summary": ep["summary"], "date": ep["date"], "duration": round(t, 2), "names": ep["names"],
-            "chapters": ep["chapters"], "transcript": ep["transcript"], "sources": ep["sources"],
+            "chapters": ep["chapters"], "transcript": ep["transcript"], "quiz": ep["quiz"], "sources": ep["sources"],
             "voices": {"engine": args.engine, "A": str(getattr(eng, "v", {}).get("A", args.voice_a or "")), "B": str(getattr(eng, "v", {}).get("B", args.voice_b or ""))},
             "audio": os.path.basename(mp3)}
     with open(os.path.join(args.out, base + ".json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    bundle = dict(meta, audioMime="audio/mpeg", audioData=base64.b64encode(open(mp3, "rb").read()).decode())
-    with open(os.path.join(args.out, base + ".podcast.json"), "w", encoding="utf-8") as f:
-        json.dump(bundle, f, ensure_ascii=False)
     if args.publish:
         publish(meta, mp3)
-    print(f"完成：{mp3}（{t / 60:.1f} 分钟）\n导入手机用：{os.path.join(args.out, base + '.podcast.json')}")
+    print(f"完成：{mp3}（{t / 60:.1f} 分钟，{len(ep['quiz'])} 道题）")
 
 
 if __name__ == "__main__":
