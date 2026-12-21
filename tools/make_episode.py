@@ -3,10 +3,10 @@
 
 用法（在电脑上）：
   pip install edge-tts            # 默认引擎，免费，要联网
-  python tools/make_episode.py episodes/ep1.md            # 输出在 out/ 里
+  python tools/make_episode.py scripts/ep1.md             # 输出在 out/ 里
+  python tools/make_episode.py scripts/ep1.md --publish   # 直接放进网页（episodes/），推送后手机自动出现
 
   # 换引擎：
-  python tools/make_episode.py ep1.md --engine gemini --voice-a Kore --voice-b Puck   # 需环境变量 GEMINI_API_KEY
   python tools/make_episode.py ep1.md --engine kokoro --model-dir 模型目录               # 离线，pip install sherpa-onnx soundfile
   python tools/make_episode.py ep1.md --engine voxcpm \
       --ref-a 我的声音.wav --ref-a-text "这段录音里说的原话"                               # 用你自己的声音（VoxCPM 克隆）
@@ -14,7 +14,7 @@
 需要 ffmpeg 在 PATH 里。生成的 *.podcast.json 发到手机（例如存进 Google 网盘），
 在「信源」里点「导入」选它，就能播放；同名的 .mp3 也能单独用别的播放器听。
 """
-import argparse, asyncio, base64, json, os, re, subprocess, sys, tempfile, time, urllib.request
+import argparse, asyncio, base64, hashlib, json, os, re, subprocess, sys, tempfile, time
 
 import numpy as np
 
@@ -92,6 +92,9 @@ def resample(x, sr):
 class Edge:
     """微软 Edge 在线神经音色，免费。常用：zh-CN-XiaoxiaoNeural（女）、zh-CN-YunxiNeural（男）、zh-CN-YunjianNeural（男，沉）。"""
     def __init__(self, a, b, rate):
+        if os.environ.get("SSL_CERT_FILE"):  # 公司或云端代理的自签证书
+            import certifi
+            certifi.where = lambda: os.environ["SSL_CERT_FILE"]
         import edge_tts  # noqa
         self.v = {"A": a or "zh-CN-XiaoxiaoNeural", "B": b or "zh-CN-YunxiNeural"}
         self.rate = rate
@@ -99,7 +102,7 @@ class Edge:
     def say(self, text, sp):
         import edge_tts
         async def go():
-            c = edge_tts.Communicate(text, self.v.get(sp, self.v["A"]), rate=self.rate)
+            c = edge_tts.Communicate(text, self.v.get(sp, self.v["A"]), rate=self.rate, proxy=os.environ.get("HTTPS_PROXY"))
             buf = b""
             async for ch in c.stream():
                 if ch["type"] == "audio":
@@ -111,38 +114,6 @@ class Edge:
             except Exception as e:  # 网络抖动重试
                 if i == 3: raise
                 time.sleep(2 + i * 3)
-
-
-class Gemini:
-    """Google Gemini TTS。Key 放环境变量 GEMINI_API_KEY。音色：Kore、Puck、Charon、Aoede、Sulafat 等 30 种。"""
-    def __init__(self, a, b, model):
-        self.key = os.environ.get("GEMINI_API_KEY")
-        if not self.key:
-            sys.exit("需要环境变量 GEMINI_API_KEY")
-        self.v = {"A": a or "Kore", "B": b or "Puck"}
-        self.model = model
-
-    def say(self, text, sp):
-        body = {"contents": [{"role": "user", "parts": [{"text": "用自然的中文播客语气朗读：\n" + text}]}],
-                "generationConfig": {"responseModalities": ["AUDIO"],
-                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.v.get(sp, self.v["A"])}}}}}
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
-        for i in range(5):
-            req = urllib.request.Request(url, json.dumps(body).encode(), {"content-type": "application/json", "x-goog-api-key": self.key})
-            try:
-                j = json.load(urllib.request.urlopen(req, timeout=120))
-                break
-            except urllib.error.HTTPError as e:
-                if e.code in (429, 500, 503) and i < 4:
-                    time.sleep(15 * (i + 1)); continue
-                raise SystemExit(f"Gemini {e.code}: {e.read()[:300]!r}")
-        part = next(p for p in j["candidates"][0]["content"]["parts"] if "inlineData" in p)
-        raw = base64.b64decode(part["inlineData"]["data"])
-        mime = part["inlineData"].get("mimeType", "")
-        if raw[:4] == b"RIFF":
-            return ffmpeg_decode(raw)
-        rate = int((re.search(r"rate=(\d+)", mime) or [None, 24000])[1])
-        return resample(np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768, rate)
 
 
 class Kokoro:
@@ -191,26 +162,43 @@ def split_long(text, limit=180):
     return parts
 
 
+def publish(meta, mp3):
+    """放进网页。rev 是音频和文稿的指纹：变了，手机会自动换成新版。"""
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "episodes")
+    base = os.path.splitext(meta["audio"])[0]
+    data = open(mp3, "rb").read()
+    text = json.dumps(dict(meta, builtin=True), ensure_ascii=False, indent=1)
+    open(os.path.join(d, base + ".mp3"), "wb").write(data)
+    open(os.path.join(d, base + ".json"), "w", encoding="utf-8").write(text)
+    p = os.path.join(d, "index.json")
+    idx = json.load(open(p, encoding="utf-8"))
+    item = {"id": meta["id"], "rev": hashlib.sha256(data + text.encode()).hexdigest()[:10], "json": f"episodes/{base}.json",
+            "audio": f"episodes/{base}.mp3", "mime": "audio/mpeg", "size": len(data)}
+    idx["episodes"] = [x for x in idx["episodes"] if x["id"] != item["id"]] + [item]
+    idx["episodes"].sort(key=lambda x: x["id"])
+    json.dump(idx, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script")
     ap.add_argument("--out", default="out")
-    ap.add_argument("--engine", default="edge", choices=["edge", "gemini", "kokoro", "voxcpm"])
+    ap.add_argument("--engine", default="edge", choices=["edge", "kokoro", "voxcpm"])
     ap.add_argument("--voice-a"); ap.add_argument("--voice-b")
-    ap.add_argument("--rate", default="+5%", help="edge 语速，如 +10%%")
+    ap.add_argument("--rate", default="+10%", help="edge 语速，如 +10%%")
     ap.add_argument("--speed", type=float, default=0.88, help="kokoro 语速，1 为原速")
-    ap.add_argument("--model", default="gemini-3.8-flash-tts", help="gemini 模型名")
     ap.add_argument("--model-dir", default="models/kokoro-multi-lang-v1_1")
     ap.add_argument("--voxcpm-model", default="openbmb/VoxCPM2")
     ap.add_argument("--ref-a"); ap.add_argument("--ref-a-text"); ap.add_argument("--ref-b"); ap.add_argument("--ref-b-text")
     ap.add_argument("--bitrate", default="64k")
     ap.add_argument("--id", help="节目 id（默认用文件名）")
+    ap.add_argument("--publish", action="store_true", help="写进网页的 episodes/ 并更新 index.json")
     args = ap.parse_args()
 
     ep = parse_script(open(args.script, encoding="utf-8").read())
     if not ep["transcript"]:
         sys.exit("没有找到以 A: / B: 开头的对话")
-    eng = {"edge": lambda: Edge(args.voice_a, args.voice_b, args.rate), "gemini": lambda: Gemini(args.voice_a, args.voice_b, args.model),
+    eng = {"edge": lambda: Edge(args.voice_a, args.voice_b, args.rate),
            "kokoro": lambda: Kokoro(args.voice_a, args.voice_b, args.model_dir, args.speed), "voxcpm": lambda: VoxCPM(args)}[args.engine]()
 
     chap_starts = {c["seg"] for c in ep["chapters"]}
@@ -256,6 +244,8 @@ def main():
     bundle = dict(meta, audioMime="audio/mpeg", audioData=base64.b64encode(open(mp3, "rb").read()).decode())
     with open(os.path.join(args.out, base + ".podcast.json"), "w", encoding="utf-8") as f:
         json.dump(bundle, f, ensure_ascii=False)
+    if args.publish:
+        publish(meta, mp3)
     print(f"完成：{mp3}（{t / 60:.1f} 分钟）\n导入手机用：{os.path.join(args.out, base + '.podcast.json')}")
 
 

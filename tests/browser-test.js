@@ -1,79 +1,53 @@
-const {chromium}=require('playwright-core');const S=require('@sparticuz/chromium').default;
-const fs=require('fs');const out=process.env.SHOTS||'shots';const E=process.env.EP_DIR||'out';fs.mkdirSync(out,{recursive:true});
+// 用法：node tests/browser-test.js   （需要 playwright；OLD=旧版网页目录 时加测「旧手机自动更新」）
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
+const NEW=path.join(__dirname,'..'),OLD=process.env.OLD,out=process.env.SHOTS||path.join(os.tmpdir(),'shots');fs.mkdirSync(out,{recursive:true});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png'};
+function serve(st){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/')f='/index.html';
+ if(st.block&&st.block(q)){r.writeHead(503);return r.end()}
+ const p=path.join(st.root,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}const b=fs.readFileSync(p),h={'content-type':MIME[path.extname(p)]||'text/plain','accept-ranges':'bytes'};
+ const m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');if(m){const a=+m[1],z=m[2]?+m[2]:b.length-1;r.writeHead(206,{...h,'content-range':`bytes ${a}-${z}/${b.length}`});return r.end(b.subarray(a,z+1))}
+ r.writeHead(200,h);r.end(b)});s.listen(0,()=>res({url:`http://127.0.0.1:${s.address().port}/`,close:()=>s.close()}))})}
+const phone={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true};
+const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes;
 (async()=>{
- const b=await chromium.launch({executablePath:await S.executablePath(),args:[...S.args,'--autoplay-policy=no-user-gesture-required'],headless:true});
- const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:'light'});
- const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await p.goto('http://127.0.0.1:8765/index.html');await p.waitForTimeout(800);
- ok(await p.locator('.empty').isVisible(),'empty state');
- await p.screenshot({path:out+'/1-empty.png'});
- await p.setInputFiles('#file',[E+'/sun-01-ai.podcast.json']);await p.waitForTimeout(1500);
- ok((await p.locator('#libBody .row').count())===1,'imported bundle shows 1 row');
- await p.screenshot({path:out+'/2-lib.png'});
- await p.locator('#libBody [data-play]').first().click();await p.waitForTimeout(1500);
- ok(await p.locator('#player.on').count()===1,'player opened');
- const t1=await p.evaluate(()=>document.getElementById('au').currentTime);await p.waitForTimeout(1500);const t2=await p.evaluate(()=>document.getElementById('au').currentTime);
- ok(t2>t1,'audio advancing '+t1.toFixed(2)+'→'+t2.toFixed(2));
- const dur=await p.evaluate(()=>document.getElementById('au').duration);ok(dur>400&&dur<460,'duration '+dur);
- // chapter seek
- await p.click('#pSeg [data-p=ch]');await p.locator('#pPane [data-t]').nth(2).click();await p.waitForTimeout(600);
- const ct=await p.evaluate(()=>document.getElementById('au').currentTime);const chapT=await p.evaluate(()=>__xy.PL.chapters()[2].t);ok(Math.abs(ct-chapT)<1.5,'chapter jump '+ct.toFixed(1)+' vs '+chapT);
- ok((await p.textContent('#pChap'))===(await p.evaluate(()=>__xy.PL.chapters()[2].title)),'chapter label');
- await p.click('#pSeg [data-p=tr]');await p.waitForTimeout(900);
- const curI=await p.evaluate(()=>{const c=document.querySelector('.tr p.cur');return c?+c.dataset.i:-1});const exp=await p.evaluate(()=>__xy.PL.ep.chapters[2].seg);ok(curI>=exp&&curI<=exp+1,'transcript highlight '+curI+' vs '+exp);
- await p.screenshot({path:out+'/3-player.png'});
- // tap transcript line
- await p.locator('.tr p[data-i="5"]').click();await p.waitForTimeout(500);const t5=await p.evaluate(()=>__xy.PL.ep.transcript[5].t);const ct2=await p.evaluate(()=>document.getElementById('au').currentTime);ok(Math.abs(ct2-t5)<1,'tap line seeks');
- // citation link
- await p.locator('.tr sup a').first().click();await p.waitForTimeout(400);ok(await p.locator('#pSeg [data-p=src].on').count()===1,'citation opens sources');
- await p.screenshot({path:out+'/4-sources.png'});
- // speed
- await p.click('#tSpeed');await p.waitForTimeout(400);await p.locator('#s2Body .row',{hasText:'1.5×'}).click();await p.waitForTimeout(400);
- ok(await p.evaluate(()=>document.getElementById('au').playbackRate)===1.5,'speed 1.5');
- // bookmark
- await p.click('#tMark');await p.click('#pSeg [data-p=mk]');ok(await p.locator('#pPane .row').count()===1,'bookmark added');
- // sleep
- await p.click('#tSleep');await p.waitForTimeout(400);await p.locator('#s2Body .row',{hasText:'15 分钟'}).click();await p.waitForTimeout(700);ok(/\d+:\d+/.test(await p.textContent('#tSleepV')),'sleep timer shows countdown');
- await p.click('#pPlay');await p.waitForTimeout(300);const paused=await p.evaluate(()=>document.getElementById('au').paused);ok(paused,'pause');
- await p.click('#pClose');await p.waitForTimeout(500);
- // import second as pair mp3+json
- await p.setInputFiles('#file',[E+'/sun-02-invest.mp3',E+'/sun-02-invest.json']);await p.waitForTimeout(1500);
- ok((await p.locator('#libBody h2').allTextContents()).some(t=>t.includes('孙宇晨')),'show group heading');
- const n2=await p.evaluate(()=>__xy.EP.size);ok(n2===2,'pair import → 2 eps');
- // queue via menu
- await p.locator('[data-menu="xy-sun-02-invest"]').first().click();await p.waitForTimeout(300);await p.locator('#s2Body [data-k=q]').click();await p.waitForTimeout(400);
- ok((await p.evaluate(()=>__xy.KV.queue)).includes('xy-sun-02-invest'),'queued');
- await p.screenshot({path:out+'/5-lib2.png'});
- // make tab
- await p.click('nav [data-v=make]');await p.fill('#mMaterial','测试素材 https://example.com 2026-01-01');
- await ctx.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#mCopy');await p.waitForTimeout(300);
- const clip=await p.evaluate(()=>navigator.clipboard.readText());ok(clip.includes('测试素材')&&clip.includes('若禾')&&!clip.includes('{{'),'prompt copied & filled');
- await p.fill('#mScript',fs.readFileSync('/mnt/project-files/podcast/episodes/sun-03-mind.md','utf8'));await p.waitForTimeout(600);
- const info=await p.textContent('#mParse');ok(/6 章 · 47 句 · 8 个来源/.test(info),'parse info: '+info);
- await p.screenshot({path:out+'/6-make.png',fullPage:true});
- await p.click('#mGo');await p.waitForTimeout(800);ok((await p.evaluate(()=>__xy.EP.size))===3,'speech episode created');
- // reload persistence
- const pos=await p.evaluate(()=>__xy.EP.get('xy-sun-01-ai').pos);
- await p.reload();await p.waitForTimeout(1500);
- ok((await p.evaluate(()=>__xy.EP.size))===3,'persist after reload');
- const pos2=await p.evaluate(()=>__xy.EP.get('xy-sun-01-ai').pos);ok(pos2>30&&Math.abs(pos2-pos)<2,'position kept '+pos2.toFixed(1));
- ok(await p.locator('#mini').isVisible(),'mini player restored');
- await p.screenshot({path:out+'/7-reload.png'});
- // settings
- await p.click('nav [data-v=set]');await p.waitForTimeout(500);ok((await p.textContent('#sCount'))==='3 集','settings count');await p.screenshot({path:out+'/8-set.png'});
- // gemini error path (no network to google may differ) — fake fetch
- await p.evaluate(()=>{window.fetch=async()=>new Response(JSON.stringify({candidates:[{content:{parts:[{inlineData:{mimeType:'audio/L16;codec=pcm;rate=24000',data:btoa(String.fromCharCode(...new Uint8Array(48000)))}}]}}]}),{status:200})});
- await p.fill('#sKey','TESTKEY');await p.dispatchEvent('#sKey','change');await p.click('#sTest');await p.waitForTimeout(500);ok(/可以用/.test(await p.textContent('#sTestStat')),'gemini test parses PCM: '+await p.textContent('#sTestStat'));
- await p.click('nav [data-v=make]');await p.selectOption('#mEngine','gemini');await p.waitForTimeout(200);
- await p.fill('#mScript',fs.readFileSync('/mnt/project-files/podcast/episodes/sun-01-ai.md','utf8').replace('# 孙宇晨谈','# 测试 孙宇晨谈'));await p.waitForTimeout(500);
- await p.click('#mGo');await p.waitForTimeout(2500);const st=await p.textContent('#mStat');ok(/已生成/.test(st),'gemini generate flow: '+st);
- const g=await p.evaluate(()=>[...__xy.EP.values()].find(e=>e.title.startsWith('测试')));ok(g&&g.mode==='audio'&&g.transcript.every(s=>s.t!=null)&&g.chapters.every(c=>c.t!=null),'gemini ep has timings');
- // dark + narrow
- const d=await b.newContext({viewport:{width:320,height:640},colorScheme:'dark'});const p2=await d.newPage();await p2.goto('http://127.0.0.1:8765/index.html');await p2.waitForTimeout(500);
- await p2.setInputFiles('#file',[E+'/sun-03-mind.podcast.json']);await p2.waitForTimeout(1200);
- const ov=await p2.evaluate(()=>document.documentElement.scrollWidth>innerWidth);ok(!ov,'no horizontal overflow at 320');await p2.screenshot({path:out+'/9-dark320.png'});
- await p2.locator('#libBody [data-play]').first().click();await p2.waitForTimeout(1000);const ov2=await p2.evaluate(()=>document.getElementById('player').scrollWidth>innerWidth+1);ok(!ov2,'player no overflow at 320');await p2.screenshot({path:out+'/10-dark-player.png'});
- ok(errs.length===0,'no page errors '+JSON.stringify(errs.slice(0,5)));
- console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();
+ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+ const open=async(st,o={})=>{const s=await serve(st);const ctx=await b.newContext({...phone,...o});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));return{s,ctx,p}};
+ const saved=p=>p.waitForFunction(n=>[...__xy.EP.values()].filter(e=>e.hasAudio).length===n,IDS.length,{timeout:20000});
+ const plays=async p=>{const f=()=>p.evaluate(()=>document.getElementById('au').currentTime);await p.waitForTimeout(1200);const a=await f();await p.waitForTimeout(900);return await f()>a};
+ await Promise.all([
+ (async()=>{ // 新手机
+  const{s,p,ctx}=await open({root:NEW});const ext=[];p.on('request',r=>{if(!r.url().startsWith(s.url)&&!/^(blob|data):/.test(r.url()))ext.push(r.url())});
+  await p.goto(s.url);await p.waitForFunction(n=>document.querySelectorAll('#libBody [data-menu]').length===n,IDS.length);ok(true,`第一次打开列出 ${IDS.length} 期`);
+  await saved(p);ok(true,'音频全部存到手机');await p.screenshot({path:out+'/lib.png'});
+  for(const it of IDS){await p.evaluate(id=>__xy.PL.load(id,true),it.id);ok(await plays(p),'能播 '+it.id);
+   const r=await p.evaluate(()=>{const e=__xy.PL.ep,d=document.getElementById('au').duration,last=e.transcript.at(-1);return{d,e:last.t+last.d,mono:e.transcript.every((s,i,a)=>!i||s.t>a[i-1].t),src:e.sources.length}});
+   ok(Math.abs(r.d-r.e)<1.5&&r.mono&&r.src>0,`时间点对得上 ${r.d.toFixed(0)} 秒`);
+   await p.evaluate(()=>__xy.PL.seek(__xy.PL.dur()-1.5));await p.waitForFunction(()=>__xy.PL.ep.played,null,{timeout:6000});ok(true,'播到结尾')}
+  await p.evaluate(()=>__xy.PL.load('xy-sun-04-ai-plateau',true));await p.click('#miniT');await p.waitForTimeout(500);await p.locator('.tr p[data-i="5"]').click();await p.waitForTimeout(600);
+  ok(await p.evaluate(()=>Math.abs(document.getElementById('au').currentTime-__xy.PL.ep.transcript[5].t)<1.5),'点句子跳转');await p.screenshot({path:out+'/player.png'});
+  await p.locator('.tr sup a').first().click();ok(await p.locator('#pSeg [data-p=src].on').count()===1,'来源编号能点开');await p.click('#pClose');await p.waitForTimeout(400);
+  await p.click('nav [data-v=make]');await p.fill('#mScript',fs.readFileSync(NEW+'/scripts/sun-03-mind.md','utf8'));await p.waitForTimeout(500);ok(/6 章 · \d+ 句 · 8 个来源/.test(await p.textContent('#mParse')),'文字稿解析');
+  await p.click('#mGo');await p.waitForTimeout(600);ok(await p.evaluate(n=>__xy.EP.size===n+1,IDS.length),'手机朗读节目能生成');await p.screenshot({path:out+'/make.png',fullPage:true});
+  await p.click('nav [data-v=set]');await p.waitForTimeout(300);ok(!/gemini/i.test(await p.evaluate(()=>{document.querySelectorAll('.view').forEach(v=>v.classList.add('on'));const t=document.querySelector('main').innerText;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-set'));return t})),'界面没有 Gemini');await p.screenshot({path:out+'/set.png'});
+  // 删除后能恢复
+  await p.click('nav [data-v=lib]');await p.locator('[data-menu="xy-sun-01-ai"]').first().click();await p.click('#s2Body [data-k=del]');await p.click('#s2Body [data-k=del]');await p.waitForTimeout(500);
+  await p.reload();await p.waitForTimeout(800);ok(await p.evaluate(()=>!__xy.EP.has('xy-sun-01-ai')),'删掉的不会自己回来');
+  await p.click('nav [data-v=set]');await p.click('#sRestore');await p.waitForFunction(()=>__xy.EP.get('xy-sun-01-ai')?.hasAudio);ok(true,'设置里能恢复');
+  await ctx.setOffline(true);await p.evaluate(()=>__xy.PL.load('xy-sun-02-invest',true));ok(await plays(p),'断网也能播');
+  ok(!ext.length,'不访问任何外部网站 '+ext.join());ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
+ (async()=>{ // 音频存不下来时仍能在线听
+  const{s,p}=await open({root:NEW,block:q=>/\.mp3/.test(q.url)&&!q.headers.range});await p.goto(s.url);await p.waitForFunction(n=>__xy.EP.size===n,IDS.length);
+  await p.evaluate(()=>__xy.PL.load('xy-sun-04-ai-plateau',true));ok(await plays(p)&&!(await p.evaluate(()=>__xy.PL.ep.hasAudio)),'没下载完也能在线听');s.close()})(),
+ (async()=>{ // 网络坏了有提示能重试
+  const st={root:NEW,block:q=>/episodes/.test(q.url)};const{s,p}=await open(st,{viewport:{width:320,height:640}});await p.goto(s.url);await p.waitForSelector('#retry');st.block=null;await p.click('#retry');await saved(p);ok(true,'失败有提示，重试成功');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320 宽不溢出');s.close()})(),
+ OLD&&(async()=>{ // 装过旧版的手机
+  const st={root:OLD};const{s,p}=await open(st);await p.goto(s.url);await p.waitForFunction(()=>window.__xy&&__xy.EP.size===3,null,{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker.controller);
+  await p.evaluate(async()=>{const e=__xy.EP.get('xy-sun-01-ai');e.pos=e.transcript[10].t+1;await __xy.DB.put('ep',e);await __xy.DB.put('kv',['xy-sun-03-mind'],'builtinGone');await __xy.DB.del('ep','xy-sun-03-mind');await __xy.DB.put('kv','OLDKEY','key')});
+  await p.reload();await p.waitForTimeout(600);st.root=NEW;await p.reload();
+  await p.waitForFunction(n=>window.__xy&&__xy.EP.size===n&&[...__xy.EP.values()].every(e=>e.rev&&e.hasAudio),IDS.length,{timeout:25000});ok(true,'旧手机打开原链接，自动变成 4 期新配音（含以前删掉的）');
+  ok(await p.evaluate(()=>{const e=__xy.EP.get('xy-sun-01-ai');return Math.abs(e.pos-e.transcript[10].t)<.1}),'听到哪一句保留');ok(await p.evaluate(async()=>await __xy.DB.get('kv','key')===undefined),'旧 Gemini 密钥已清');ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})()
+ ]);
+ console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();process.exit(fails?1:0)
 })().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

@@ -152,8 +152,7 @@ textarea{min-height:8rem;resize:vertical;line-height:1.45}
     <div class="step"><i>2</i>文字稿</div>
     <div class="field"><textarea id="mScript" placeholder="把 AI 的回复整段贴在这里"></textarea></div>
     <div class="stat" id="mParse"></div>
-    <div class="step"><i>3</i>声音</div>
-    <div class="field"><label>引擎</label><select id="mEngine"><option value="speech">手机自带朗读（免费，离线）</option><option value="gemini">Gemini 真人感音色（需在设置填 Key）</option></select></div>
+    <div class="step"><i>3</i>声音（手机自带朗读，免费，离线）</div>
     <div class="two">
       <div class="field"><label id="lvA">A 的音色</label><select id="mVoiceA"></select></div>
       <div class="field"><label id="lvB">B 的音色</label><select id="mVoiceB"></select></div>
@@ -169,18 +168,12 @@ textarea{min-height:8rem;resize:vertical;line-height:1.45}
       <div class="row"><span class="grow">前进</span><select id="sFwd" style="width:auto;background:none;padding:0;text-align:right"><option>15</option><option selected>30</option><option>45</option><option>60</option></select><span class="val">秒</span></div>
       <div class="row"><span class="grow">播完自动播待播下一集</span><input type="checkbox" id="sAuto" checked style="width:1.3rem;height:1.3rem;accent-color:var(--ok)"></div>
     </div>
-    <h2>Gemini 音色</h2>
-    <div class="group" style="padding:.3rem .9rem .8rem">
-      <div class="field"><label>API Key（只存在这台手机）</label><input type="password" id="sKey" autocomplete="off" placeholder="AIza…"></div>
-      <div class="field"><label>模型</label><input type="text" id="sModel" autocomplete="off"></div>
-      <div class="btnrow" style="margin-bottom:0"><button class="btn" id="sTest" style="background:var(--fill)">测试连接</button></div>
-      <div class="stat" id="sTestStat"></div>
-    </div>
     <h2>存储</h2>
     <div class="group">
       <div class="row"><span class="grow">已存节目</span><span class="val" id="sCount"></span></div>
       <div class="row"><span class="grow">占用空间</span><span class="val" id="sUsage"></span></div>
       <div class="row"><span class="grow">长期保存</span><span class="val" id="sPersist"></span></div>
+      <button class="row hidden" id="sRestore"><span class="grow">恢复删掉的自带节目</span><span class="val" id="sGone"></span></button>
       <button class="row" id="sClearPlayed"><span class="grow" style="color:var(--danger)">删除已听完的节目</span></button>
     </div>
     <p class="sub" style="text-align:center;margin-top:1.4rem" id="sVer"></p>
@@ -234,7 +227,7 @@ textarea{min-height:8rem;resize:vertical;line-height:1.45}
 
 <script>
 'use strict';
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
@@ -256,11 +249,13 @@ const DB={db:null,
  del:(s,k)=>DB.tx(s,'readwrite',o=>o.delete(k)),
  all:s=>DB.tx(s,'readonly',o=>o.getAll())};
 const EP=new Map();let KV={};
-const DEF={back:15,fwd:30,auto:true,key:'',model:'gemini-3.8-flash-tts',queue:[],last:null,speeds:{},vA:'',vB:'',gA:'Kore',gB:'Puck',engine:'speech',builtinGone:[]};
+const DEF={back:15,fwd:30,auto:true,queue:[],last:null,speeds:{},vA:'',vB:'',builtinGone:[],goneReset:false};
 async function kvSave(k,v){KV[k]=v;try{await DB.put('kv',v,k)}catch(e){toast('没存上：'+e.message)}}
 async function loadAll(){await DB.open();for(const e of await DB.all('ep'))EP.set(e.id,e);
  const keys=Object.keys(DEF);for(const k of keys){const v=await DB.get('kv',k);KV[k]=v===undefined?structuredClone(DEF[k]):v}
- KV.queue=KV.queue.filter(id=>EP.has(id))}
+ KV.queue=KV.queue.filter(id=>EP.has(id));
+ for(const k of ['key','model','gA','gB','engine'])DB.del('kv',k); // 1.2 起不用 Gemini，清掉旧密钥
+ if(!KV.goneReset){await kvSave('builtinGone',[]);await kvSave('goneReset',true)}} // 1.2 换了全部配音，放回一次
 function saveEp(e){EP.set(e.id,e);return DB.put('ep',e).catch(err=>toast('没存上：'+err.message))}
 
 /* ---------- script format ---------- */
@@ -319,18 +314,27 @@ async function importFiles(files){
  renderLib();toast(bad.length?`导入 ${n} 集；${bad.length} 个失败：${bad[0]}`:`导入 ${n} 集`);
 }
 
-/* ---------- built-in episodes: shipped with the site, loaded on first open ---------- */
-async function preloadBuiltin(){
- let idx;try{const r=await fetch('episodes/index.json',{cache:'no-store'});if(!r.ok)return;idx=await r.json()}catch(e){return}
- const gone=new Set(KV.builtinGone||[]);const todo=(idx.episodes||[]).filter(it=>!EP.has(it.id)&&!gone.has(it.id));if(!todo.length)return;
- if(!EP.size)$('#libBody').innerHTML='<div class="empty"><b>正在放入节目…</b>第一次打开要下载 '+todo.length+' 期音频，稍等。</div>';
- let n=0;
- for(const it of todo){
-  try{const [jr,ar]=await Promise.all([fetch(it.json),fetch(it.audio)]);if(!jr.ok||!ar.ok)continue;
-   const e=normEp(await jr.json());e.builtin=true;const blob=new Blob([await ar.arrayBuffer()],{type:it.mime||'audio/mpeg'});
-   await DB.put('audio',blob,e.id);e.hasAudio=true;e.mode='audio';e.size=blob.size;await saveEp(e);n++;renderLib()}catch(err){}
+/* ---------- built-in episodes: listed at once, streamed until their audio is saved for offline ----------
+ index.json 里的 rev 变了，就换成新版文稿和音频，保留听到哪一句、书签和已听标记。 */
+let syncFail=false;
+function carryOver(e,old){const at=t=>{const T=old.transcript.map(s=>s.t);let i=-1;for(let k=0;k<T.length;k++)if(T[k]!=null&&T[k]<=t+.05)i=k;return i<0?0:e.transcript[i]?.t??0};
+ e.pos=old.pos>5?at(old.pos):0;e.played=old.played;e.marks=(old.marks||[]).map(m=>({...m,t:at(m.t)}));e.added=old.added;e.lastPlayed=old.lastPlayed}
+async function getOk(u,opt){const r=await fetch(u,opt);if(!r.ok)throw new Error(r.status);return r}
+async function syncBuiltin(){
+ let list;try{list=(await (await getOk('episodes/index.json',{cache:'no-store'})).json()).episodes}catch(e){syncFail=!EP.size;renderLib();return}
+ syncFail=false;
+ const gone=new Set(KV.builtinGone);const todo=list.filter(it=>!gone.has(it.id)&&EP.get(it.id)?.rev!==it.rev);
+ await Promise.all(todo.map(async it=>{try{
+  const j=await (await getOk(it.json+'?r='+it.rev)).json();const old=EP.get(it.id);const live=PL.ep&&PL.ep.id===it.id;
+  if(live&&PL.playing())return; // 正在听，下次打开再换
+  const e=normEp(j);e.builtin=true;e.rev=it.rev;e.url=it.audio+'?r='+it.rev;e.mode='audio';e.size=it.size;e.added+=list.indexOf(it);if(old)carryOver(e,old);
+  await DB.del('audio',e.id);await saveEp(e);if(live)await PL.load(e.id,false);
+ }catch(err){syncFail=!EP.size}}));
+ renderLib();
+ for(const e of [...EP.values()].filter(e=>e.url&&!e.hasAudio)){
+  try{const b=await (await getOk(e.url)).arrayBuffer();const cur=EP.get(e.id);if(!cur||cur.rev!==e.rev)continue;
+   await DB.put('audio',new Blob([b],{type:'audio/mpeg'}),e.id);cur.hasAudio=true;await saveEp(cur)}catch(err){}
  }
- renderLib();if(n)toast(`放好 ${n} 期节目，点开就能听`);
 }
 /* ---------- player ---------- */
 const au=$('#au');
@@ -348,7 +352,7 @@ const PL={ep:null,url:null,sleepAt:0,sleepEnd:false,
  isAudio(){return this.ep&&this.ep.mode==='audio'},
  async load(id,play=true){const e=EP.get(id);if(!e)return;this.pause(true);if(this.url){URL.revokeObjectURL(this.url);this.url=null}
   this.ep=e;kvSave('last',id);
-  if(e.mode==='audio'){const blob=await DB.get('audio',id);if(!blob){toast('找不到这一集的音频');return}this.url=URL.createObjectURL(blob);au.src=this.url;au.playbackRate=this.rate();
+  if(e.mode==='audio'){const blob=e.hasAudio?await DB.get('audio',id):null;if(!blob&&!e.url){toast('找不到这一集的音频');return}if(blob)this.url=URL.createObjectURL(blob);au.src=this.url||e.url;au.playbackRate=this.rate();
    await new Promise(r=>{if(au.readyState>=1)return r();au.onloadedmetadata=()=>r();au.onerror=()=>r()});if(isFinite(au.duration)&&Math.abs((e.duration||0)-au.duration)>1){e.duration=au.duration;saveEp(e)}
    if(e.pos&&e.pos<(e.duration||1e9)-3)au.currentTime=e.pos}
   else{SP.rate=this.rate();SP.i=Math.max(0,SP.times().findLastIndex(t=>t<=(e.pos||0)))}
@@ -455,7 +459,7 @@ function epMenu(id){const e=EP.get(id);if(!e)return;const inQ=KV.queue.includes(
   else if(k==='del'){if(PL.ep&&PL.ep.id===id){PL.pause(true);PL.ep=null;au.removeAttribute('src');$('#mini').classList.add('hidden');closeSheet('#player')}
    if(EP.get(id)?.builtin)kvSave('builtinGone',[...new Set([...(KV.builtinGone||[]),id])]);EP.delete(id);await DB.del('ep',id);await DB.del('audio',id);KV.queue=KV.queue.filter(x=>x!==id);kvSave('queue',KV.queue);toast('已删除')}
   renderLib()}}
-async function exportEp(e){const blob=e.hasAudio?await DB.get('audio',e.id):null;const out={...e};delete out.pos;delete out.played;delete out.marks;delete out.hasAudio;delete out.mode;delete out.added;delete out.lastPlayed;delete out.size;
+async function exportEp(e){const blob=e.hasAudio?await DB.get('audio',e.id):null;const out={...e};delete out.pos;delete out.played;delete out.marks;delete out.hasAudio;delete out.mode;delete out.added;delete out.lastPlayed;delete out.size;delete out.url;delete out.rev;
  if(blob){out.audioMime=blob.type||'audio/mpeg';out.audioData=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)})}
  const f=new File([JSON.stringify(out)],(e.title.replace(/[\\/:*?"<>|]/g,'')||'episode')+'.podcast.json',{type:'application/json'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(err){if(err.name==='AbortError')return}}
@@ -475,6 +479,7 @@ function epRow(e){const pct=e.duration?Math.min(100,(e.pos||0)/e.duration*100):0
  <div class="sub">${e.played?'已听完 · ':''}${e.pos>5&&!e.played?'剩 '+fmtLen(e.duration-e.pos):fmtLen(e.duration)}${e.mode==='speech'?' · 手机朗读':''}${KV.queue.includes(e.id)?' · 待播':''}</div>
  ${pct>0&&!e.played?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</button>${fresh?'<span class="dot"></span>':''}<button class="more" data-menu="${e.id}" aria-label="更多">•••</button></div>`}
 function renderLib(){const L=$('#libBody');const eps=[...EP.values()];
+ if(!eps.length&&syncFail){L.innerHTML='<div class="empty"><b>节目没下载成功</b>检查网络后再试。<br><button class="pill" id="retry">重试</button></div>';$('#retry').onclick=()=>{L.innerHTML='<div class="empty"><b>正在取节目…</b></div>';syncBuiltin()};return}
  if(!eps.length){L.innerHTML='<div class="empty"><b>还没有节目</b>点右上角「导入」，选 .podcast.json 或音频文件；<br>或者去「制作」自己做一集。</div>';return}
  let h='';const going=eps.filter(e=>!e.played&&e.pos>5).sort((a,b)=>(b.lastPlayed||0)-(a.lastPlayed||0));
  if(going.length)h+='<h2>继续收听</h2><div class="group">'+going.slice(0,3).map(epRow).join('')+'</div>';
@@ -488,15 +493,11 @@ $('#btnImport').onclick=()=>$('#file').click();
 $('#file').onchange=ev=>{const fs=[...ev.target.files];ev.target.value='';if(fs.length)importFiles(fs)};
 
 /* ---------- make ---------- */
-const GV=[['Kore','坚定'],['Puck','轻快'],['Charon','沉稳、讲解'],['Zephyr','明亮'],['Fenrir','兴奋'],['Leda','年轻'],['Orus','坚定'],['Aoede','轻松'],['Callirrhoe','随和'],['Autonoe','明亮'],['Enceladus','气声'],['Iapetus','清晰'],['Umbriel','随和'],['Algieba','顺滑'],['Despina','顺滑'],['Erinome','清晰'],['Algenib','沙哑'],['Rasalgethi','讲解'],['Laomedeia','欢快'],['Achernar','柔和'],['Alnilam','坚定'],['Schedar','平稳'],['Gacrux','成熟'],['Pulcherrima','向前'],['Achird','友好'],['Zubenelgenubi','随意'],['Vindemiatrix','温柔'],['Sadachbia','活泼'],['Sadaltager','博学'],['Sulafat','温暖']];
-function fillVoices(){const eng=$('#mEngine').value;const A=$('#mVoiceA'),B=$('#mVoiceB');
- if(eng==='gemini'){const o=GV.map(([n,d])=>`<option value="${n}">${n} · ${d}</option>`).join('');A.innerHTML=o;B.innerHTML=o;A.value=KV.gA;B.value=KV.gB}
- else{const vs=SP.voices();const o=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${v.localService?'':' · 联网'}</option>`).join(''):'<option value="">系统默认</option>';A.innerHTML=o;B.innerHTML=o;
-  if(KV.vA)A.value=KV.vA;if(KV.vB)B.value=KV.vB;else if(vs[1])B.value=vs[1].voiceURI}}
-if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if($('#mEngine').value==='speech')fillVoices()};
-$('#mEngine').onchange=()=>{kvSave('engine',$('#mEngine').value);fillVoices()};
-$('#mVoiceA').onchange=()=>kvSave($('#mEngine').value==='gemini'?'gA':'vA',$('#mVoiceA').value);
-$('#mVoiceB').onchange=()=>kvSave($('#mEngine').value==='gemini'?'gB':'vB',$('#mVoiceB').value);
+function fillVoices(){const A=$('#mVoiceA'),B=$('#mVoiceB');const vs=SP.voices();const o=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${v.localService?'':' · 联网'}</option>`).join(''):'<option value="">系统默认</option>';A.innerHTML=o;B.innerHTML=o;
+ if(KV.vA)A.value=KV.vA;if(KV.vB)B.value=KV.vB;else if(vs[1])B.value=vs[1].voiceURI}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=fillVoices;
+$('#mVoiceA').onchange=()=>kvSave('vA',$('#mVoiceA').value);
+$('#mVoiceB').onchange=()=>kvSave('vB',$('#mVoiceB').value);
 const PROMPT_TPL=`你是一档中文知识播客的编剧。节目名「{{show}}」，定位是高质量信息源：让听众用 {{minutes}} 分钟，准确地知道一件事的来龙去脉、关键观点和它站不站得住。
 
 ## 角色
@@ -555,7 +556,7 @@ B: ……
 const FORM_NOTE={duo:'',solo:'- 这一集是单人精读：全部由 A 讲，不出现 B；B 那一行在头部照写即可。',brief:'- 这一集是快讯：只讲最新、最重要的 3–5 件事，每件先说事实再说为什么重要，节奏要快。'};
 function buildPrompt(){const min=+$('#mMin').value;const v={show:$('#mShow').value.trim()||'信源',minutes:min,chars:min*230,nameA:$('#mNameA').value.trim()||'A',nameB:$('#mNameB').value.trim()||'B',formatNote:FORM_NOTE[$('#mForm').value],material:$('#mMaterial').value.trim()||'（在这里粘贴素材）'};
  return PROMPT_TPL.replace(/\{\{(\w+)\}\}/g,(m,k)=>v[k]??m)}
-$('#mCopy').onclick=async()=>{const p=buildPrompt();try{await navigator.clipboard.writeText(p);$('#mCopyStat').textContent=`已复制（${p.length} 字）。粘贴给 Claude、Gemini 或 ChatGPT，把回复整段贴到下面。`}catch{sheet2('提示词',`<textarea style="min-height:60vh" readonly>${esc(p)}</textarea>`,'完成')}};
+$('#mCopy').onclick=async()=>{const p=buildPrompt();try{await navigator.clipboard.writeText(p);$('#mCopyStat').textContent=`已复制（${p.length} 字）。粘贴给 Claude 或别的 AI，把回复整段贴到下面。`}catch{sheet2('提示词',`<textarea style="min-height:60vh" readonly>${esc(p)}</textarea>`,'完成')}};
 ['mShow','mNameA','mNameB'].forEach(id=>$('#'+id).addEventListener('change',()=>kvSave('make_'+id,$('#'+id).value)));
 function parsedInfo(){const p=parseScript($('#mScript').value);const n=p.transcript.length;if(!$('#mScript').value.trim())return $('#mParse').textContent='';
  const sec=p.transcript.reduce((a,s)=>a+estDur(s.text),0);const bad=[];const nums=new Set(p.sources.map(s=>+s.n));
@@ -565,62 +566,18 @@ function parsedInfo(){const p=parseScript($('#mScript').value);const n=p.transcr
  $('#mParse').textContent=n?`「${p.title||'未命名'}」 · ${p.chapters.length} 章 · ${n} 句 · ${p.sources.length} 个来源 · 约 ${fmtLen(sec)}${miss.length?` · 正文引用了来源表里没有的 [${miss.join(',')}]`:''}`:'没认出对话：每句要以「A:」或「B:」开头。';return p}
 $('#mScript').addEventListener('input',()=>{clearTimeout(parsedInfo.t);parsedInfo.t=setTimeout(parsedInfo,300)});
 function trySpeech(sp){const vs=SP.voices();const uri=$(sp==='A'?'#mVoiceA':'#mVoiceB').value;const u=new SpeechSynthesisUtterance(sp==='A'?'你好，我是这一集的主讲。':'我负责替你提问。');const v=vs.find(v=>v.voiceURI===uri);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u)}
-let tryAudio=null;
-async function tryVoice(sp){if($('#mEngine').value==='speech')return trySpeech(sp);
- if(!KV.key){$('#mStat').className='stat err';$('#mStat').textContent='先在「设置」填 Gemini API Key。';return}
- $('#mStat').className='stat';$('#mStat').textContent='试听生成中…';
- try{const voice=$(sp==='A'?'#mVoiceA':'#mVoiceB').value;const r=await geminiTTS([{sp:'A',text:sp==='A'?'你好，欢迎收听，我是这一集的主讲。':'我负责替你提问，也会追问证据。'}],{A:voice,B:voice});
-  const blob=wavBlob([r.pcm],r.rate);if(tryAudio)URL.revokeObjectURL(tryAudio.src);tryAudio=new Audio(URL.createObjectURL(blob));tryAudio.play();$('#mStat').textContent=''}
- catch(err){$('#mStat').className='stat err';$('#mStat').textContent=err.message}}
-$('#mTryA').onclick=()=>tryVoice('A');$('#mTryB').onclick=()=>tryVoice('B');
+$('#mTryA').onclick=()=>trySpeech('A');$('#mTryB').onclick=()=>trySpeech('B');
 
-/* Gemini TTS */
-function b64ToU8(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-function pcmFrom(u8,mime){let rate=+((mime||'').match(/rate=(\d+)/)||[])[1]||24000;
- if(u8[0]===0x52&&u8[1]===0x49&&u8[2]===0x46&&u8[3]===0x46){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let p=12;while(p+8<=u8.length){const id=String.fromCharCode(u8[p],u8[p+1],u8[p+2],u8[p+3]);const sz=dv.getUint32(p+4,true);if(id==='fmt ')rate=dv.getUint32(p+12,true);if(id==='data')return {pcm:u8.slice(p+8,p+8+Math.min(sz,u8.length-p-8)),rate};p+=8+sz+(sz&1)}throw new Error('音频格式认不出')}
- return {pcm:u8,rate}}
-async function geminiTTS(segs,voices){const model=(KV.model||DEF.model).trim();
- const label={A:'Speaker1',B:'Speaker2'};
- const multi=new Set(segs.map(s=>s.sp)).size>1||voices.A!==voices.B;
- const text=multi?'Read this Mandarin Chinese podcast conversation naturally, like two real hosts talking:\n'+segs.map(s=>`${label[s.sp]||'Speaker1'}: ${speakable(s.text)}`).join('\n'):'Read naturally in Mandarin Chinese:\n'+segs.map(s=>speakable(s.text)).join('\n');
- const speechConfig=multi?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'Speaker1',voiceConfig:{prebuiltVoiceConfig:{voiceName:voices.A}}},{speaker:'Speaker2',voiceConfig:{prebuiltVoiceConfig:{voiceName:voices.B}}}]}}:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voices.A}}};
- const body={contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig}};
- for(let attempt=0;attempt<3;attempt++){
-  let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KV.key.trim()},body:JSON.stringify(body)})}catch(err){throw new Error('连不上 Gemini：'+err.message)}
-  if(r.status===429||r.status===503){await new Promise(z=>setTimeout(z,(attempt+1)*15000));continue}
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(`Gemini 返回 ${r.status}：${j.error?.message||''}`.slice(0,240));
-  const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);if(!part)throw new Error('Gemini 没返回音频'+(j.candidates?.[0]?.finishReason?'（'+j.candidates[0].finishReason+'）':''));
-  const d=part.inlineData||part.inline_data;return pcmFrom(b64ToU8(d.data),d.mimeType||d.mime_type)}
- throw new Error('Gemini 限流，稍后再试')}
-function wavBlob(chunks,rate){const len=chunks.reduce((a,c)=>a+c.length,0);const h=new ArrayBuffer(44);const v=new DataView(h);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
- w(0,'RIFF');v.setUint32(4,36+len,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len,true);
- return new Blob([h,...chunks],{type:'audio/wav'})}
 $('#mGo').onclick=async()=>{const p=parsedInfo();const st=$('#mStat');if(!p||!p.transcript.length){st.className='stat err';st.textContent='先贴好文字稿。';return}
  const e=normEp(p);if(!e.show||e.show==='信源')e.show=p.show||$('#mShow').value.trim()||'信源';if(!e.date)e.date=new Date().toISOString().slice(0,10);if(!Object.keys(e.names).length)e.names={A:$('#mNameA').value.trim(),B:$('#mNameB').value.trim()};
- const eng=$('#mEngine').value;
- if(eng==='speech'){e.mode='speech';e.voices={A:$('#mVoiceA').value,B:$('#mVoiceB').value};e.duration=e.transcript.reduce((a,s)=>a+estDur(s.text),0);await saveEp(e);st.className='stat';st.textContent='已生成，在「收听」里。';renderLib();PL.load(e.id,false);return}
- if(!KV.key){st.className='stat err';st.textContent='先在「设置」填 Gemini API Key。';return}
- $('#mGo').disabled=true;const voices={A:$('#mVoiceA').value,B:$('#mVoiceB').value};
- const batches=[];let cur=[],n=0;for(let i=0;i<e.transcript.length;i++){const s=e.transcript[i];const L=speakable(s.text).length;if(cur.length&&n+L>700){batches.push(cur);cur=[];n=0}cur.push(i);n+=L}if(cur.length)batches.push(cur);
- const chunks=[];let rate=24000,t=0;
- try{for(let b=0;b<batches.length;b++){st.className='stat';st.textContent=`生成音频 ${b+1}／${batches.length}…（不要锁屏）`;
-   const r=await geminiTTS(batches[b].map(i=>e.transcript[i]),voices);rate=r.rate;chunks.push(r.pcm);const dur=r.pcm.length/2/rate;
-   const tot=batches[b].reduce((a,i)=>a+speakable(e.transcript[i].text).length,0)||1;
-   for(const i of batches[b]){e.transcript[i].t=t;const d=dur*speakable(e.transcript[i].text).length/tot;e.transcript[i].d=d;t+=d}}
-  e.chapters.forEach(c=>{if(c.seg!=null&&e.transcript[c.seg])c.t=e.transcript[c.seg].t});
-  const blob=wavBlob(chunks,rate);await DB.put('audio',blob,e.id);e.hasAudio=true;e.mode='audio';e.size=blob.size;e.duration=t;e.voices={A:voices.A,B:voices.B,engine:'gemini'};
-  await saveEp(e);st.textContent=`已生成（${fmtLen(t)}，${(blob.size/1048576).toFixed(1)} MB），在「收听」里。文稿时间点按字数估算。`;renderLib();PL.load(e.id,false)}
- catch(err){st.className='stat err';st.textContent=err.message}finally{$('#mGo').disabled=false}};
-
+ e.mode='speech';e.voices={A:$('#mVoiceA').value,B:$('#mVoiceB').value};e.duration=e.transcript.reduce((a,s)=>a+estDur(s.text),0);await saveEp(e);st.className='stat';st.textContent='已生成，在「收听」里。';renderLib();PL.load(e.id,false)};
 /* ---------- settings ---------- */
-async function renderSettings(){$('#sBack').value=KV.back;$('#sFwd').value=KV.fwd;$('#sAuto').checked=KV.auto;$('#sKey').value=KV.key;$('#sModel').value=KV.model;$('#sVer').textContent='信源 '+APP_VERSION+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':' · 浏览器');
+async function renderSettings(){$('#sBack').value=KV.back;$('#sFwd').value=KV.fwd;$('#sAuto').checked=KV.auto;$('#sRestore').classList.toggle('hidden',!KV.builtinGone.length);$('#sGone').textContent=KV.builtinGone.length+' 集';$('#sVer').textContent='信源 '+APP_VERSION+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':' · 浏览器');
  $('#sCount').textContent=EP.size+' 集';
  if(navigator.storage&&navigator.storage.estimate){const q=await navigator.storage.estimate();$('#sUsage').textContent=(q.usage/1048576).toFixed(1)+' MB'}
  if(navigator.storage&&navigator.storage.persisted){$('#sPersist').textContent=(await navigator.storage.persisted())?'已开启':'未开启'}}
 $('#sBack').onchange=()=>kvSave('back',+$('#sBack').value);$('#sFwd').onchange=()=>kvSave('fwd',+$('#sFwd').value);$('#sAuto').onchange=()=>kvSave('auto',$('#sAuto').checked);
-$('#sKey').onchange=()=>kvSave('key',$('#sKey').value.trim());$('#sModel').onchange=()=>kvSave('model',$('#sModel').value.trim()||DEF.model);
-$('#sTest').onclick=async()=>{const s=$('#sTestStat');s.className='stat';if(!KV.key){s.className='stat err';s.textContent='先填 Key。';return}s.textContent='测试中…';
- try{const r=await geminiTTS([{sp:'A',text:'连接正常。'}],{A:'Kore',B:'Kore'});s.textContent=`可以用（${r.rate} Hz）。`}catch(err){s.className='stat err';s.textContent=err.message}};
+$('#sRestore').onclick=async()=>{await kvSave('builtinGone',[]);renderSettings();toast('正在放回来');await syncBuiltin();renderSettings()};
 $('#sPersist').parentElement.onclick=async()=>{if(navigator.storage&&navigator.storage.persist){await navigator.storage.persist();renderSettings()}};
 $('#sClearPlayed').onclick=async ev=>{const b=ev.currentTarget;const played=[...EP.values()].filter(e=>e.played&&!(PL.ep&&PL.ep.id===e.id));if(!played.length){toast('没有已听完的节目');return}
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.querySelector('span').textContent=`再点一次，删除 ${played.length} 集`;setTimeout(()=>{b.dataset.sure='';b.querySelector('span').textContent='删除已听完的节目'},4000);return}
@@ -637,9 +594,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceW
 function maybeReload(){if(!pendingUpdate)return;if(PL.playing()||document.querySelector('.sheet.on')||document.activeElement?.matches('input,textarea,select')){toast('有新版本','刷新',()=>{PL.savePos();location.reload()});return}PL.savePos();location.reload()}
 (async()=>{try{await loadAll()}catch(err){$('#libBody').innerHTML='<div class="empty"><b>打不开本地存储</b>'+esc(err.message)+'</div>';return}
  ['mShow','mNameA','mNameB'].forEach(async id=>{const v=await DB.get('kv','make_'+id);if(v)$('#'+id).value=v});
- $('#mEngine').value=KV.engine||'speech';fillVoices();renderLib();
+ fillVoices();renderLib();
  if(KV.last&&EP.has(KV.last))PL.load(KV.last,false);
- preloadBuiltin()})();
+ syncBuiltin()})();
 window.__xy={parseScript,PL,EP,KV,importFiles,DB,speakable};
 </script>
 </body>
