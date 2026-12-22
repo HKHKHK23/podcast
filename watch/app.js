@@ -7,16 +7,17 @@ const app = document.getElementById('app'), toastBox = document.getElementById('
 
 /* ---------- 数据 ---------- */
 const fresh = () => ({ items: [], days: {}, budget: 60 });
-let canSave = true, state = fresh(), view = { name: 'home' };   // 真正的读取在最后「启动」里
+let canSave = true, lastRaw = null, state = fresh(), view = { name: 'home' };   // 真正的读取在最后「启动」里
 
 function load() {
   let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { return fresh(); }
+  try { raw = lastRaw = localStorage.getItem(KEY); } catch (e) { return fresh(); }
   if (!raw) return fresh();
-  let d = null; try { d = clean(JSON.parse(raw)); } catch (e) { /* 读坏了，下面留底 */ }
+  const d = parse(raw);
   if (!d) { try { localStorage.setItem(KEY + '-bad', raw); } catch (e) { /* 存不下就算了 */ } }
   return d || fresh();
 }
+const parse = raw => { try { return clean(JSON.parse(raw)); } catch (e) { return null; } };
 /* 导入的内容和存下的内容走同一道检查：认不出的条目直接丢掉 */
 function clean(d) {
   if (!d || !Array.isArray(d.items)) return null;
@@ -24,7 +25,7 @@ function clean(d) {
   for (const x of d.items) {
     if (!x || (x.site !== 'yt' && x.site !== 'bili') || !validId(x.site, x.vid)) continue;
     const it = { site: x.site, vid: x.vid, page: num(x.page) || 1, title: str(x.title, 300), by: str(x.by, 120),
-      dur: num(x.dur), pos: num(x.pos), done: num(x.done), added: num(x.added) || Date.now(), sum: str(x.sum, 4000),
+      dur: num(x.dur), pos: num(x.pos), done: num(x.done), re: num(x.re), added: num(x.added) || Date.now(), sum: str(x.sum, 4000),
       notes: (Array.isArray(x.notes) ? x.notes : []).filter(n => n && n.text)
         .map(n => ({ t: n.t == null ? null : num(n.t), text: str(n.text, 4000), ask: !!n.ask, at: num(n.at) })) };
     if (seen.has(idOf(it))) continue;
@@ -38,8 +39,35 @@ const num = v => (Number.isFinite(+v) && +v > 0 ? +v : 0);
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const idOf = it => it.site + ':' + it.vid + ':' + it.page;
 const validId = (site, v) => typeof v === 'string' && (site === 'yt' ? /^[\w-]{11}$/ : /^(BV[0-9A-Za-z]{10}|av\d{1,18})$/).test(v);
+/* 两个标签页同时开着：以上次读写的内容为底，只把别的标签页改过的并进来，自己没存的改动留着。
+   条目对象保持原来那个，正开着的页面手里拿的就不会过期。 */
+function pull() {
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { return false; }
+  if (raw === null || raw === lastRaw) return false;
+  const theirs = parse(raw), base = parse(lastRaw) || fresh(); lastRaw = raw;
+  if (!theirs) return false;
+  const ids = d => d.items.map(idOf), index = d => new Map(d.items.map(i => [idOf(i), i]));
+  const B = index(base), M = index(state), T = index(theirs), order = ids(state), moved = order.join() !== ids(base).join();
+  const key = n => n.at + '|' + n.t + '|' + n.text;
+  let items = [];
+  for (const [id, t] of T) {
+    const m = M.get(id), b = B.get(id);
+    if (!m) { if (!b) items.push(t); continue; }
+    for (const k of Object.keys(t)) if (k !== 'notes' && (b ? m[k] === b[k] : !m[k])) m[k] = t[k];
+    const was = new Set((b ? b.notes : []).map(key)), mine = new Map(m.notes.map(n => [key(n), n])), there = new Set(t.notes.map(key));
+    m.notes = t.notes.filter(n => mine.has(key(n)) || !was.has(key(n))).map(n => mine.get(key(n)) || n).concat(m.notes.filter(n => !there.has(key(n)) && !was.has(key(n))));
+    sortNotes(m); items.push(m);
+  }
+  for (const [id, m] of M) if (!T.has(id)) { if (view.it === m) items.unshift(m); else if (!B.has(id)) items.push(m); }
+  if (moved) { const at = i => { const n = order.indexOf(idOf(i)); return n < 0 ? 1e9 : n; }; items.sort((x, y) => at(x) - at(y)); }
+  for (const [k, v] of Object.entries(theirs.days)) state.days[k] = v + Math.max(0, (state.days[k] || 0) - (base.days[k] || 0));
+  if (state.budget === base.budget) state.budget = theirs.budget;
+  state.items = items;
+  return true;
+}
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; }
+  pull();
+  try { const raw = JSON.stringify(state); localStorage.setItem(KEY, raw); lastRaw = raw; canSave = true; }
   catch (e) { if (canSave) toast('这台设备存不下新内容了，请先备份'); canSave = false; }
 }
 const queue = () => state.items.filter(i => !i.done);
@@ -62,9 +90,10 @@ function parseClock(v) {
 /* ---------- 识别链接 ---------- */
 function parseLinks(text) {
   const found = [], bad = [];
-  let short = null;
-  for (const line of text.split(/\n+/)) {
-    const share = (line.match(/【(.+)】/) || [])[1] || '';
+  let short = null, share = '';
+  for (const one of text.split(/\n+/)) {
+    const line = one.replace(/(^|[\s，。】：:])((?:(?:www|m|music|player)\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be|bilibili\.com|b23\.tv|bili2233\.cn)\/)/gi, '$1https://$2');
+    share = (line.match(/【(.+)】/) || [])[1] || share;      // 分享文字可能单独占一行，标题留给下一行的链接
     const urls = line.match(/https?:\/\/[^\s【】<>"'，。）]+/g) || [];
     const bare = line.replace(/https?:\/\/\S+/g, ' ').match(/\b(BV[0-9A-Za-z]{10})\b/);
     let hit = 0;
@@ -74,9 +103,11 @@ function parseLinks(text) {
       else if (r) { if (r.site === 'bili') r.title = share.replace(/-哔哩哔哩$/, ''); found.push(r); hit++; }
     }
     if (!hit && bare) { found.push({ site: 'bili', vid: bare[1], page: 1, pos: 0, title: share }); hit++; }
-    if (!hit && line.trim()) bad.push(line.trim());
+    if (hit) share = '';
+    else if (one.trim()) bad.push({ text: one.trim(), url: urls.length > 0 });
   }
-  return { found, bad, short };
+  /* 已经认出链接时，旁边的纯文字是分享语，不用报错 */
+  return { found, bad: bad.filter(b => b.url || !(found.length || short)).map(b => b.text), short };
 }
 function parseUrl(u) {
   let x; try { x = new URL(u); } catch (e) { return null; }
@@ -109,6 +140,7 @@ function pageUrl(it, t) {
 const siteName = it => (it.site === 'yt' ? 'YouTube' : '哔哩哔哩');
 const nameOf = it => it.title || siteName(it) + ' 视频 ' + it.vid;
 
+const again = (it, pos) => { it.done = 0; it.re = Date.now(); it.pos = pos; };      // 放回片单
 function addText(text) {
   const { found, bad, short } = parseLinks(text);
   let added = 0, back = 0, dup = 0;
@@ -116,9 +148,9 @@ function addText(text) {
     const old = find(idOf(f));
     if (old && !old.done) { dup++; continue; }
     if (old) {                             // 看过的再加一次：回到片单，笔记还在
-      old.done = 0; old.pos = f.pos; state.items = state.items.filter(i => i !== old).concat(old); back++; continue;
+      again(old, f.pos); state.items = state.items.filter(i => i !== old).concat(old); back++; continue;
     }
-    const it = { site: f.site, vid: f.vid, page: f.page, title: f.title, by: '', dur: 0, pos: f.pos, done: 0, added: Date.now(), sum: '', notes: [] };
+    const it = { site: f.site, vid: f.vid, page: f.page, title: f.title, by: '', dur: 0, pos: f.pos, done: 0, re: 0, added: Date.now(), sum: '', notes: [] };
     state.items.push(it); added++; fillTitle(it);
   }
   save();
@@ -193,7 +225,7 @@ const progress = it => [siteName(it), it.by, it.dur && clock(it.dur), it.pos > 5
 let draft = '', said = null, openBox = {};
 function home() {
   const q = queue(), first = q[0], old = seen(), typing = document.activeElement && document.activeElement.id === 'paste';
-  const input = h('textarea', { id: 'paste', rows: 1, 'aria-label': '视频链接', placeholder: '粘贴 YouTube 或哔哩哔哩链接', oninput: e => { draft = e.target.value; },
+  const input = h('textarea', { id: 'paste', rows: 1, 'aria-label': '视频链接', placeholder: '粘贴视频链接', oninput: e => { draft = e.target.value; },
     onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); add(); } } });
   input.value = draft;
   const add = () => {
@@ -208,7 +240,7 @@ function home() {
         h('div', { class: 'acts' }, btn(first.pos > 5 ? '接着看' : '开始看', 'go', () => start(first)),
           q.length > 1 && btn('换下一条', 'text', () => { state.items = state.items.filter(i => i !== first).concat(first); save(); home(); }),
           btn('移出', 'text', () => removeItem(first)))))
-      : h('div', { class: 'empty' }, h('h1', null, '片单是空的'), h('p', null, '先想好要看什么，再把链接放进来。这里只播你放进来的视频，没有推荐，播完就停。'))));
+      : h('div', { class: 'empty' }, h('h1', null, '片单是空的'), h('p', null, '先想好要看什么，再把 YouTube 或哔哩哔哩的链接放进来。这里只播你放进来的视频，没有推荐，播完就停。'))));
 
   const sayBox = said && (said.text || said.short) ? h('p', { class: 'say', role: 'status' }, said.text,
     said.short && [said.text ? '；' : '', 'b23.tv 是短链接，网页读不到它指向哪条视频。请', out('点开它', said.short), '，再复制浏览器地址栏里的完整链接。']) : null;
@@ -238,7 +270,7 @@ function oldRow(it) {
   const d = new Date(it.done);
   return h('li', { class: 'row' }, pic(it, 'button', { type: 'button', onclick: () => notesView(it), 'aria-label': '看笔记 ' + nameOf(it) }),
     btn([h('strong', null, nameOf(it)), h('small', null, (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日看完' + (it.notes.length ? ' · ' + it.notes.length + ' 条笔记' : '') + (it.sum ? ' · ' + it.sum.slice(0, 60) : ''))], 'name', () => notesView(it)),
-    h('div', { class: 'acts' }, btn('再看', 'text', () => { it.done = 0; it.pos = 0; state.items = [it, ...state.items.filter(i => i !== it)]; save(); home(); scrollTo(0, 0); }),
+    h('div', { class: 'acts' }, btn('再看', 'text', () => { again(it, 0); state.items = [it, ...state.items.filter(i => i !== it)]; save(); home(); scrollTo(0, 0); }),
       btn('删除', 'text', () => removeItem(it))));
 }
 function removeItem(it) {
@@ -270,7 +302,9 @@ function merge(d) {
     if (!o) { state.items.push(x); n++; continue; }
     for (const k of x.notes) if (!o.notes.some(m => m.t === k.t && m.text === k.text)) o.notes.push(k);
     sortNotes(o); o.title = o.title || x.title; o.by = o.by || x.by; o.dur = o.dur || x.dur; o.sum = o.sum || x.sum;
-    o.pos = Math.max(o.pos, x.pos); o.done = Math.max(o.done, x.done);
+    const a = Math.max(o.done, o.re), b = Math.max(x.done, x.re), done = Math.max(o.done, x.done), re = Math.max(o.re, x.re);
+    o.pos = a === b ? Math.max(o.pos, x.pos) : a > b ? o.pos : x.pos;      // 「看完」和「再看」谁后点听谁的
+    o.done = done > re ? done : 0; o.re = re;
   }
   for (const [k, v] of Object.entries(d.days)) state.days[k] = Math.max(state.days[k] || 0, v);
   return n;
@@ -319,27 +353,30 @@ const ytPlaying = () => { try { return !!player && player.getPlayerState && play
 
 function watch(it) {
   stopPlayer();
+  const here = find(idOf(it)); if (here) it = here; else state.items.unshift(it);      // 停在别的页面时，另一个标签页可能已经把它移出
   const token = {}; view = { name: 'opening' };
   const yt = it.site === 'yt';
   const stage = h('div', { class: 'stage' });
   const title = h('h1', null, nameOf(it));
   const list = h('ul');
   const leave = () => { stopPlayer(); home(); };
-  const finish = () => { if (view.token !== token) return; stopPlayer(); it.done = Date.now(); it.pos = 0; save(); ended(it); };
+  const finish = () => { if (view.token !== token) return; stopPlayer(); it.done = Date.now(); save(); ended(it); };
   const fail = msg => { stage.replaceChildren(h('div', { class: 'bad' }, h('div', null, msg), out(it.site === 'yt' ? '去 YouTube 看这条' : '去哔哩哔哩看这条', pageUrl(it, it.pos)))); };
 
   /* 记笔记：点进输入框就记住当时的时间并暂停，记完接着放 */
   let at = null, resume = false;
   const text = h('textarea', { id: 'note', 'aria-label': '笔记', placeholder: yt ? '记一句，或写下想问的。点进来会自动暂停' : '记一句，或写下想问的',
-    onfocus: () => { if (at === null && yt) { at = ytTime(it); resume = ytPlaying(); if (resume) player.pauseVideo(); } },
+    oninput: () => keepDraft(text.value.trim() ? { id: idOf(it), text: text.value, at } : null),
+    onfocus: () => { if (!yt || resume) return; if (at === null) at = ytTime(it); resume = ytPlaying(); if (resume) player.pauseVideo(); },
     onblur: () => { if (!text.value.trim()) go(); },
     onkeydown: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); put(false); } } });
+  const kept = readDraft(); if (kept && kept.id === idOf(it)) { text.value = str(kept.text, 4000); at = kept.at == null ? null : num(kept.at); }
   const go = () => { if (resume && view.token === token && player && player.playVideo) player.playVideo(); at = null; resume = false; };
   const put = ask => {
     const v = text.value.trim(); if (!v) { text.focus(); return; }
     if (!yt) { const s = parseClock(where.value); if (s !== null) it.pos = s; }
     it.notes.push({ t: yt ? Math.floor(at === null ? ytTime(it) : at) : (it.pos || null), text: v, ask, at: Date.now() });
-    sortNotes(it); save(); text.value = ''; text.blur(); go(); draw();
+    sortNotes(it); save(); text.value = ''; keepDraft(null); text.blur(); go(); draw();
   };
   const draw = () => {
     list.replaceChildren(...it.notes.map(n => noteRow(it, n, draw, yt ? t => { if (player && player.seekTo) { player.seekTo(t, true); player.playVideo(); scrollTo({ top: 0, behavior: 'smooth' }); } } : null)));
@@ -359,7 +396,7 @@ function watch(it) {
     h('main', { class: 'wrap' }, h('section', { class: 'write' }, biliRow, text,
       h('div', { class: 'pos' }, btn('记下', 'solid', () => put(false)), btn('记成问题', 'line', () => put(true)), copyBtn)),
       h('section', null, list), h('p', { class: 'foot' }, out(it.site === 'yt' ? '在 YouTube 打开' : '在哔哩哔哩打开', pageUrl(it)))));
-  view = { name: 'watch', token, it };
+  view = { name: 'watch', token, it, draw };
   draw();
 
   let last = Date.now(), n = 0;
@@ -400,12 +437,15 @@ function watch(it) {
         } } });
   }).catch(() => { if (view.token === token) fail('连不上 YouTube，请检查网络后再试。'); });
 }
+/* 还没点「记下」的那句，刷新后还在 */
+function keepDraft(d) { try { if (d) localStorage.setItem(KEY + '-draft', JSON.stringify(d)); else localStorage.removeItem(KEY + '-draft'); } catch (e) { /* 存不下就算了 */ } }
+function readDraft() { try { return JSON.parse(localStorage.getItem(KEY + '-draft')); } catch (e) { return null; } }
 const sortNotes = it => it.notes.sort((a, b) => (a.t == null ? 1e9 : a.t) - (b.t == null ? 1e9 : b.t) || a.at - b.at);
 function noteRow(it, n, redraw, seek) {
   const t = n.t == null ? '' : clock(n.t);
   return h('li', { class: 'note' }, seek && t ? btn(t, 't', () => seek(n.t), { 'aria-label': '跳到 ' + t }) : t ? h('a', { class: 't', style: 'padding-top:9px', href: pageUrl(it, n.t), target: '_blank', rel: 'noopener' }, t) : h('span'),
     h('p', null, n.ask && h('span', { class: 'q' }, '问题：'), n.text),
-    btn('删除', 'text', () => { const i = it.notes.indexOf(n); it.notes.splice(i, 1); save(); redraw(); toast('已删除这条笔记', '撤销', () => { it.notes.splice(i, 0, n); save(); redraw(); }); }));
+    btn('删除', 'text', () => { const i = it.notes.indexOf(n); if (i < 0) return redraw(); it.notes.splice(i, 1); save(); redraw(); toast('已删除这条笔记', '撤销', () => { it.notes.splice(i, 0, n); save(); redraw(); }); }));
 }
 function askText(it) {
   const line = n => '- ' + (n.t == null ? '' : '[' + clock(n.t) + '] ') + n.text;
@@ -422,8 +462,8 @@ function ended(it) {
   show('ended', h('header', { class: 'hall' }, h('div', { class: 'wrap' }, h('div', { class: 'top' }, h('b', null, '只看片单'), dayLine()),
     h('div', { class: 'end' }, h('h1', null, '这条看完了'), h('p', { class: 'meta' }, nameOf(it)), t,
       h('div', { class: 'acts' }, btn('回到片单', 'go', home), it.notes.length > 0 && btn('复制去问 AI', 'line', () => copy(askText(it), '已复制，粘贴到 Gemini 或 Claude 就能问')),
-        btn('还没看完', 'text', () => { it.done = 0; save(); home(); }))))));
-  view = { name: 'ended' };
+        btn('还没看完', 'text', () => { again(it, it.pos); save(); home(); }))))));
+  view = { name: 'ended', it };
 }
 function notesView(it) {
   const list = h('ul'), draw = () => list.replaceChildren(...it.notes.map(n => noteRow(it, n, draw, null)));
@@ -432,7 +472,7 @@ function notesView(it) {
     h('h1', null, nameOf(it)), h('p', { class: 'meta', style: 'margin:0' }, it.sum || '没有写总结'))),
     h('main', { class: 'wrap' }, h('section', null, it.notes.length ? list : h('p', { class: 'say' }, '这条没有笔记。')),
       h('div', { class: 'foot pos' }, it.notes.length > 0 && btn('复制去问 AI', 'line', () => copy(askText(it), '已复制，粘贴到 Gemini 或 Claude 就能问')), out(it.site === 'yt' ? '在 YouTube 打开' : '在哔哩哔哩打开', pageUrl(it)))));
-  view = { name: 'notes' };
+  view = { name: 'notes', draw };
 }
 
 /* ---------- 启动 ---------- */
@@ -444,17 +484,10 @@ function fromHash() {
   return true;
 }
 addEventListener('hashchange', fromHash);
-/* 另一个标签页改了片单（比如书签按钮新开的那页）：换成最新内容，但保住正在看的这一条 */
+/* 另一个标签页改了片单（比如书签按钮新开的那页）：并进来，只重画会变的部分 */
 function sync() {
-  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { return; }
-  if (raw === null || raw === JSON.stringify(state)) return;
-  const mine = view.name === 'watch' ? view.it : null, days = state.days;
-  state = load();
-  if (mine) {
-    const i = state.items.findIndex(x => idOf(x) === idOf(mine));
-    if (i < 0) state.items.unshift(mine); else state.items[i] = mine;
-    const k = dayKey(); state.days[k] = Math.max(state.days[k] || 0, days[k] || 0);
-  } else if (view.name !== 'gate' && view.name !== 'opening') home();
+  if (!pull()) return;
+  if (view.name === 'home') { if (!/^(budget|import)$/.test((document.activeElement || {}).id)) home(); } else if (view.draw) view.draw();
 }
 addEventListener('storage', e => { if (e.key === KEY) sync(); });
 addEventListener('pagehide', save);
