@@ -90,6 +90,24 @@
     219.98,
     379.32
    ]
+  },
+  {
+   "id": "ai-06-hallucination",
+   "rev": "4d4a462ed8",
+   "json": "episodes/ai-06-hallucination.json",
+   "audio": "episodes/ai-06-hallucination.mp3",
+   "mime": "audio/mpeg",
+   "size": 5369528,
+   "show": "AI 基础",
+   "n": 6,
+   "title": "它为什么会一本正经地编",
+   "date": "2026-12-22",
+   "duration": 447.39,
+   "marks": [
+    95.11,
+    273.75,
+    395.65
+   ]
   }
  ]
 }
