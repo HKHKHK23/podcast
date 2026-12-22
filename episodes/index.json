@@ -3,20 +3,20 @@
  "episodes": [
   {
    "id": "ai-01-next-token",
-   "rev": "2649e63171",
+   "rev": "79029b520d",
    "json": "episodes/ai-01-next-token.json",
    "audio": "episodes/ai-01-next-token.mp3",
    "mime": "audio/mpeg",
-   "size": 4735753,
+   "size": 4976129,
    "show": "AI 基础",
    "n": 1,
    "title": "你按下回车之后，AI 在做什么",
    "date": "2026-12-21",
-   "duration": 591.16,
+   "duration": 621.93,
    "marks": [
-    156.23,
-    270.71,
-    412.13
+    155.69,
+    270.51,
+    412.24
    ]
   },
   {
