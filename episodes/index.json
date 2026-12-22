@@ -129,20 +129,20 @@
   },
   {
    "id": "ai-08-agents",
-   "rev": "a142ea6dd8",
+   "rev": "e711db38a3",
    "json": "episodes/ai-08-agents.json",
    "audio": "episodes/ai-08-agents.mp3",
    "mime": "audio/mpeg",
-   "size": 5407777,
+   "size": 5410285,
    "show": "AI 基础",
    "n": 8,
    "title": "只会写字的 AI，怎么长出手来",
    "date": "2026-12-22",
-   "duration": 450.57,
+   "duration": 450.78,
    "marks": [
-    143.35,
-    256.97,
-    402.44
+    143.56,
+    257.17,
+    402.65
    ]
   }
  ]
