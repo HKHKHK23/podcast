@@ -84,7 +84,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 'use strict';
 // 节目来自两处：网页自带的 episodes/，和 MCP 接口收进来的（FEEDS 第二项，部署后填地址）
 const FEEDS=['episodes/index.json'];
-const VERSION='2.6',AUDIO='xy-audio';
+const VERSION='2.7',AUDIO='xy-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -112,9 +112,12 @@ async function sync(){
   return (await r.json()).episodes.filter(e=>e&&/^[\w-]+$/.test(e.id)&&e.title&&e.json&&e.audio&&e.duration>0).map(e=>({...e,json:new URL(e.json+'?r='+e.rev,base).href,audio:new URL(e.audio+'?r='+e.rev,base).href,feed:f}))}).map(p=>p.catch(()=>null)));
  const bad=FEEDS.filter((f,i)=>!got[i]);
  const seen=new Set();eps=[...got.filter(Boolean).flat(),...eps.filter(e=>bad.includes(e.feed))].filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>String(b.date+b.id).localeCompare(a.date+a.id));
- store.set('eps',eps);renderList(bad.length);if(!bad.length)keepOffline()}
+ store.set('eps',eps);for(const b of back){const e=eps.find(e=>e.id===b.id);if(e&&b.d&&b.d!==e.duration){b.t*=e.duration/b.d;b.d=e.duration}}backs();renew();renderList(bad.length);if(!bad.length)keepOffline()}
+// 这一集换过配音：没在播就马上换新的；正在播手机里存的旧版就等暂停再换
+const mixed=()=>isFinite(au.duration)&&Math.abs(au.duration-ep.duration)>3; // 网上已是新声音，手里还是旧文稿
+function renew(){if(!ep||dead)return;const e=eps.find(e=>e.id===ep.id);if(e&&e.audio!==ep.audio&&(au.paused||mixed()))load(e.id,!au.paused)}
 async function keepOffline(){ // 没听完的存到手机（最多 30 期），断网也能听；听完的不再占空间。sw.js 负责从这里取
- if(!window.caches)return;try{const c=await caches.open(AUDIO),keep=eps.filter(e=>!pos[e.id]?.done||e.id===ep?.id).slice(0,30),need=new Set([...keep.flatMap(e=>[e.audio,e.json]),...eps.filter(e=>due(e).length).map(e=>e.json)]);
+ if(!window.caches)return;try{const c=await caches.open(AUDIO),keep=eps.filter(e=>!pos[e.id]?.done||e.id===ep?.id).slice(0,30),need=new Set([...keep.flatMap(e=>[e.audio,e.json]),...eps.filter(e=>due(e).length).map(e=>e.json),...(ep?[ep.audio,ep.json]:[])]);
   for(const k of await c.keys())if(need.has(k.url))have.add(k.url);else{have.delete(k.url);await c.delete(k)}
   for(const u of need)if(!await c.match(u)){const r=await fetch(u);if(r.ok){await c.put(u,r);have.add(u)}}}catch{}}
 if(window.caches)caches.open(AUDIO).then(c=>c.keys()).then(l=>l.forEach(k=>have.add(k.url))).catch(()=>{});
@@ -132,8 +135,8 @@ function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;d
 // 每期一条记录：t 位置，hit 播到过的题，d 当时的总长，got 答对没有，pick 选了哪项
 const rec=id=>{const p=pos[id]??={t:0,hit:[]};if(!p.hit){const e=eps.find(e=>e.id===id),g=p.got;p.got={};p.hit=due(e);p.got=g||{}}return p};
 // 从上次到现在真正播过的这一段里有题，就记进待答。跳转前、暂停、保存时都先结一次，锁屏时进度事件来得慢也不漏
-function heard(){if(!ep||dead||au.seeking||au.currentTime<=seen)return;const t=au.currentTime,p=rec(ep.id);(ep.marks||[]).forEach((m,i)=>{if(m>seen&&m<=t&&!p.hit.includes(i))p.hit.push(i)});seen=t}
-function save(done){heard();done=done||au.ended;if(!ep||!(done||au.currentTime))return;const p=rec(ep.id),keep=!done&&p.done&&au.currentTime<30; // 听完后又点开几秒，不算重听
+function heard(){if(!ep||dead||au.seeking||au.currentTime<=seen||mixed())return;const t=au.currentTime,p=rec(ep.id);(ep.marks||[]).forEach((m,i)=>{if(m>seen&&m<=t&&!p.hit.includes(i))p.hit.push(i)});seen=t}
+function save(done){heard();done=done||au.ended;if(!ep||!(done||au.currentTime)||mixed())return;const p=rec(ep.id),keep=!done&&p.done&&au.currentTime<30; // 听完后又点开几秒，不算重听
  Object.assign(p,{t:done||keep?0:au.currentTime,d:ep.duration,done:!!done||!!keep});store.set('pos',pos)}
 const dur=()=>isFinite(au.duration)&&au.duration||(ep?ep.duration:0);
 const seek=t=>{heard();at=seen=au.currentTime=Math.max(0,Math.min(dur()-.3,t));ui()};
@@ -158,14 +161,14 @@ for(const ev of['pointerup','pointercancel','touchend'])$('seek').addEventListen
 let back=[].concat(store.get('back',[])),hop=0;
 function backs(){store.set('back',back);const b=back.at(-1);$('undo').hidden=!b;if(b){const e=eps.find(e=>e.id===b.id);$('undo').textContent=(ep&&b.id===ep.id||!e?'回到刚才的位置 ':`回到《${e.title}》`)+mmss(b.t)}}
 const drop=b=>{back=back.filter(x=>x!==b);backs()};
-function jump(t,id=ep.id){const t0=dead?at:au.currentTime,old=back.find(b=>b.id===ep?.id),same=ep?.id===id,b=ep&&(old&&Date.now()-hop<6e4?old:{id:ep.id,t:t0});
- const q=pos[id],was=q&&!q.done&&q.t>5&&!same?{id,t:q.t}:null; // 跳到别集时，那一集原来听到的地方也留着
+function jump(t,id=ep.id){const t0=dead?at:au.currentTime,old=back.find(b=>b.id===ep?.id),same=ep?.id===id,b=ep&&(old&&Date.now()-hop<6e4?old:{id:ep.id,t:t0,d:ep.duration});
+ const q=pos[id],was=q&&!q.done&&q.t>5&&!same?{id,t:q.t,d:q.d}:null; // 跳到别集时，那一集原来听到的地方也留着
  if(!same||dead)load(id,true);seek(t);hop=Date.now();
  if(was&&!back.some(x=>x.id===id))back=[was,...back];
  if(b&&(b===old||t0>5||!same)&&!(same&&Math.abs(b.t-t)<5))back=back.filter(x=>x.id!==b.id).concat(b).slice(-5);backs()}
 $('undo').onclick=()=>{const b=back.at(-1);drop(b);if(!eps.some(e=>e.id===b.id))return;if(ep?.id!==b.id||dead)load(b.id,!au.paused||dead);seek(b.t);backs()};
 let last=0,at=0,want=false;au.onplaying=()=>{want=true;tried=false};au.onseeking=()=>{seen=at=au.currentTime};au.ontimeupdate=()=>{if(!au.error)at=au.currentTime;if(!au.paused)heard();ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
-au.onplay=()=>{want=true;fin=false;ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
+au.onplay=()=>{want=true;fin=false;ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renew();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
 au.onerror=()=>{if(ep&&!tried){const t=at,on=want;source(!local);tried=true;au.playbackRate=au.defaultPlaybackRate=rate;if(t>1)au.currentTime=t;if(on)au.play().catch(()=>{});return}
  if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';dead=true};
 au.onseeked=()=>save();addEventListener('pagehide',()=>save());
