@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>信源</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="看视频和听播客分成两条路。没有推荐，播完就停。">
+<meta name="description" content="看视频和听播客分成两条路。先选主题，点哪条就放哪条。">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -41,22 +41,49 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 svg.f{fill:currentColor;stroke:none}
 ul{list-style:none;margin:0;padding:0}
 
-/* 整体壳：一屏不上下滚，电脑端居中限宽 */
+/* 整体壳：不上下滚，电脑和平板居中限宽 */
 #app{width:100%;height:100%;margin:0 auto;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column}
 #home{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;margin:0 auto}
 
-/* 标题栏 */
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:calc(52px + env(safe-area-inset-top));padding:calc(8px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));flex:none;color:var(--mute);font-size:16px}
-.hd b{color:var(--ink);font-size:20px;margin-right:8px}
-.hd-info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hd-all{display:flex;align-items:center;gap:2px;color:var(--ink);flex:none}
-.hd svg{width:18px;height:18px}
+/* 首页与主题页顶栏 */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:calc(56px + env(safe-area-inset-top));padding:calc(8px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));flex:none}
+.bar h3{margin:0;font-size:26px;letter-spacing:-.01em;line-height:1.2}
+.bar div{display:flex;gap:18px;flex:none}
+.bar button{min-height:44px;font-weight:600;font-size:16px}
+.bar .bk{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:700;margin-left:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* 横向海报条 */
-.deck{position:relative;flex:1;min-height:0;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:8px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));scroll-padding-inline:max(20px,env(safe-area-inset-left));scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.deck::-webkit-scrollbar{display:none}
-.post{flex:0 0 calc(100% - 18px);scroll-snap-align:start;border-radius:24px;background:var(--c,#44464d);color:var(--t,#fff);padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;position:relative;overflow:hidden;container-type:size}
-.post.solo{flex:0 0 100%}
+/* 首页与主题页主体：外层不滚，只在主题多时主题区(.tps)滚、小屏主题页清单区(.ls)滚 */
+.pg{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:8px max(20px,env(safe-area-inset-right)) 12px max(20px,env(safe-area-inset-left));overflow:hidden}
+#home.has-toast .pg{padding-top:64px}
+
+/* 接着看 / 接着听卡 */
+.ct{display:flex;align-items:center;gap:14px;width:100%;background:var(--sf);border-radius:20px;padding:12px 16px 12px 12px;flex:none;position:relative;overflow:hidden}
+.ct>i{width:52px;height:52px;border-radius:14px;background:var(--c);color:var(--t);display:grid;place-items:center;flex:none;font-style:normal}
+.ct span{flex:1;font-weight:700;font-size:17px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ct small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.ct u{position:absolute;left:0;bottom:0;height:3px;background:var(--c);text-decoration:none}
+
+/* 主题块区：主题多到放不下时只有主题区能滚 */
+.tps{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tps::-webkit-scrollbar{display:none}
+.tp{flex:1 1 0;min-height:118px;border-radius:24px;background:var(--c);color:var(--t);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;width:100%}
+.tp b{font-size:32px;line-height:1.15;letter-spacing:-.01em;position:relative}
+.tp p{margin:0;font-size:16px;position:relative}
+.tp em{position:absolute;right:-4px;bottom:-.2em;font:800 min(190px,30vh)/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-.06em;opacity:.14;pointer-events:none;user-select:none}
+
+/* 主题页大卡与清单区 */
+.nx{flex:1 0 auto;max-height:250px;border-radius:24px;background:var(--c);color:var(--t);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;width:100%;overflow:hidden}
+.nx small{font-size:15px}
+.nx b{font-size:24px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.nx span{display:flex;align-items:center;gap:8px;font-weight:700}
+.ls{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ls::-webkit-scrollbar{display:none}
+.ls .r{min-height:44px;padding-top:0;padding-bottom:0}
+.ls .r:last-child{border:0}
+
+/* 播客播放页海报（禁止左右滑） */
+.ear-stage{flex:1;min-height:0;display:flex;padding:8px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));overflow:hidden}
+.post{flex:1;min-height:0;border-radius:24px;background:var(--c,#44464d);color:var(--t,#fff);padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;position:relative;overflow:hidden;container-type:size}
 .post>*{position:relative}
 .post>p:first-of-type{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .post>.title-box{flex:0 1 auto;min-height:0;overflow:hidden}
@@ -67,10 +94,7 @@ ul{list-style:none;margin:0;padding:0}
 .post p{margin:0;font-size:16px;line-height:1.5}
 .post .why{font-size:17px;max-width:17em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .post.is-p .why-box{min-height:4.5em;display:flex;align-items:flex-end}
-.post .ok{display:inline-flex;gap:4px;align-items:center;font-weight:600}
-.post .ok svg{width:18px;height:18px}
 
-/* 海报较矮或大字号放大时自适应防重叠 */
 @container (max-height:360px){
   .post.is-p .why-box{min-height:0}
 }
@@ -86,7 +110,7 @@ ul{list-style:none;margin:0;padding:0}
   .post .why{font-size:13px;-webkit-line-clamp:2}
 }
 
-/* 主操作区 */
+/* 主操作与按钮 */
 .ft{flex:none;padding:14px max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left))}
 .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:18px;background:var(--act);color:var(--on);font-size:18px;font-weight:700;text-align:center}
 .two{display:flex;justify-content:center;gap:28px;margin-top:2px}
@@ -115,7 +139,7 @@ ul{list-style:none;margin:0;padding:0}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;color:var(--mute);font-size:17px}
 .tabs [aria-current=true]{color:var(--ink);font-weight:700}
 
-/* 弹层：顶部留出安全空间给提示条，不盖弹层内按钮，8集播客在390x664仍不用翻 */
+/* 弹层：顶部留出安全空间给提示条，绝不盖弹层内按钮 */
 .veil{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .sheet{background:var(--bg);color:var(--ink);width:100%;max-height:calc(100% - env(safe-area-inset-top) - 68px);overflow-y:auto;border-radius:26px 26px 0 0;padding:14px 20px calc(20px + env(safe-area-inset-bottom));scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sheet::-webkit-scrollbar{display:none}
@@ -127,24 +151,28 @@ ul{list-style:none;margin:0;padding:0}
 .r{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;border-bottom:1px solid var(--hair);font-size:16px}
 .r span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r small{color:var(--mute);font-size:14px;flex:none}
-.r.on span{font-weight:700}
-.r.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--ink));flex:none}
+.r em{font-style:normal;color:var(--mute);width:18px;font-size:15px;flex:none;font-variant-numeric:tabular-nums}
+.r .two2{flex:1;min-width:0;white-space:normal}
+.r .two2 .ht{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .two2 small{display:block;margin-top:2px}
+.r.hist-r{padding:8px 0;min-height:56px}
 .r.ok span{color:var(--mute)}
 .r svg{width:18px;height:18px;color:var(--mute)}
 .r input{background:var(--sf);border:0;border-radius:9px;min-height:44px;padding:0 10px;font-size:16px;width:90px;text-align:end}
-.end{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .sheet-hint{color:var(--mute);font-size:14px;line-height:1.55;margin:10px 0 0}
 .say{color:var(--mute);font-size:15px;line-height:1.5;margin:10px 0 0}
 .mark-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--act);color:var(--on);font-weight:700;text-decoration:none;margin-top:8px}
 
-/* 全屏页：播放页、文稿/题目、上限提醒 */
+/* 全屏页：视频播放页、播客播放页、文稿/题目、上限提醒 */
 .full{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:4;display:flex;flex-direction:column;overflow:hidden}
 .full-in{flex:1;min-height:0;width:100%;margin:0 auto;display:flex;flex-direction:column}
-.full .hd{min-height:calc(52px + env(safe-area-inset-top));padding-bottom:4px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:calc(52px + env(safe-area-inset-top));padding:calc(8px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 4px max(20px,env(safe-area-inset-left));flex:none;color:var(--mute);font-size:16px}
 .full .hd button{min-height:44px;font-weight:600;color:var(--ink);font-size:16px;padding:0 4px}
 .full .ft{padding:8px max(20px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.full.ear-full .ft{padding:14px max(20px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .body{flex:1;min-height:0;overflow-y:auto;padding:0 max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left));scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .body::-webkit-scrollbar{display:none}
+#full.reader-full.has-toast .body{padding-top:60px}
 .seg-wrap{padding:0 max(20px,env(safe-area-inset-right)) 4px max(20px,env(safe-area-inset-left));flex:none}
 
 /* 视频播放舞台 */
@@ -156,7 +184,10 @@ ul{list-style:none;margin:0;padding:0}
 .card a.go{text-decoration:none;background:#f4f4f6;color:#111113;width:auto;padding:0 28px;min-height:48px;border-radius:14px}
 .cue{min-height:2.8em;padding:8px 20px 0;text-align:center;font-size:17px;line-height:1.45;white-space:pre-line}
 .unwide{display:none}
-.vmeta{margin:14px 0 12px;color:var(--mute);font-size:15px}
+.vmeta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 12px}
+.vmeta-row.has-fix{margin:4px 0 4px}
+.vmeta{margin:0;color:var(--mute);font-size:15px;flex:1}
+.vmeta-row .tx{flex:none}
 textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-radius:14px;padding:13px 14px;font-size:16px;resize:none;display:block}
 .note-row{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:16px}
 .note-row .nt{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;min-width:44px;min-height:44px;display:inline-flex;align-items:center;flex:none;text-decoration:none}
@@ -201,8 +232,8 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 .gate-box p{margin:0 0 24px;color:var(--mute);font-size:16px;line-height:1.55}
 .gate-acts{display:flex;flex-direction:column;gap:10px;align-items:center}
 
-/* 提示条：位于标题栏下方/海报区上沿，弹层开着时位于顶部安全区下方，不盖住任何按钮 */
-.toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);width:calc(100% - 40px);max-width:440px;background:light-dark(#2a2a2e,#3a3a40);color:#fff;border-radius:14px;padding:4px 16px;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:8;font-size:15px;box-shadow:0 4px 16px #0004}
+/* 提示条：不盖住任何按钮 */
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);width:calc(100% - 40px);max-width:440px;background:light-dark(#2a2a2e,#3a3a40);color:#fff;border-radius:14px;padding:4px 16px;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:8;font-size:15px;box-shadow:0 4px 16px #0004}
 .toast.in-sheet{top:calc(8px + env(safe-area-inset-top))!important}
 .toast span{padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{color:#fff;font-weight:700;min-height:44px;padding:0 6px;flex:none;white-space:nowrap}
@@ -213,14 +244,20 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 
 /* 窄屏（320px）保护 */
 @media(max-width:350px){
+  .bar{padding-left:14px;padding-right:14px}
+  .bar h3{font-size:22px}
+  .pg{padding-left:14px;padding-right:14px}
+  .tp{padding:14px 16px}
+  .tp b{font-size:26px}
+  .nx{padding:14px 16px}
+  .nx b{font-size:20px}
+  .ear-stage{padding-left:14px;padding-right:14px}
   .post{padding:14px 16px;gap:6px}
   .post h2{font-size:24px;line-height:1.18}
   .post h2.l{font-size:20px}
   .post p,.post .why{font-size:14px;line-height:1.38}
   .post.is-p .why-box{min-height:0}
   .hd{padding-left:14px;padding-right:14px;font-size:15px}
-  .hd b{font-size:18px}
-  .deck{padding-left:14px;padding-right:14px;scroll-padding-inline:14px}
   .ft{padding:10px 14px 8px}
   .ctl .pl{width:60px;height:60px}
   .ctl .pl svg{width:28px;height:28px}
@@ -228,23 +265,25 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   .toast{width:calc(100% - 28px)}
 }
 
-/* 电脑和平板（700px 以上且竖向足够高）：首页最宽 480px，播放页视频最宽 960px */
+/* 电脑和平板（700px 以上且竖向足够高）：内容居中、最宽 480px；视频最宽 960px */
 @media(min-width:700px) and (min-height:480px){
   #home{max-width:480px}
   .sheet{max-width:480px}
+  .full.ear-full .full-in{max-width:480px}
+  .full.reader-full .full-in{max-width:480px}
   .full.watch-full .full-in{max-width:960px}
   .full.watch-full .stage{border-radius:16px}
-  .full.reader-full .full-in{max-width:640px}
 }
 
-/* 手机真横过来（高度小于 480）：首页左海报、右主操作，标题看得见，底部入口照旧 */
+/* 手机真横过来（高度小于 480）：播客播放页左海报右控制，不上下滚 */
 @media(max-height:479px){
-  #home{max-width:none;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"hd hd" "deck ft" "tabs tabs"}
-  #home .hd{grid-area:hd;min-height:calc(44px + env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top))}
-  #home .deck{grid-area:deck;padding:6px 10px 8px max(20px,env(safe-area-inset-left))}
-  #home .ft{grid-area:ft;display:flex;flex-direction:column;justify-content:center;padding:6px max(20px,env(safe-area-inset-right)) 8px 10px;overflow:hidden}
-  #home .tabs{grid-area:tabs;padding:2px max(0px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
-  #home .tabs button{min-height:46px}
+  .bar{min-height:calc(44px + env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top))}
+  .tabs{padding:2px max(0px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
+  .tabs button{min-height:46px}
+  .full.ear-full .full-in{max-width:none;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"bar bar" "stage ft"}
+  .full.ear-full .bar{grid-area:bar}
+  .full.ear-full .ear-stage{grid-area:stage;padding:6px 10px 10px max(20px,env(safe-area-inset-left))}
+  .full.ear-full .ft{grid-area:ft;display:flex;flex-direction:column;justify-content:center;padding:6px max(20px,env(safe-area-inset-right)) 10px 10px;overflow:hidden}
   .post{padding:14px 16px;gap:6px}
   .post i{font-size:150px}
   .post h2{font-size:22px;line-height:1.2;-webkit-line-clamp:3}
@@ -255,17 +294,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   .ctl .pl{width:60px;height:60px}
   .ctl .pl svg{width:28px;height:28px}
   .go{min-height:52px}
-  .toast.home-land{left:max(20px,env(safe-area-inset-left));transform:none;width:calc(52% - 28px);max-width:440px}
 }
-@media(prefers-reduced-motion:no-preference){.deck{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="home">
-    <button class="hd" id="hd-btn" type="button"><span class="hd-info" id="hd-info"></span><span class="hd-all">全部<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-    <div class="deck" id="deck" tabindex="0" aria-label="左右滑换一条"></div>
-    <div class="ft" id="ft"></div>
+    <div class="bar" id="bar"></div>
+    <div class="pg" id="pg"></div>
     <nav class="tabs" id="tabs" aria-label="切换分类">
       <button type="button" id="tab-v" data-tab="v" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM10.5 9.5v5l4-2.5z"/></svg><span>看视频</span></button>
       <button type="button" id="tab-p" data-tab="p" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v6H4zM17 14h3v6h-3z"/></svg><span>听播客</span></button>
@@ -278,22 +314,22 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell.js?r=3.0"></script>
-<script defer src="listen.js?r=3.0"></script>
-<script defer src="watch.js?r=3.0"></script>
-<script defer src="queue.js?r=3.0"></script>
+<script defer src="shell-4.js?r=4.0"></script>
+<script defer src="listen-4.js?r=4.0"></script>
+<script defer src="watch-4.js?r=4.0"></script>
+<script defer src="queue-4.js?r=4.0"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell.js','listen.js','watch.js','queue.js'];
-  var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&'cur' in App};
+  var qs=q?'?'+q:'',FS=['shell-4.js','listen-4.js','watch-4.js','queue-4.js'];
+  var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
   var tries=0,busy=false;
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell.js'&&typeof App==='object')||(f==='listen.js'&&typeof App==='object'&&App.ep)||(f==='watch.js'&&typeof App==='object'&&App.vid)||(f==='queue.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-4.js'&&typeof App==='object')||(f==='listen-4.js'&&typeof App==='object'&&App.ep)||(f==='watch-4.js'&&typeof App==='object'&&App.vid)||(f==='queue-4.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
