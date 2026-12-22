@@ -57,20 +57,20 @@
   },
   {
    "id": "ai-04-attention",
-   "rev": "77bef79287",
+   "rev": "59dfc80240",
    "json": "episodes/ai-04-attention.json",
    "audio": "episodes/ai-04-attention.mp3",
    "mime": "audio/mpeg",
-   "size": 5149174,
+   "size": 5151995,
    "show": "AI 基础",
    "n": 4,
    "title": "注意力：它怎么知道“它”说的是谁",
    "date": "2026-12-22",
-   "duration": 429.02,
+   "duration": 429.25,
    "marks": [
-    151.67,
-    221.51,
-    379.3
+    151.91,
+    221.74,
+    379.54
    ]
   }
  ]
