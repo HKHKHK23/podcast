@@ -313,7 +313,8 @@ function stopPlayer() {
   if (player) { try { if (player.destroy) player.destroy(); } catch (e) { /* 已经关掉了 */ } }
   player = null; save();
 }
-const ytTime = () => { try { return player && player.getCurrentTime ? player.getCurrentTime() || 0 : 0; } catch (e) { return 0; } };
+/* 放广告时 getPlayerState() 是 -1，getCurrentTime() 给的是广告的时间，不能用（12-22 实测） */
+const ytTime = it => { try { return player.getPlayerState() > 0 ? player.getCurrentTime() || 0 : it.pos; } catch (e) { return it.pos; } };
 const ytPlaying = () => { try { return !!player && player.getPlayerState && player.getPlayerState() === 1; } catch (e) { return false; } };
 
 function watch(it) {
@@ -330,14 +331,14 @@ function watch(it) {
   /* 记笔记：点进输入框就记住当时的时间并暂停，记完接着放 */
   let at = null, resume = false;
   const text = h('textarea', { id: 'note', 'aria-label': '笔记', placeholder: yt ? '记一句，或写下想问的。点进来会自动暂停' : '记一句，或写下想问的',
-    onfocus: () => { if (at === null && yt) { at = ytTime(); resume = ytPlaying(); if (resume) player.pauseVideo(); } },
+    onfocus: () => { if (at === null && yt) { at = ytTime(it); resume = ytPlaying(); if (resume) player.pauseVideo(); } },
     onblur: () => { if (!text.value.trim()) go(); },
     onkeydown: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); put(false); } } });
   const go = () => { if (resume && view.token === token && player && player.playVideo) player.playVideo(); at = null; resume = false; };
   const put = ask => {
     const v = text.value.trim(); if (!v) { text.focus(); return; }
     if (!yt) { const s = parseClock(where.value); if (s !== null) it.pos = s; }
-    it.notes.push({ t: yt ? Math.floor(at === null ? ytTime() : at) : (it.pos || null), text: v, ask, at: Date.now() });
+    it.notes.push({ t: yt ? Math.floor(at === null ? ytTime(it) : at) : (it.pos || null), text: v, ask, at: Date.now() });
     sortNotes(it); save(); text.value = ''; text.blur(); go(); draw();
   };
   const draw = () => {
@@ -367,7 +368,7 @@ function watch(it) {
     const on = yt ? ytPlaying() : document.visibilityState === 'visible';
     if (!on) return;
     state.days[dayKey()] = todaySec() + gap;
-    if (yt) { const t = ytTime(); if (t > 0) it.pos = t; }
+    if (yt) { const t = ytTime(it); if (t > 0) it.pos = t; }
     if (++n % 5 === 0) { save(); const d = document.getElementById('day'); if (d) d.replaceWith(dayLine()); }
   }, 1000);
 
@@ -381,7 +382,7 @@ function watch(it) {
   loadYT().then(() => {
     if (view.token !== token) return;
     const resumeAt = it.dur && it.pos > it.dur - 5 ? 0 : Math.floor(it.pos);
-    player = new YT.Player(slot, { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: it.vid,
+    player = new YT.Player(slot, { width: '100%', height: '100%', videoId: it.vid,
       playerVars: { rel: 0, playsinline: 1, autoplay: 1, start: resumeAt, origin: location.origin },
       events: {
         onReady: e => {
