@@ -58,6 +58,14 @@ const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes.filte
   await p.tap('#name');ok(await p.locator('.ask').count()===Q.length,'文稿里也能看到题');await p.tap('#close');
   await p.evaluate(()=>{au.currentTime=au.duration-.8});await p.waitForFunction(()=>ep.id==='ai-02'&&!au.paused&&au.currentTime>.5,null,{timeout:9000}).then(()=>ok(true,'播完自动接下一集'),()=>ok(false,'播完自动接下一集'));ok(/答对 1\/2 题/.test(await p.textContent('.ep[data-id="ai-01"]')),'列表显示答对几题');
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
+ (async()=>{ // 验收查出过的问题
+  const{s,p}=await open({root:NEW});await p.goto(s.url);await rows(p,N);const X=ALL.find(e=>e.id==='ai-01-next-token'),Y=ALL.find(e=>e.id==='xy-sun-01-ai');
+  await p.tap(`.ep[data-id="${X.id}"]`);await p.waitForFunction(()=>au.currentTime>.3);await p.evaluate(()=>{au.currentTime=au.duration-5});ok(await p.waitForFunction(()=>/听完了/.test($('list').textContent),null,{timeout:14000}).then(()=>true,()=>false),'第一次打开就拖到最后，能播完');
+  await saved(p,N);await p.tap(`.ep[data-id="${Y.id}"]`);await plays(p);await p.evaluate(t=>{au.currentTime=t+1},Y.marks[1]);await p.waitForSelector('#left');await p.evaluate(id=>document.querySelector(`.ep[data-id="${id}"]`).click(),IDS[1].id);
+  ok(await plays(p,IDS[1].duration)&&await p.locator('#quiz').isHidden(),'题没答时换期，新的一期正常播');ok(await p.evaluate(([a,b])=>pos[a].t>200&&!(pos[b]?.t>20),[Y.id,IDS[1].id]),'进度没有记错到别的期');
+  await p.evaluate(()=>{au.src='/none.mp3'});ok(await p.waitForFunction(()=>!au.error&&!au.paused&&au.currentTime>1,null,{timeout:9000}).then(()=>true,()=>false),'播放断了会自己接上');
+  await p.evaluate(()=>{document.documentElement.style.font='28px sans-serif'});await p.evaluate(t=>{au.currentTime=t+1},IDS[1].marks[0]);await p.waitForSelector('#quiz .go');await p.waitForTimeout(200);ok(await p.evaluate(()=>{const g=document.querySelector('#quiz .go').getBoundingClientRect(),q=$('quiz').getBoundingClientRect();return g.bottom<=q.bottom+1&&g.top>=q.top}),'大字号下「跳过」也看得见');await p.screenshot({path:out+'/big.png'});
+  ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  OLD&&(async()=>{const st={root:OLD};const{s,p}=await open(st);await p.goto(s.url);await p.waitForFunction(()=>window.__xy&&[...__xy.EP.values()].filter(e=>e.hasAudio).length===4,null,{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker.controller);
   st.root=NEW;await p.reload().catch(()=>{});await rows(p,N);await p.waitForTimeout(800);ok(true,'装过旧版的手机打开一次就换成新版');ok(!p.errs.length,'没有报错 '+p.errs.join());
   ok(await p.waitForFunction(async()=>!(await indexedDB.databases()).some(d=>d.name==='xinyuan'),null,{timeout:8000}).then(()=>true,()=>false),'旧数据清掉');s.close()})(),

@@ -55,19 +55,19 @@
   },
   {
    "id": "xy-sun-03-mind",
-   "rev": "1f7ebb5b2d",
+   "rev": "3b5a5275df",
    "json": "episodes/sun-03-mind.json",
    "audio": "episodes/sun-03-mind.mp3",
    "mime": "audio/mpeg",
-   "size": 3153405,
+   "size": 3147971,
    "show": "孙宇晨",
    "title": "孙宇晨的\"AI 人生操作系统\"",
    "date": "2026-12-07",
-   "duration": 394.11,
+   "duration": 393.41,
    "marks": [
-    79.56,
+    79.54,
     165.4,
-    327.04
+    327.05
    ]
   },
   {

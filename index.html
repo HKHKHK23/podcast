@@ -19,7 +19,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;line-height:1.5}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-offset:2px;border-radius:.4rem}
-main{max-width:38rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 1.4rem) 1rem calc(env(safe-area-inset-bottom) + 13rem)}
+main{max-width:38rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 1.4rem) 1rem calc(var(--bar,3rem) + 1.5rem)}
 h1{font-size:2rem;line-height:1.2;margin:0 .2rem;letter-spacing:.02em}
 h2.show{display:flex;justify-content:space-between;align-items:baseline;font-size:1.15rem;margin:1.7rem .2rem .6rem}h2.show span{font-size:.82rem;font-weight:400;color:var(--sub)}
 .eps{background:var(--card);border-radius:1rem;overflow:hidden}
@@ -46,7 +46,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 .ctl button{min-width:4.4rem;min-height:3rem;font-weight:600;font-size:.95rem;text-align:center;white-space:nowrap}
 #play{min-width:3.7rem;width:3.7rem;height:3.7rem;border-radius:50%;background:var(--on);color:var(--onfg)}
 #play svg{width:2rem;height:2rem;display:block;margin:auto}
-#text{position:fixed;inset:0 0 auto 0;height:100%;background:var(--bg);overflow:auto;padding:0 1.2rem calc(env(safe-area-inset-bottom) + 13rem);-webkit-overflow-scrolling:touch}
+#text{position:fixed;inset:0 0 auto 0;height:100%;background:var(--bg);overflow:auto;padding:0 1.2rem calc(var(--bar,3rem) + 1.5rem);-webkit-overflow-scrolling:touch}
 #text>div{max-width:35.6rem;margin:0 auto}
 #close{position:sticky;top:0;display:block;width:100%;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0;min-height:calc(env(safe-area-inset-top) + 3.2rem);color:var(--on);font-weight:600}
 #text h2{font-size:1.3rem;margin:.4rem 0}#text h3{font-size:.95rem;margin:1.6rem 0 .4rem;color:var(--sub)}
@@ -54,13 +54,13 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 #text .line.b{padding-left:1rem;color:color-mix(in srgb,var(--text) 78%,var(--bg))}
 #text .line.now{color:var(--on)}
 #text li{margin:.5rem 0;font-size:.88rem;word-break:break-word}#text li a{color:inherit}#text small{color:var(--sub);display:block}
-#quiz{padding:.3rem 0 .6rem;max-height:54vh;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:.3rem}
+#quiz{padding:.3rem 0 0;max-height:54vh;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:.3rem}
 #quiz p{margin:0 0 .7rem;font-weight:600;font-size:1.08rem;line-height:1.45}
 #quiz .o{display:flex;gap:.7rem;align-items:center;width:100%;min-height:3rem;padding:.6rem .9rem;margin:.45rem 0;background:var(--bg);border:2px solid transparent;border-radius:.8rem;line-height:1.4}
 #quiz .o em{font-style:normal;font-weight:600;color:var(--on);width:1.2rem;flex:none}#quiz .o svg{width:1.2rem;height:1.2rem;display:block}
 #quiz .o.yes{border-color:var(--ok)}#quiz .o.yes em{color:var(--ok)}#quiz .o.no{border-color:var(--no)}#quiz .o.no em{color:var(--no)}
 #quiz .why{font-weight:400;font-size:.95rem;margin:.7rem 0 0}#quiz .why b{color:var(--ok)}#quiz .why b.x{color:var(--no)}
-#quiz .foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--sub);font-size:.85rem}
+#quiz .foot{position:sticky;bottom:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--sub);font-size:.85rem}
 #quiz .go{min-height:2.8rem;color:var(--on);font-weight:600;font-size:.95rem;white-space:nowrap}
 #left{height:3px;border-radius:2px;margin:.7rem 0 0;background:var(--on);transform-origin:left;transition:transform .3s linear}
 .ask{margin:.8rem 0;padding:.7rem .9rem;border-left:3px solid var(--line);color:var(--sub);font-size:.92rem}.ask summary{cursor:pointer;min-height:2.4rem;padding:.4rem 0;color:var(--on)}
@@ -82,7 +82,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 'use strict';
 // 节目来自两处：网页自带的 episodes/，和 MCP 接口收进来的（FEEDS 第二项，部署后填地址）
 const FEEDS=['episodes/index.json'];
-const VERSION='2.1',AUDIO='xy-audio';
+const VERSION='2.2',AUDIO='xy-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -108,18 +108,24 @@ async function sync(){
  const seen=new Set();eps=[...got.filter(Boolean).flat(),...eps.filter(e=>bad.includes(e.feed))].filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>String(b.date+b.id).localeCompare(a.date+a.id));
  store.set('eps',eps);renderList(bad.length);if(!bad.length)keepOffline()}
 async function keepOffline(){ // 没听完的存到手机（最多 30 期），断网也能听；听完的不再占空间。sw.js 负责从这里取
- if(!window.caches)return;try{const c=await caches.open(AUDIO),keep=eps.filter(e=>!pos[e.id]?.done||e.id===ep?.id).slice(0,30),want=new Set(keep.flatMap(e=>[e.audio,e.json]));
-  for(const k of await c.keys())if(!want.has(k.url))await c.delete(k);
-  for(const u of want)if(!await c.match(u)){const r=await fetch(u);if(r.ok)await c.put(u,r)}}catch{}}
+ if(!window.caches)return;try{const c=await caches.open(AUDIO),keep=eps.filter(e=>!pos[e.id]?.done||e.id===ep?.id).slice(0,30),need=new Set(keep.flatMap(e=>[e.audio,e.json]));
+  for(const k of await c.keys())if(need.has(k.url))have.add(k.url);else{have.delete(k.url);await c.delete(k)}
+  for(const u of need)if(!await c.match(u)){const r=await fetch(u);if(r.ok){await c.put(u,r);have.add(u)}}}catch{}}
+if(window.caches)caches.open(AUDIO).then(c=>c.keys()).then(l=>l.forEach(k=>have.add(k.url))).catch(()=>{});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--bar',$('bar').offsetHeight+'px')).observe($('bar'));
 
 /* 播放 */
-function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=-1;got={...(!pos[id]?.done&&pos[id]?.got)};quiz();
- au.src=e.audio;au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];if(p&&!p.done&&p.t>5)au.currentTime=Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2); // 换过配音就按比例接上
+// 一次播放只用一个来源（手机里存的或网上的），混着用会断；断了就换另一个来源从原处接上
+const have=new Set();let local=false,tried=false,fin=false;
+const source=l=>{local=l;tried=false;au.src=ep.audio+(l?'&local':'')};
+function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=qi=-1;pick=null;fin=false;$('quiz').hidden=true;$('quiz').dataset.s='';got={...(!pos[id]?.done&&pos[id]?.got)};quiz();
+ source(have.has(e.audio));au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];if(p&&!p.done&&p.t>5)au.currentTime=Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2); // 换过配音就按比例接上
 
  if(play)au.play().catch(()=>{});
  store.set('last',id);$('bar').hidden=false;$('name').innerHTML=`<span>${esc(e.title)}</span><i>${$('text').hidden?'文稿':'收起'}</i>`;$('rate').textContent=rate+'×';renderList();ui();media();
  fetch(e.json).then(r=>r.json()).then(d=>{if(ep===e){doc=d;ui();if(!$('text').hidden)renderText()}}).catch(()=>{})}
-function save(done){done=done||au.ended;if(!ep||!(done||au.currentTime))return;const g=Object.values(got);pos[ep.id]={t:done?0:au.currentTime,done:!!done,d:ep.duration,got,n:g.length,right:g.filter(Boolean).length};store.set('pos',pos)}
+function save(done){done=done||au.ended;if(!ep||!(done||au.currentTime))return;if(!done&&pos[ep.id]?.done&&au.currentTime<30)return; // 听完后又点开几秒，不算重听
+ const g=Object.values(got);pos[ep.id]={t:done?0:au.currentTime,done:!!done,d:ep.duration,got,n:g.length,right:g.filter(Boolean).length};store.set('pos',pos)}
 const dur=()=>isFinite(au.duration)&&au.duration||(ep?ep.duration:0);
 const seek=t=>{au.currentTime=Math.max(0,Math.min(dur()-.3,t));ui()};
 let drag=false;
@@ -132,15 +138,16 @@ $('list').onclick=e=>{const b=e.target.closest('.ep');if(!b)return;if(ep&&ep.id=
 $('play').onclick=()=>au.paused?au.play():au.pause();$('back').onclick=()=>seek(au.currentTime-15);
 $('rate').onclick=()=>{rate={1:1.25,1.25:1.5,1.5:2}[rate]||1;au.playbackRate=au.defaultPlaybackRate=rate;store.set('rate',rate);$('rate').textContent=rate+'×'};
 $('seek').oninput=()=>{drag=true;$('seek').style.setProperty('--p',$('seek').value/10+'%');$('cur').textContent=mmss($('seek').value/1000*dur())};$('seek').onchange=()=>{drag=false;seek($('seek').value/1000*dur())};
-let last=0;au.ontimeupdate=()=>{ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
-au.onplay=()=>{ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{ui();if(!au.ended){save();renderList()}};au.onended=()=>{save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
-au.onerror=()=>{if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';ep=null};
+let last=0,at=0,want=false;au.onplaying=()=>{want=true;tried=false};au.onseeking=()=>{at=au.currentTime};au.ontimeupdate=()=>{if(!au.error)at=au.currentTime;ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
+au.onplay=()=>{want=true;if(fin){fin=false;got={}}ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
+au.onerror=()=>{if(ep&&!tried){const t=at,on=want;source(!local);tried=true;au.playbackRate=au.defaultPlaybackRate=rate;if(t>1)au.currentTime=t;if(on)au.play().catch(()=>{});return}
+ if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';ep=null};
 au.onseeked=()=>save();addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{if(ep)ui();sync()}});
 
 /* 中途的题：念题、留 8 秒、念答案都录在音频里，不点也照常往下走；点了就直接跳到讲解 */
 let qi=-1,pick=null,got={};
-function quiz(){const Q=doc?.quiz||[],t=au.currentTime,L=$('left');if(L&&qi>=0)L.style.transform=`scaleX(${Math.max(0,Math.min(1,(Q[qi].t_ans-t)/(Q[qi].t_ans-Q[qi].t_wait)))})`;
+function quiz(){const Q=doc?.quiz||[],t=au.currentTime,L=$('left');if(L&&Q[qi])L.style.transform=`scaleX(${Math.max(0,Math.min(1,(Q[qi].t_ans-t)/(Q[qi].t_ans-Q[qi].t_wait)))})`;
  const i=Q.findIndex(q=>t>=q.t_q-.05&&t<q.t_end-.05),told=i>=0&&t>=Q[i].t_ans;
  if(i!==qi){qi=i;pick=null}else if($('quiz').dataset.s===i+'|'+pick+'|'+told)return;
  $('quiz').dataset.s=i+'|'+pick+'|'+told;$('quiz').hidden=i<0;if(ep)$('dots').innerHTML=dots(ep,got);if(i<0)return;
