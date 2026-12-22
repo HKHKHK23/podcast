@@ -72,6 +72,24 @@
     221.74,
     379.54
    ]
+  },
+  {
+   "id": "ai-05-where-knowledge",
+   "rev": "93e9b8ef09",
+   "json": "episodes/ai-05-where-knowledge.json",
+   "audio": "episodes/ai-05-where-knowledge.mp3",
+   "mime": "audio/mpeg",
+   "size": 5141030,
+   "show": "AI 基础",
+   "n": 5,
+   "title": "它的知识从哪来，为什么不知道昨天的事",
+   "date": "2026-12-22",
+   "duration": 428.33,
+   "marks": [
+    92.93,
+    219.98,
+    379.32
+   ]
   }
  ]
 }
