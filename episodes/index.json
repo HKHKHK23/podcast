@@ -36,6 +36,24 @@
     323.15,
     524.97
    ]
+  },
+  {
+   "id": "ai-03-neural-net",
+   "rev": "eb70ba80ac",
+   "json": "episodes/ai-03-neural-net.json",
+   "audio": "episodes/ai-03-neural-net.mp3",
+   "mime": "audio/mpeg",
+   "size": 6058533,
+   "show": "AI 基础",
+   "n": 3,
+   "title": "神经网络到底学会了什么",
+   "date": "2026-12-22",
+   "duration": 504.8,
+   "marks": [
+    222.64,
+    347.22,
+    419.34
+   ]
   }
  ]
 }
