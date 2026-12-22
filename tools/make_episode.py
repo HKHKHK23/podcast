@@ -61,6 +61,14 @@ def listen(a):
     return ch, at
 
 
+def quietest(a, x, y):
+    """x 到 y 秒之间最安静的一点。停顿里可能有换气声，从这里切才不会切断它。"""
+    i, w = int(max(0, x) * SR), int(0.04 * SR)
+    e = np.convolve(a[i:max(int(y * SR), i + w)] ** 2, np.ones(w), "valid")
+    ok = np.flatnonzero(e <= e.min() * 2 + w * 1e-6)  # 差不多一样静的，取最靠中间的
+    return (i + int(ok[np.argmin(np.abs(ok - len(e) / 2))]) + w // 2) / SR
+
+
 def align_by_ear(a, parts):
     """听出每句最后一个字和下一句第一个字在哪，取中间那处停顿。对不上的返回 None。"""
     ch, at = listen(a)
@@ -393,10 +401,12 @@ def main():
                 x, y = where[j]
                 if h:  # 文稿写明了第几秒
                     x, y = min(silences(a), key=lambda q: abs(sum(q) / 2 - h))
-                m = (x + y) / 2
+                m = quietest(a, x, y)
             if j < len(parts) - 1 and h is None and (len(line) < 18 or len(parts[j + 1][0]) < 6):
                 continue  # 太短的和下一句放一行
-            pieces.append(a[int(k * SR):int(m * SR)]); t += (m - k); k = m
+            piece = a[int(k * SR):int(m * SR)].copy(); f = min(len(piece), int(0.01 * SR))
+            if h is not None: piece[-f:] *= np.linspace(1, 0, f)
+            pieces.append(piece); t += len(piece) / SR; k = int(m * SR) / SR
             out.append((line.strip(), start if not out else out[-1][3], None, None))
             if j < len(parts) - 1:
                 if h is not None:
