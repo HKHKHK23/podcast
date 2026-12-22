@@ -24,14 +24,14 @@ SR = 24000
 CITE = re.compile(r"\[(\d+(?:\s*[,，、]\s*\d+)*)\]")
 
 
-PAUSE = "（停）"  # 文稿里写在问题后面：停约 2 秒，让人在心里想；不显示，不念
+PAUSE = re.compile(r"（停\s*([\d.]*)）")  # 文稿里写在问题后面：停约 2 秒，让人在心里想；不显示，不念。自动找的位置不对时写明第几秒，如（停 1.4）
 
 
 def speakable(t):
     return re.sub(r"\s+", " ", CITE.sub("", t)).strip()
 
 
-def widen(a, before, after, sec=2.0):
+def widen(a, before, after, at=None, sec=2.0):
     """把一句中间、问题后面的那处停顿拉长到 sec 秒。before、after 是停顿前后的字，用来估位置。"""
     w = lambda t: len(re.sub(r"\W", "", t)) + 1.6 * len(re.findall(r"[，。？！、：；…]+", t.strip("，。？！、：；…")))  # 一个标点约占 1.6 个字的时间
     f = int(0.02 * SR)
@@ -40,9 +40,11 @@ def widen(a, before, after, sec=2.0):
     edge = np.flatnonzero(np.diff(quiet)).reshape(-1, 2)
     aim, total = (w(before) + 0.8) / w(before + after), len(rms)
     runs = [(x, y) for x, y in edge if y - x >= 6 and x > 0 and y < total]
+    runs = [q for q in runs if q[1] - q[0] >= 12] or runs  # 先看 0.24 秒以上的，字中间的短缝不算
     if not runs:
         sys.exit("这一句的问题后面没有停顿，要重录：" + before + after)
-    x, y = max(runs, key=lambda q: min(q[1] - q[0], 40) / 40 - 4 * abs((q[0] + q[1]) / 2 / total - aim))
+    if at: x, y = min(runs, key=lambda q: abs((q[0] + q[1]) / 2 * 0.02 - at))
+    else: x, y = max(runs, key=lambda q: min(q[1] - q[0], 40) / 40 - 6 * abs((q[0] + q[1]) / 2 / total - aim))
     m = (x + y) // 2 * f
     return np.concatenate([a[:m], np.zeros(max(0, int(sec * SR) - (y - x) * f), np.float32), a[m:]]), m / SR
 
@@ -112,9 +114,10 @@ def parse_script(txt):
         if ep["transcript"] and not l.startswith(("-", "*")):
             ep["transcript"][-1]["text"] += l
     for s in ep["transcript"]:
-        if PAUSE in s["text"]:
-            s["pause"] = speakable(s["text"].split(PAUSE)[0])
-            s["text"] = s["text"].replace(PAUSE, "")
+        m = PAUSE.search(s["text"])
+        if m:
+            s["pause"] = speakable(s["text"][:m.start()]), float(m.group(1) or 0)
+            s["text"] = PAUSE.sub("", s["text"])
     for q in ep["quiz"]:
         if q["seg"] < 0 or q["answer"] < 0 or not 2 <= len(q["options"]) <= 4 or not q["explain"]:
             sys.exit("这道题没写全（要有 2–4 个选项、一个 + 正确项、一句 = 解释，且前面有对话）：" + q["q"])
@@ -286,7 +289,7 @@ def main():
     chap_starts = {c["seg"] for c in ep["chapters"]}
     pieces, t, prev = [], 0.0, None
 
-    def add(text, sp, pause):
+    def add(text, sp, pause, hint):
         """读一句，返回时长。去掉首尾静音，避免停顿忽长忽短。"""
         nonlocal t
         audio = [eng.say(part, sp) for part in ([text] if args.engine == "files" else split_long(speakable(text))) if part.strip()]
@@ -296,7 +299,7 @@ def main():
             a = a[max(0, nz[0] - int(0.03 * SR)): nz[-1] + int(0.08 * SR)]
         after = speakable(text)[len(pause or ""):]
         if pause and re.sub(r"\W", "", after):
-            a, at = widen(a, pause, after)
+            a, at = widen(a, pause, after, hint)
             print(f"\n停在 {at:.2f} 秒：{pause}｜{after}")
         pieces.append(a); t += len(a) / SR
         return round(len(a) / SR, 2)
@@ -310,8 +313,8 @@ def main():
         if i:
             rest(2.0 if think else 1.3 if i in chap_starts else 0.32 if s["sp"] != prev else gap(ep["transcript"][i - 1]["text"], s["text"]))
         s["t"] = round(t, 2)
-        pause = s.pop("pause", None)
-        s["d"] = add(s["text"], s["sp"], pause)
+        pause, hint = s.pop("pause", (None, 0))
+        s["d"] = add(s["text"], s["sp"], pause, hint)
         think = pause == speakable(s["text"])
         prev = s["sp"]
         if s.get("hold"):
