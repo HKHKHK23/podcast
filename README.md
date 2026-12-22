@@ -15,7 +15,7 @@ pip install edge-tts numpy          # 还需要 ffmpeg
 python tools/make_episode.py scripts/节目.md --publish
 ```
 
-推送到 main 后手机上就有。配音默认用微软 Edge 的免费音色，其他引擎见脚本开头。
+推送到 main 后手机上就有。AI 基础这一档用本机 CosyVoice3 逐句录好，再用 `--engine files --lines 录音目录` 排停顿和上架。默认引擎是微软 Edge，声音偏机械，只用来试稿；其他引擎见脚本开头。
 
 ## 文稿格式
 

@@ -18,6 +18,24 @@
     268.02,
     381.11
    ]
+  },
+  {
+   "id": "ai-02-ai-map",
+   "rev": "aa4a800018",
+   "json": "episodes/ai-02-ai-map.json",
+   "audio": "episodes/ai-02-ai-map.mp3",
+   "mime": "audio/mpeg",
+   "size": 7772309,
+   "show": "AI 基础",
+   "n": 2,
+   "title": "一张地图：AI、机器学习、深度学习、大模型谁包着谁",
+   "date": "2026-12-22",
+   "duration": 647.61,
+   "marks": [
+    134.25,
+    323.15,
+    524.97
+   ]
   }
  ]
 }
