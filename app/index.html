@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>信源</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="播客和自己挑的视频放在一处。没有推荐，播完就停。">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a2057" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211a45" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="信源">
+<link rel="icon" href="../icon-180.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f3f8,#0f0d1c);--card:light-dark(#fff,#1a1730);--ink:light-dark(#17142a,#f1eff8);--ink2:light-dark(#625d76,#a9a4bf);--line:light-dark(#dedbe8,#322d4c);
+ --on:light-dark(#5a3fd0,#a898ff);--onfg:light-dark(#fff,#17142a);--ok:light-dark(#1c7048,#6fd6a2);--no:light-dark(#b8234f,#ff86a6);
+ --hall:light-dark(#2a2057,#211a45);--h1:#f5f2ff;--h2:#bfb5e4;--hl:#5d5090;--go:#d3c9ff;--goink:#1b1440}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.5;overflow-x:clip;overflow-wrap:anywhere;padding-bottom:calc(var(--foot,4rem) + 1.5rem)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:2.75rem;border:0;padding:0;background:none;cursor:pointer;text-align:left}
+button:disabled{opacity:.55;cursor:default}
+a{color:var(--on)}
+:focus-visible{outline:2px solid var(--on);outline-offset:2px;border-radius:.4rem}
+.hall :focus-visible{outline-color:var(--go)}
+.wrap{max-width:62rem;margin:0 auto;padding:0 max(1.1rem,env(safe-area-inset-left))}
+ul{list-style:none;margin:0;padding:0}
+
+/* 每一页最上面的主块：听是播放器，看是下一条 */
+.hall{background:var(--hall);color:var(--h1);padding:calc(env(safe-area-inset-top) + 1.5rem) 0 1.5rem}
+.hall h1{font-size:clamp(1.55rem,5.4vw,2.2rem);line-height:1.3;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--h2);font-size:.9rem;margin:.35rem 0 0}
+.gain{margin:.6rem 0 0;font-size:1rem;color:var(--h1);max-width:34em}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 2rem;border-radius:.9rem;background:var(--go);color:var(--goink);font-weight:700;font-size:1.05rem}
+.acts{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center}
+.text{color:var(--on);font-weight:600;font-size:.95rem;white-space:nowrap}.hall .text{color:var(--h2)}
+.chip{min-height:2.75rem;padding:0 1.1rem;border-radius:.8rem;border:1px solid var(--line);font-weight:600;font-size:.95rem;white-space:nowrap}.hall .chip{border-color:var(--hl)}
+.chip[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:transparent}.hall .chip.hot{background:var(--go);color:var(--goink);border-color:transparent}
+
+/* 听 */
+#hero .wrap,#list,#body{max-width:40rem}
+.sl{position:relative;height:2.75rem;margin-top:.7rem}
+#seek{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:linear-gradient(to right,var(--go) var(--p,0%),var(--hl) var(--p,0%)) center/calc(100% - 4px) 5px no-repeat}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--go);border:3px solid var(--hall)}
+#seek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--go);border:3px solid var(--hall)}
+.sl i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--hall);border:2px solid var(--h2);pointer-events:none}
+.sl i.r{background:#6fd6a2;border-color:#6fd6a2}.sl i.w{border-color:#ff86a6}
+.time{display:flex;justify-content:space-between;color:var(--h2);font-size:.8rem;font-variant-numeric:tabular-nums;margin-top:-.4rem}
+.ctl{display:flex;align-items:center;justify-content:center;gap:1.6rem;margin:.4rem 0 1.1rem}
+.ctl button{width:4.8rem;min-height:3rem;font-weight:600;text-align:center;white-space:nowrap}
+#play{width:4.4rem!important;height:4.4rem;border-radius:50%;background:var(--go);color:var(--goink)}
+#play svg{width:2.3rem;height:2.3rem;display:block;margin:auto}
+#hero .acts{justify-content:center;gap:.7rem}
+#undo{display:block;margin:.5rem auto 0;color:var(--go);font-weight:600;font-size:.95rem;text-align:center}
+.grp{display:flex;justify-content:space-between;align-items:baseline;font-size:1.15rem;margin:1.7rem 0 .3rem}.grp span{font-size:.85rem;font-weight:400;color:var(--ink2)}
+.ep{display:grid;grid-template-columns:1.5rem 1fr;column-gap:.8rem;width:100%;padding:.85rem 0;border-top:1px solid var(--line)}
+.ep svg{width:1.5rem;height:1.5rem;color:var(--on)}
+.ep b{display:block;line-height:1.4}.ep small{display:block;color:var(--ink2);font-size:.85rem;margin-top:.1rem}
+.ep.done b{color:var(--ink2);font-weight:500}.ep.on b{color:var(--on)}
+.tk{display:block;height:3px;border-radius:2px;margin-top:.55rem;background:linear-gradient(to right,var(--on) var(--p,0%),var(--line) var(--p,0%))}
+.todo{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:3.25rem;font-weight:600;margin-top:.6rem}.todo span{color:var(--on)}
+.msg{color:var(--ink2);padding:1.5rem 0;margin:0}.msg button{color:var(--on);font-weight:600}
+
+/* 文稿和题目 */
+#page{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:0 1.1rem calc(var(--foot,4rem) + 1.5rem);z-index:2;-webkit-overflow-scrolling:touch}
+#body{margin:0 auto}
+#close{position:sticky;top:0;display:block;width:100%;max-width:40rem;margin:0 auto;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);min-height:calc(env(safe-area-inset-top) + 3.2rem);color:var(--on);font-weight:600}
+#page h2{font-size:1.3rem;margin:1rem 0 .4rem}#page h3{font-size:.95rem;margin:1.6rem 0 .4rem;color:var(--ink2)}
+#page .line{display:block;width:100%;padding:.4rem 0;line-height:1.65}#page .line.now{color:var(--on)}
+.from{display:block;padding:0 1rem;margin:.1rem 0 .5rem;border-radius:.8rem;background:var(--card);color:var(--on);font-weight:600}
+#page li{margin:.5rem 0;font-size:.9rem;word-break:break-word}#page li a{color:inherit}#page small{color:var(--ink2);display:block}
+.q{background:var(--card);border-radius:1rem;padding:.9rem 1rem 1rem;margin:.8rem 0}.q .st{display:flex;justify-content:space-between;color:var(--ink2);font-size:.85rem}
+.q p{margin:.3rem 0 .7rem;font-weight:600;font-size:1.05rem;line-height:1.45}
+.q .o{display:flex;gap:.7rem;align-items:center;width:100%;min-height:3rem;padding:.6rem .9rem;margin:.45rem 0;background:var(--bg);border:2px solid transparent;border-radius:.8rem;line-height:1.4;opacity:1}
+.q .o em{font-style:normal;font-weight:600;color:var(--on);width:1.2rem;flex:none}.q .o svg{width:1.2rem;height:1.2rem;display:block}
+.q .o.yes{border-color:var(--ok)}.q .o.yes em{color:var(--ok)}.q .o.no{border-color:var(--no)}.q .o.no em{color:var(--no)}
+.q .why{font-size:.95rem;margin:.7rem 0 0}.q .why b{color:var(--ok)}.q .why b.x{color:var(--no)}.q .say{font-weight:400;font-size:.92rem;color:var(--ink2);margin:0}
+.q .foot{display:flex;justify-content:space-between}.q .go2{color:var(--on);font-weight:600;font-size:.95rem}
+
+/* 看 */
+.lead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.8rem;align-items:center}
+.pic{position:relative;aspect-ratio:16/9;border-radius:.9rem;overflow:hidden;background:var(--hl);color:var(--h2);display:grid;place-items:center;text-align:center;font-size:.95rem;width:100%;min-height:0}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lead .acts{margin-top:1.1rem}.lead.plain{grid-template-columns:minmax(0,1fr)}
+.row{display:grid;grid-template-columns:7rem minmax(0,1fr) auto;gap:.2rem .9rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--line)}
+.row .pic{border-radius:.6rem;font-size:.8rem;align-self:start}
+.name{min-height:0;display:block;width:100%}.name strong{display:block;font-weight:600;line-height:1.4}.name small,.note small,.hint{color:var(--ink2);font-size:.85rem}
+.row .acts{flex-wrap:nowrap}.row .text{color:var(--ink2);font-weight:500;font-size:.85rem}
+.sec{padding:1.4rem 0 0}
+.add{display:flex;gap:.6rem}
+textarea,input[type=text],input[type=number]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.65rem .9rem;font-size:max(16px,1rem)}
+.add textarea{height:3rem;resize:none}
+.solid{background:var(--on);color:var(--onfg);font-weight:600;border-radius:.8rem;padding:0 1.2rem;white-space:nowrap;flex:none}
+.say{margin:.6rem 0 0;color:var(--ink2)}
+.stage{aspect-ratio:16/9;max-height:72vh;background:#000;overflow:hidden;position:relative;margin:.4rem auto 0;width:min(100%,128vh);border-radius:.9rem}
+.stage>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+.card{display:grid;place-content:center;justify-items:center;text-align:center;padding:1.2rem;color:#fff;gap:1rem;background:#000}.card a.go{text-decoration:none}
+.cue{min-height:3.4em;padding:.7rem 0 0;text-align:center;font-size:1.15rem;line-height:1.45;white-space:pre-line}
+.now{display:flex;justify-content:space-between;gap:.6rem 1rem;align-items:flex-start;padding-top:1rem;flex-wrap:wrap}.now h1{font-size:clamp(1.15rem,2.4vw,1.5rem);flex:1 1 10rem}
+.caps{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.caps>span:first-child{font-weight:600}.caps .hint{flex:1 1 100%}
+.write{display:grid;gap:.7rem}.write textarea{min-height:4.8rem;resize:vertical;display:block}
+.note{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem;align-items:start;padding:.4rem 0;border-top:1px solid var(--line)}
+.note p{margin:0;padding:.6rem 0;white-space:pre-wrap}.note .t{color:var(--on);font-variant-numeric:tabular-nums;min-width:3.6rem}.note a.t{padding-top:.6rem}
+.ask{color:var(--on);font-weight:600}
+.pos{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.pos input{width:7rem}
+.end{max-width:36em;padding:1.5rem 0}.end .acts{margin-top:1.1rem}.end textarea{margin-top:1rem;background:transparent;border-color:var(--hl);color:var(--h1);min-height:5.2rem}.end textarea::placeholder{color:var(--h2)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;min-height:3.1rem;display:flex;align-items:center;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"展开";margin-left:auto;font-weight:400;font-size:.85rem;color:var(--ink2)}details[open]>summary::after{content:"收起"}
+details>p{margin:0 0 .8rem;max-width:44em;color:var(--ink2)}details>div{padding-bottom:1rem}
+
+/* 底部：正在听的那条 + 两个页签 */
+#foot{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);box-shadow:0 -1px 0 var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#mini{display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--line);position:relative}
+#mini::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:var(--p,0%);background:var(--on)}
+#mini button:first-child{flex:1;min-height:3.25rem;font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini button:last-child{width:3rem;height:3rem;color:var(--on)}#mini svg{width:1.7rem;height:1.7rem;display:block;margin:auto}
+#tabs{display:grid;grid-template-columns:1fr 1fr}
+#tabs button{min-height:3.3rem;display:flex;align-items:center;justify-content:center;gap:.5rem;color:var(--ink2);font-weight:600}
+#tabs svg{width:1.45rem;height:1.45rem}
+#tabs button[aria-selected=true]{color:var(--on)}
+.deep #foot{display:none}.deep{padding-bottom:2rem}
+#toast{position:fixed;left:50%;bottom:calc(var(--foot,4rem) + .8rem);transform:translateX(-50%);z-index:4;background:#2a2057;color:#f5f2ff;border-radius:.9rem;padding:.2rem .6rem .2rem 1.1rem;display:flex;align-items:center;gap:.6rem;width:max-content;max-width:calc(100vw - 2rem);box-shadow:0 0 0 1px #5d5090}
+#toast span{padding:.6rem .5rem .6rem 0}#toast button{color:#d3c9ff;font-weight:700;padding:0 .4rem;white-space:nowrap}
+.deep #toast{bottom:max(1.1rem,env(safe-area-inset-bottom))}
+@media(max-width:700px){
+ .lead{grid-template-columns:minmax(0,1fr);gap:1.1rem}
+ #watch:not(.deep-in) .hall:not(:has(.plain,.end)){padding-top:env(safe-area-inset-top)}
+ .lead .pic{border-radius:0;margin:0 -1.1rem;width:calc(100% + 2.2rem)}
+ .lead .go{flex:1 1 100%}
+ .row{grid-template-columns:6.2rem minmax(0,1fr)}.row .acts{grid-column:2}
+ .watching .stage{border-radius:0;margin:.2rem -1.1rem 0;width:calc(100% + 2.2rem)}
+}
+</style>
+</head>
+<body>
+<section id="listen">
+ <header class="hall" id="hero"><div class="wrap">
+  <h1 id="name">正在取节目…</h1><p class="sub" id="what"></p>
+  <div class="sl"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="进度"><span id="dots"></span></div>
+  <div class="time"><span id="cur">0:00</span><span id="rem"></span></div>
+  <div class="ctl"><button id="back">退 15 秒</button><button id="play" aria-label="播放"></button><button id="rate" aria-label="速度">1×</button></div>
+  <div class="acts"><button class="chip" data-go="quiz" id="ask" hidden></button><button class="chip" data-go="text">文稿</button></div>
+  <button id="undo" hidden></button>
+ </div></header>
+ <div class="wrap" id="list"></div>
+</section>
+<section id="watch" hidden></section>
+<div id="page" hidden><button id="close">‹ 返回</button><div id="body"></div></div>
+<div id="foot">
+ <div class="wrap" id="mini" hidden><button id="mname" aria-label="回到正在听的这集"></button><button id="mplay" aria-label="播放"></button></div>
+ <div id="tabs" role="tablist">
+  <button role="tab" data-tab="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="3.2" y="14" width="4.3" height="6.3" rx="1.8"/><rect x="16.5" y="14" width="4.3" height="6.3" rx="1.8"/></svg>听</button>
+  <button role="tab" data-tab="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="M10.2 9.2v5.6l4.6-2.8z"/></svg>看</button>
+ </div>
+</div>
+<div id="toast" role="status" hidden></div>
+<audio id="au" preload="metadata" playsinline></audio>
+<noscript>这个页面要打开 JavaScript 才能用。</noscript>
+<script src="shell.js"></script>
+<script src="listen.js"></script>
+<script src="watch.js"></script>
+</body>
+</html>
