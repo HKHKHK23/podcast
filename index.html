@@ -84,7 +84,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 'use strict';
 // 节目来自两处：网页自带的 episodes/，和 MCP 接口收进来的（FEEDS 第二项，部署后填地址）
 const FEEDS=['episodes/index.json'];
-const VERSION='2.5',AUDIO='xy-audio';
+const VERSION='2.6',AUDIO='xy-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -103,7 +103,7 @@ function renderList(fail){
 // 进度条上的小圆点是题目的位置，答过的变色
 const dots=(e,g={})=>(e.marks||[]).map((t,i)=>`<i style="left:${t/e.duration*100}%"${i in g?` class="${g[i]?'r':'w'}"`:''}></i>`).join('');
 // 待答：已经播到、还没答的题。播到只记下来，不出声不弹窗，一直留着
-const due=e=>{const p=pos[e.id]||{},M=e.marks||[],m=p.done?1/0:(p.t||0)*(p.d?e.duration/p.d:1);
+const due=e=>{const p=pos[e.id]||{},M=e.marks||[],m=p.done?1/0:Math.max(p.t||0,p.m||0)*(p.d?e.duration/p.d:1);
  return(p.hit||M.map((t,i)=>i).filter(i=>p.t!=null&&M[i]<=m)).filter(i=>i<M.length&&!(i in(p.got||{})))}; // 旧版记录没有 hit，按听到哪里推
 // 分集的系列排在最前。同一档节目：有集数的从第 1 集排起，没有的新的在前
 const series=g=>{const l=eps.filter(e=>(e.show||'其他')===g);return l.every(e=>e.n)?l.sort((a,b)=>a.n-b.n):l};
@@ -125,16 +125,18 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--bar',$('bar
 const have=new Set();let local=false,tried=false,fin=false;
 const source=l=>{local=l;tried=false;au.src=ep.audio+(l?'&local':'')};
 function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=-1;fin=dead=false;count='';
- source(have.has(e.audio));au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];seen=p&&!p.done?p.t:0;if(p&&!p.done&&p.t>5)au.currentTime=Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2); // 换过配音就按比例接上
+ source(have.has(e.audio));au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];seen=p&&!p.done&&p.t>5?Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2):0;if(seen)au.currentTime=seen; // 换过配音就按比例接上
  if(play)au.play().catch(()=>{});
- store.set('last',id);$('bar').hidden=false;$('name').textContent=e.title;mark();backs();$('rate').textContent=rate+'×';renderList();ui();media();
- fetch(e.json).then(r=>r.json()).then(d=>{if(ep===e){doc=d;ui();if(page==='text')renderText();}}).catch(()=>{})}
+ store.set('last',id);$('bar').hidden=false;$('name').textContent=e.title;mark();backs();$('rate').textContent=rate+'×';renderList();ui();media();if(page==='text')renderText('正在取文稿…');
+ fetch(e.json).then(r=>r.json()).then(d=>{if(ep===e){doc=d;ui();if(page==='text')renderText()}}).catch(()=>{if(ep===e&&page==='text')renderText()})}
 // 每期一条记录：t 位置，hit 播到过的题，d 当时的总长，got 答对没有，pick 选了哪项
 const rec=id=>{const p=pos[id]??={t:0,hit:[]};if(!p.hit){const e=eps.find(e=>e.id===id),g=p.got;p.got={};p.hit=due(e);p.got=g||{}}return p};
-function save(done){done=done||au.ended;if(!ep||!(done||au.currentTime))return;const p=rec(ep.id),keep=!done&&p.done&&au.currentTime<30; // 听完后又点开几秒，不算重听
+// 从上次到现在真正播过的这一段里有题，就记进待答。跳转前、暂停、保存时都先结一次，锁屏时进度事件来得慢也不漏
+function heard(){if(!ep||dead||au.seeking||au.currentTime<=seen)return;const t=au.currentTime,p=rec(ep.id);(ep.marks||[]).forEach((m,i)=>{if(m>seen&&m<=t&&!p.hit.includes(i))p.hit.push(i)});seen=t}
+function save(done){heard();done=done||au.ended;if(!ep||!(done||au.currentTime))return;const p=rec(ep.id),keep=!done&&p.done&&au.currentTime<30; // 听完后又点开几秒，不算重听
  Object.assign(p,{t:done||keep?0:au.currentTime,d:ep.duration,done:!!done||!!keep});store.set('pos',pos)}
 const dur=()=>isFinite(au.duration)&&au.duration||(ep?ep.duration:0);
-const seek=t=>{au.currentTime=Math.max(0,Math.min(dur()-.3,t));ui()};
+const seek=t=>{heard();at=seen=au.currentTime=Math.max(0,Math.min(dur()-.3,t));ui()};
 let drag=false,dead=false,seen=0,count='';
 function ui(){const t=au.currentTime,d=dur();$('play').innerHTML=au.paused?ICON.play:ICON.pause;$('play').setAttribute('aria-label',au.paused?'播放':'暂停');
  if(!drag){$('seek').value=d?t/d*1000:0;$('seek').style.setProperty('--p',(d?t/d*100:0)+'%');$('cur').textContent=mmss(t)}
@@ -156,11 +158,13 @@ for(const ev of['pointerup','pointercancel','touchend'])$('seek').addEventListen
 let back=[].concat(store.get('back',[])),hop=0;
 function backs(){store.set('back',back);const b=back.at(-1);$('undo').hidden=!b;if(b){const e=eps.find(e=>e.id===b.id);$('undo').textContent=(ep&&b.id===ep.id||!e?'回到刚才的位置 ':`回到《${e.title}》`)+mmss(b.t)}}
 const drop=b=>{back=back.filter(x=>x!==b);backs()};
-function jump(t,id=ep.id){const t0=dead?0:au.currentTime,old=back.find(b=>b.id===ep?.id),same=ep?.id===id,b=ep&&(old&&Date.now()-hop<6e4?old:{id:ep.id,t:t0});
- if(b&&(b===old||t0>5||!same)&&!(same&&Math.abs(b.t-t)<5))back=back.filter(x=>x.id!==b.id).concat(b).slice(-5);hop=Date.now();
- if(!same||dead)load(id,true);seek(t);backs()}
+function jump(t,id=ep.id){const t0=dead?at:au.currentTime,old=back.find(b=>b.id===ep?.id),same=ep?.id===id,b=ep&&(old&&Date.now()-hop<6e4?old:{id:ep.id,t:t0});
+ const q=pos[id],was=q&&!q.done&&q.t>5&&!same?{id,t:q.t}:null; // 跳到别集时，那一集原来听到的地方也留着
+ if(!same||dead)load(id,true);seek(t);hop=Date.now();
+ if(was&&!back.some(x=>x.id===id))back=[was,...back];
+ if(b&&(b===old||t0>5||!same)&&!(same&&Math.abs(b.t-t)<5))back=back.filter(x=>x.id!==b.id).concat(b).slice(-5);backs()}
 $('undo').onclick=()=>{const b=back.at(-1);drop(b);if(!eps.some(e=>e.id===b.id))return;if(ep?.id!==b.id||dead)load(b.id,!au.paused||dead);seek(b.t);backs()};
-let last=0,at=0,want=false;au.onplaying=()=>{want=true;tried=false};au.onseeking=()=>{seen=at=au.currentTime};au.ontimeupdate=()=>{if(!au.error)at=au.currentTime;if(ep&&!au.seeking&&!au.paused){const p=rec(ep.id);(ep.marks||[]).forEach((m,i)=>{if(m>seen&&m<=at&&!p.hit.includes(i))p.hit.push(i)});seen=at}ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
+let last=0,at=0,want=false;au.onplaying=()=>{want=true;tried=false};au.onseeking=()=>{seen=at=au.currentTime};au.ontimeupdate=()=>{if(!au.error)at=au.currentTime;if(!au.paused)heard();ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
 au.onplay=()=>{want=true;fin=false;ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
 au.onerror=()=>{if(ep&&!tried){const t=at,on=want;source(!local);tried=true;au.playbackRate=au.defaultPlaybackRate=rate;if(t>1)au.currentTime=t;if(on)au.play().catch(()=>{});return}
  if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';dead=true};
@@ -184,7 +188,7 @@ function answer(b){const q=b.closest('.q'),e=eps.find(x=>x.id===q.dataset.e),i=+
 /* 文稿和来源 */
 const clean=t=>t.replace(/\[[\d\s,，、]+\]/g,'');
 function times(){const L=doc.transcript;if(L.every(s=>s.t!=null))return L.map(s=>s.t);const n=L.map(s=>clean(s.text).length),all=n.reduce((a,b)=>a+b,0)||1;let k=0;return n.map(x=>{const t=k/all*dur();k+=x;return t})}
-function renderText(){if(!doc){$('body').innerHTML='<p class="msg">文稿没取到，检查网络。</p>';return}
+function renderText(wait='文稿没取到，检查网络。'){if(!doc){$('body').innerHTML=`<p class="msg">${wait}</p>`;return}
  const ch=new Map((doc.chapters||[]).map(c=>[c.seg,c.title]));
  $('body').innerHTML=`<h2>${esc(doc.title)}</h2>`+doc.transcript.map((s,i)=>(ch.has(i)?`<h3>${esc(ch.get(i))}</h3>`:'')+`<button class="line${s.sp==='B'?' b':''}" data-i="${i}">${esc(s.text)}</button>`).join('')+
  (doc.sources?.length?'<h3>来源</h3><ol>'+doc.sources.map(s=>`<li value="${+s.n}">${/^https?:/.test(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`:esc(s.title)}<small>${esc([s.date,s.note].filter(Boolean).join(' · '))}</small></li>`).join('')+'</ol>':'');now=-1;follow(true)}
@@ -192,13 +196,13 @@ function follow(jump){if(!doc||page!=='text')return;const i=times().findLastInde
  const l=document.querySelector(`.line[data-i="${i}"]`);if(l){l.classList.add('now');if(jump||!au.paused&&Date.now()-hand>8000)l.scrollIntoView({block:'center',behavior:jump?'auto':'smooth'})}}
 // 文稿和题目共用一页，放进浏览历史：点「返回列表」、手机左滑、系统返回键都能回到列表
 let page='',hand=0;
-const mark=()=>{$('page').hidden=!page;for(const b of document.querySelectorAll('.pill'))b.setAttribute('aria-expanded',page===b.dataset.go&&(page==='text'||!total&&all[0]?.e.id===ep?.id))};
+const mark=()=>{$('page').hidden=!page;for(const b of document.querySelectorAll('.pill'))b.setAttribute('aria-expanded',page===b.dataset.go&&(page==='text'||!total&&on===ep?.id))};
 const hide=()=>{turn++;page='';all=[];total=false;$('body').innerHTML='';mark()};
 const shut=()=>{hide();if(history.state?.page)history.back()};
-let turn=0;
+let turn=0,on='';
 async function open(kind,every){if(!page)history.pushState({page:1},'');const my=++turn;page=kind;all=[];total=!!every;$('page').scrollTop=0;
  if(kind==='text'){mark();return renderText()}
- const L=total?eps.filter(e=>due(e).length):[ep];$('body').innerHTML='';
+ const L=total?eps.filter(e=>due(e).length):[ep];on=total?'':ep.id;mark();$('body').innerHTML='<p class="msg">正在取题目…</p>';
  const l=(await Promise.all(L.map(e=>getDoc(e).then(doc=>({e,doc,ids:total?due(e):(doc.quiz||[]).map((q,i)=>i)})).catch(()=>null)))).filter(Boolean);
  if(my===turn&&page==='quiz'){all=l;mark();renderQuiz()}}
 if(history.state?.page)history.replaceState(null,'');
@@ -209,7 +213,7 @@ for(const ev of['touchmove','wheel'])$('page').addEventListener(ev,()=>{hand=Dat
 // 点文稿里的一句只露出按钮，再点按钮才跳
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.closest('.q'))return answer(b);
  if(b.className==='from'){jump(+b.dataset.t);b.remove();return au.play()}
- const was=$('body').querySelector('.from'),i=+b.dataset.i;was?.remove();hand=Date.now();if(was?.dataset.i==i)return;const t=times()[i]+.01;b.insertAdjacentHTML('afterend',`<button class="from" data-i="${i}" data-t="${t}">从这里听 ${mmss(t)}</button>`)};
+ if(!doc)return;const was=$('body').querySelector('.from'),i=+b.dataset.i;was?.remove();hand=Date.now();if(was?.dataset.i==i)return;const t=times()[i]+.01;b.insertAdjacentHTML('afterend',`<button class="from" data-i="${i}" data-t="${t}">从这里听 ${mmss(t)}</button>`)};
 
 /* 启动 */
 let pending=false;const reload=()=>{if(pending&&au.paused&&!page)location.reload()};
