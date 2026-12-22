@@ -1,7 +1,7 @@
 // 用法：node app/test.js   （截图放 SHOTS 环境变量指定目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const queueMod = require('./queue-4.js');
+const queueMod = require('./queue-41.js');
 const ROOT = path.join(__dirname, '..'), out = process.env.SHOTS || path.join(os.tmpdir(), 'appshots');
 fs.mkdirSync(out, { recursive: true });
 let bad = 0, total = 0;
@@ -181,10 +181,10 @@ function findV30AppDir() {
   const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
   const swVer = (swSrc.match(/const\s+VER\s*=\s*'([^']+)'/) || [])[1] || '';
-  const scriptVers = ['shell-4.js', 'listen-4.js', 'watch-4.js', 'queue-4.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
-  ok(swVer === '4.0' && scriptVers.every(v => v === '4.0'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 4.0`);
+  const scriptVers = ['shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
+  ok(swVer === '4.1' && scriptVers.every(v => v === '4.1'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 4.0`);
 
-  const allAppSrc = ['index.html', 'sw.js', 'shell-4.js', 'listen-4.js', 'watch-4.js', 'queue-4.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const allAppSrc = ['index.html', 'sw.js', 'shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   ok(!/scroll-snap|scrollLock|\bdeck\b|ArrowRight|ArrowLeft|全部视频|全部播客/.test(allAppSrc), '第 11 步：源码中无 scroll-snap、deck、scrollLock、键盘左右换条与「全部」弹层残留');
   ok(typeof queueMod.continueItem === 'function' && typeof queueMod.nextOfTopic === 'function' && typeof queueMod.historyItems === 'function', 'queue.js 导出 4.0 纯函数');
 
@@ -218,7 +218,7 @@ function findV30AppDir() {
         localStorage.setItem('app-watch', JSON.stringify(w));
       });
       await p.reload();
-      ok(await wait(p, () => !!document.querySelector('#pg .ct') && /3:12/.test(document.querySelector('#pg .ct').textContent)), '第 2 步：视频首页出现「接着看，从 3:12」卡');
+      ok(await wait(p, () => !!document.querySelector('#mini .ct') && /3:12/.test(document.querySelector('#mini .ct').textContent)), '第 2 步：视频首页出现「接着看，从 3:12」卡');
       const vHomeClicks = await countClickable(p);
       ok(vHomeClicks.length <= 7, `视频首页常驻能点 <= 7 处（实测 ${vHomeClicks.length}：${vHomeClicks.join('、')}）`);
       ok(await p.evaluate(() => !document.body.textContent.includes('AI 基础') && !document.body.textContent.includes('你按下回车之后')), '视频首页搜不到播客条目');
@@ -267,9 +267,9 @@ function findV30AppDir() {
 
       // 切到听播客首页截图 + 能点数 <= 6 + 隔离
       await p.tap('#tab-p');
-      ok(await wait(p, () => !!document.querySelector('#pg .ct') && /4:05/.test(document.querySelector('#pg .ct').textContent)), '第 2 步：播客首页出现「接着听，从 4:05」卡');
+      ok(await wait(p, () => !!document.querySelector('#mini .ct') && /4:05/.test(document.querySelector('#mini .ct').textContent)), '第 2 步：播客首页出现「接着听，从 4:05」卡');
       const pHomeClicks = await countClickable(p);
-      ok(pHomeClicks.length === 6, `播客首页常驻能点 6 处（实测 ${pHomeClicks.length}：${pHomeClicks.join('、')}）`);
+      ok(pHomeClicks.length === 7, `播客首页常驻能点 7 处（含细条上的播放）（实测 ${pHomeClicks.length}：${pHomeClicks.join('、')}）`);
       ok(await p.evaluate(() => !document.body.textContent.includes('黑泽明') && !document.body.textContent.includes('审美')), '播客首页搜不到视频条目');
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, 'n_打开听播客.png') });
@@ -282,8 +282,8 @@ function findV30AppDir() {
       await p.screenshot({ path: path.join(out, 'n_播客主题.png') });
 
       // 点大卡进播客播放页截图 + 能点数 === 5 + 文稿/题目截图
-      await p.tap('#pg .nx');
-      ok(await wait(p, () => !document.getElementById('full').hidden && /四个词/.test(document.querySelector('#full .post .why')?.textContent || '')), '播客播放页打开并加载 summary 首句');
+      await p.tap('#mini .ct');
+      ok(await wait(p, () => !document.getElementById('full').hidden && /四个词/.test(document.querySelector('#full .ep .why')?.textContent || '')), '播客播放页打开并加载 summary 首句');
       const pPlayClicks = await countClickable(p);
       ok(pPlayClicks.length === 5, `播客播放页常驻能点 5 处（实测 ${pPlayClicks.length}：${pPlayClicks.join('、')}）`);
       await p.waitForTimeout(200);
@@ -309,7 +309,7 @@ function findV30AppDir() {
       await p.goto(BASE);
       await wait(p, () => document.querySelectorAll('#pg .tp').length === 2);
       await wait(p, n => JSON.parse(localStorage.getItem('app-eps') || '[]').length === n, N);
-      ok(await p.locator('#pg .ct').count() === 0, '第 2 步：无进度时不显示接着看卡，不留空白');
+      ok(await p.locator('#mini .ct').count() === 0, '第 2 步：无进度时不显示接着看卡，不留空白');
       const crHd = await contrastOf(p, '#bar h3', 'body');
       ok(crHd >= 4.5, `浅色模式标题对比度 ${crHd}:1 >= 4.5:1`);
       await p.waitForTimeout(150);
@@ -350,7 +350,7 @@ function findV30AppDir() {
         localStorage.setItem('app-watch', JSON.stringify(w));
       });
       await p.reload();
-      await wait(p, () => !!document.querySelector('#pg .ct'));
+      await wait(p, () => !!document.querySelector('#mini .ct'));
 
       const vh = await checkNoScroll(p, '#pg .tps');
       ok(vh.ok, `${w}×${h} 视频首页不用滚（outer=${vh.r0.sh}/${vh.r0.ch} tps=${vh.r0.ish}/${vh.r0.ich}）`);
@@ -383,7 +383,7 @@ function findV30AppDir() {
 
       // 切到播客首页 -> 播客主题页 -> 播客播放页
       await p.tap('#tab-p');
-      await wait(p, () => !!document.querySelector('#pg .ct') && document.querySelectorAll('#pg .tp').length === 1);
+      await wait(p, () => !!document.querySelector('#mini .ct') && document.querySelectorAll('#pg .tp').length === 1);
       const ph = await checkNoScroll(p, '#pg .tps');
       ok(ph.ok, `${w}×${h} 播客首页不用滚（outer=${ph.r0.sh}/${ph.r0.ch} tps=${ph.r0.ish}/${ph.r0.ich}）`);
 
@@ -393,9 +393,9 @@ function findV30AppDir() {
       if (small) {
         const onlyLs = await p.evaluate(() => {
           const pg = document.getElementById('pg'), ls = document.querySelector('#pg .ls'), nx = document.querySelector('#pg .nx');
-          return pg.scrollHeight <= pg.clientHeight + 1 && ls.scrollHeight > ls.clientHeight && nx.getBoundingClientRect().height >= 140;
+          return pg.scrollHeight <= pg.clientHeight + 1 && nx.scrollHeight <= nx.clientHeight + 1 && ls.getBoundingClientRect().bottom <= pg.getBoundingClientRect().bottom + 1;
         });
-        ok(pt.ok && onlyLs, '375×553 播客主题页外层不滚、仅清单区 .ls 可滚且大卡完整');
+        ok(pt.ok && onlyLs, '375×553 播客主题页外层不滚、大卡完整、清单不越界');
       } else {
         ok(pt.ok, `${w}×${h} 播客主题页不用滚（outer=${pt.r0.sh}/${pt.r0.ch} ls=${pt.r0.ish}/${pt.r0.ich}）`);
       }
@@ -478,7 +478,7 @@ function findV30AppDir() {
       await p.locator('#pg .ls .r').nth(2).click();
       ok(await wait(p, () => document.getElementById('au').currentTime > 0.2), '第 4 步（播客）：点清单第 3 条立即出声');
       const podPlayCheck = await p.evaluate(() => ({
-        title: document.querySelector('#full .post h2')?.textContent || '',
+        title: document.querySelector('#full .ep h2')?.textContent || '',
         src: document.getElementById('au').currentSrc || document.getElementById('au').src,
         syncLog: window.__playSyncLog
       }));
@@ -498,33 +498,70 @@ function findV30AppDir() {
       await p.tap('#bar [data-a=up]');
       await p.waitForTimeout(150);
       const tBeforeCont = (await aud(p)).t;
-      ok(await p.evaluate(() => !!document.querySelector('#pg .ct svg path[d*="M6 4.5h4.2"]')), '第 2 步：播客正在播时接着听卡图标是暂停样式');
-      await p.tap('#pg .ct');
+      ok(await p.evaluate(() => !!document.querySelector('#mini .pp svg path[d*="M6 4.5h4.2"]')), '第 2 步：播客正在播时接着听卡图标是暂停样式');
+      await p.tap('#mini .ct');
       await p.waitForTimeout(180);
       ok(await p.locator('#full.ear-full #play').isVisible() && !(await aud(p)).p && (await aud(p)).t >= tBeforeCont - 0.1, '第 2 步：点正在播的接着听卡只打开播放页，不打断声音');
       await p.goBack();
       await p.waitForTimeout(180);
-      ok(await p.locator('#full').isHidden() && await p.locator('#pg .tp').count() === 1, '第 12 步：从首页接着听卡进播客播放页，退一次回播客首页');
+      ok(await p.locator('#full').isHidden() && /AI 基础/.test(await p.textContent('#bar')) && !(await aud(p)).p, '从首页细条进播放页，退一次先到主题清单，声音不停');
+      await p.goBack();
+      await p.waitForTimeout(180);
+      ok(await p.locator('#pg .tp').count() === 1, '再退一次到播客首页');
+      await p.tap('#mini .pp');
+      await p.waitForTimeout(150);
+      ok((await aud(p)).p && await p.locator('#full').isHidden(), '细条左边按钮就地暂停，不打开播放页');
+      await p.tap('#mini .pp');
+      await p.waitForTimeout(250);
+      ok(!(await aud(p)).p, '再点就地继续');
+      // 连点两下返回：停在主题清单，不误放别的
+      await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
+      await p.tap('#mini .ct');
+      await p.waitForTimeout(500);
+      const rb = await p.locator('#ear-back').boundingBox(), rx = rb.x + 30, ry = rb.y + 22, src0 = (await aud(p)).src;
+      await p.touchscreen.tap(rx, ry);
+      await p.waitForTimeout(150);
+      await p.touchscreen.tap(rx, ry);
+      await p.waitForTimeout(150);
+      ok(await p.locator('#full').isHidden() && /AI 基础/.test(await p.textContent('#bar')) && (await aud(p)).src === src0 && !(await aud(p)).p, '连点两下返回，停在主题清单，还是原来那一集在响');
+      await p.tap('#bar [data-a=up]');
+      // 在「看视频」暂停播客，细条仍是这一集，再点就继续
+      await p.tap('#tab-v');
+      await p.tap('#mini .pp');
+      await p.waitForTimeout(150);
+      ok((await aud(p)).p && /注意力/.test(await p.textContent('#mini')), '在「看视频」用细条暂停后，细条里还是这一集');
+      await p.tap('#mini .pp');
+      await p.waitForTimeout(200);
+      ok(!(await aud(p)).p && await p.locator('#full').isHidden(), '再点同一处，播客接着响，没有打开视频');
+      await p.tap('#tab-p');
 
       // --- 第 7 步 & 第 12 步：播客在响切到「看视频」，底部右边写「正在播」，点了直开正在播的那集，退一次回到看视频 ---
       await p.tap('#tab-v');
       await p.waitForTimeout(150);
-      ok((await p.textContent('#tab-p')).trim() === '正在播' && !(await aud(p)).p, '第 7 步：播客在响、人在「看视频」时底部右边写「正在播」');
+      ok(/正在播/.test(await p.textContent('#mini')) && !(await aud(p)).p, '播客在响、人在「看视频」时细条写「正在播」');
       await p.tap('#tab-p');
       await p.waitForTimeout(180);
-      ok(await p.locator('#full.ear-full #play').isVisible() && /注意力/.test(await p.textContent('#full .post h2')) && !(await aud(p)).p, '第 7 步：点「正在播」直接打开正在播的那一集');
-      await p.goBack();
+      ok(await p.locator('#full').isHidden() && await p.locator('#pg .tp').count() === 1, '播客在响时点「听播客」到的是播客首页，不会被直接带进播放页');
+      await p.tap('#tab-v');
+      await p.tap('#mini .ct');
       await p.waitForTimeout(180);
-      ok(await p.locator('#full').isHidden() && /看视频/.test(await p.textContent('#bar')), '第 12 步：从「正在播」进播放页，退一次回到「看视频」首页');
+      ok(await p.locator('#full.ear-full #play').isVisible() && /注意力/.test(await p.textContent('#full .ep h2')) && !(await aud(p)).p, '在「看视频」点细条打开正在播的那一集');
+      await p.tap('#ear-back');
+      await p.waitForTimeout(180);
+      ok(await p.locator('#full').isHidden() && /AI 基础/.test(await p.textContent('#bar')), '从「看视频」的细条进播放页，返回先到这一集的主题清单');
 
-      // --- 第 12 步：从「历史」进播放页，退一次回首页（不重开历史弹层，不多出空层） ---
+      // --- 从「历史」进播放页，退一次到主题清单，再退到首页（不重开历史弹层，不多出空层） ---
+      await p.tap('#tab-v');
       await openHist(p);
       await p.locator('#sheet [data-h="go"]').first().tap();
       await p.waitForSelector('#full .stage iframe');
       ok((await aud(p)).p, '第 7 步：打开视频时播客自动暂停');
       await p.goBack();
       await p.waitForTimeout(180);
-      ok(await p.locator('#full').isHidden() && await p.locator('#veil').isHidden() && /看视频/.test(await p.textContent('#bar')), '第 12 步：从历史进播放页，退一次直接回首页，不重开弹层');
+      ok(await p.locator('#full').isHidden() && await p.locator('#veil').isHidden() && /审美|AI 前沿/.test(await p.textContent('#bar')), '从历史进播放页，退一次到主题清单，不重开弹层');
+      await p.goBack();
+      await p.waitForTimeout(180);
+      ok(/看视频/.test(await p.textContent('#bar')) && await p.evaluate(() => App.nav.depth()) === 0, '再退一次到首页，没有多余的层');
 
       // --- 第 5 步：哔哩哔哩位置估算 + 「改位置」只对不报进度网站出现 + 「看完了，下一条」与撤销（进度/完成/历史/大卡全恢复） ---
       await p.locator('#pg .tp', { hasText: '审美' }).tap();
@@ -589,14 +626,14 @@ function findV30AppDir() {
         const w = JSON.parse(localStorage.getItem('app-watch'));
         const k = w.items.find(x => x.vid === 'BV17W411H77B');
         const h = JSON.parse(localStorage.getItem('app-hist') || '{}');
-        return { done: k.done, pos: k.pos, hist: h['vid:bili:BV17W411H77B:17'] || 0, nx: document.querySelector('#pg .nx')?.textContent || '' };
+        return { done: k.done, pos: k.pos, hist: h['vid:bili:BV17W411H77B:17'] || 0, nx: document.querySelector('#mini')?.textContent || '' };
       });
       const expectMmss = Math.floor(afterUndo.pos / 60) + ':' + String(Math.floor(afterUndo.pos) % 60).padStart(2, '0');
       ok(afterUndo.done === 0 && afterUndo.pos >= beforeFin.pos && afterUndo.pos <= beforeFin.pos + 3 && afterUndo.hist === beforeFin.hist && /黑泽明/.test(afterUndo.nx) && afterUndo.nx.includes(expectMmss),
         `第 5 步：「看完了，下一条」撤销后进度、完成标记、历史与大卡完全恢复（pos=${Math.floor(afterUndo.pos)}s）`);
 
       // 验证重看已看完条目从 0 开始，且在重新看完前仍留在历史里
-      await p.tap('#pg .nx');
+      await p.tap('#mini .ct');
       await p.waitForSelector('#full [data-a=fin]');
       await p.tap('#full [data-a=fin]');
       await p.waitForTimeout(200);
@@ -779,11 +816,12 @@ function findV30AppDir() {
       ok(!a1.p && a1.t - a0.t < 4, '答题不动播放');
       await p.goBack();
       await p.waitForTimeout(150);
+      ok(await p.evaluate(() => { const d = document.querySelector('#dots i.yes,#dots i.not').getBoundingClientRect(); return d.width === 8 && d.height === 8; }), '答过题的圆点还是 8×8 的小点');
 
       // 播完第 1 集自动连播下一集，且画面显示的条目与正在播的条目一致（回归 3.0 旧毛病 #2）
       await p.evaluate(() => { const a = document.getElementById('au'); a.currentTime = a.duration - 0.5; });
       ok(await wait(p, () => /ai-02-ai-map/.test(document.getElementById('au').currentSrc) && !document.getElementById('au').paused), '第 6 步：播客听完自动放本主题下一集');
-      ok(/一张地图/.test(await p.textContent('#full .post h2')), '回归校验：自动连播后播客播放页显示的条目与正在播的是同一条');
+      ok(/一张地图/.test(await p.textContent('#full .ep h2')), '回归校验：自动连播后播客播放页显示的条目与正在播的是同一条');
       await p.tap('#play'); // 暂停
 
       // 回归校验 3.0 旧毛病 #1：手机转横屏再转回来不跳到别的条
@@ -791,7 +829,7 @@ function findV30AppDir() {
       await p.waitForTimeout(200);
       await p.setViewportSize({ width: 390, height: 664 });
       await p.waitForTimeout(200);
-      ok(/一张地图/.test(await p.textContent('#full .post h2')) && /ai-02-ai-map/.test((await aud(p)).src), '回归校验：手机转横屏再转回来仍停在同一集，不跳条');
+      ok(/一张地图/.test(await p.textContent('#full .ep h2')) && /ai-02-ai-map/.test((await aud(p)).src), '回归校验：手机转横屏再转回来仍停在同一集，不跳条');
 
       // 第 12 步：刷新后停在原来入口的首页，不自动出声
       await p.reload();
@@ -858,10 +896,35 @@ function findV30AppDir() {
       await p.tap('#tab-p');
       await wait(p, n => JSON.parse(localStorage.getItem('app-eps') || '[]').length === n, N);
       const d2 = epsData.find(e => e.n === 2).duration;
-      await p.tap('#pg .ct');
+      await p.tap('#mini .ct');
       ok(await wait(p, x => Math.abs(document.getElementById('au').currentTime - x) < 2, d2 / 2), '换过长度的录音，位置按比例接上');
       await p.tap('#play'); // 暂停
-      await p.tap('#ear-back');
+      // 进度条：点哪里就到哪里，跳后能回到刚才的位置；按住能拖；松手前不跳
+      const box = await p.locator('.sl').boundingBox(), y = box.y + box.height / 2, X = f => box.x + 9 + f * (box.width - 18);
+      const now = () => p.evaluate(() => { const a = document.getElementById('au'); return a.currentTime / a.duration; });
+      ok(box.height >= 44, '进度条可点高度不小于 44 像素');
+      for (const f of [0.8, 0.1, 0.62]) {
+        await p.touchscreen.tap(X(f), y);
+        await p.waitForTimeout(120);
+        ok(Math.abs(await now() - f) < 0.01, `点进度条 ${f * 100}% 处就跳到那里（实际 ${(await now() * 100).toFixed(1)}%）`);
+      }
+      ok(/回到刚才的位置/.test(await p.textContent('#undo')) && await p.locator('#undo').isVisible(), '点跳以后有「回到刚才的位置」');
+      const cdpS = await c.newCDPSession(p), touch = (type, x, yy) => cdpS.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy }] });
+      await touch('touchStart', X(0.62), y);
+      for (let i = 1; i <= 8; i++) await touch('touchMove', X(0.62 - i * 0.05), y + i * 3);
+      ok(Math.abs(await now() - 0.62) < 0.01, '拖着没松手时声音位置不动');
+      await touch('touchEnd');
+      await p.waitForTimeout(120);
+      ok(Math.abs(await now() - 0.22) < 0.01 && await p.locator('#full').isVisible(), '拖动松手后到那里，手指往下偏也不会收起播放页');
+      // 往下划收起
+      const top = await p.locator('.ear-stage').boundingBox();
+      await touch('touchStart', 200, top.y + 10);
+      for (let i = 1; i <= 6; i++) await touch('touchMove', 200, top.y + 10 + i * 20);
+      await touch('touchEnd');
+      await p.waitForTimeout(200);
+      ok(await p.locator('#full').isHidden() && /AI 基础/.test(await p.textContent('#bar')), '在播放页往下划，收起到主题清单');
+      await p.waitForTimeout(1500); // Chromium 会吞掉合成快划后的第一下点按，空白页也一样
+      await p.tap('#bar [data-a=up]');
       await openMore(p);
       ok(/攒下没答的题\s*1 题/.test(await p.textContent('#sheet')), '第 9 步：有待答题时播客「更多」显示「攒下没答的题 1 题」');
       await p.locator('#sheet button', { hasText: '设置' }).tap();
@@ -925,7 +988,7 @@ function findV30AppDir() {
       await lp.reload();
       await wait(lp, () => document.querySelectorAll('#pg .tp').length === 3);
       await lp.locator('#pg .tp', { hasText: '审美' }).tap();
-      await lp.tap('#pg .nx');
+      await lp.tap('#mini .ct');
       await lp.waitForSelector('#full .stage iframe');
       // 真横屏铺满不旋转
       await lp.tap('#full .hd button:has-text("横屏")');
@@ -947,7 +1010,7 @@ function findV30AppDir() {
       await lp.fill('#sheet #fx', '8:21');
       await lp.tap('#sheet button:has-text("记住")');
       await lp.tap('#full .hd button:has-text("返回")');
-      await lp.tap('#pg .nx');
+      await lp.tap('#mini .ct');
       await lp.waitForSelector('#full .stage iframe');
       ok(!/[?&]t=/.test(await lp.getAttribute('#full .stage iframe', 'src')) && (await st(lp)).items[0].pos === 0, '返修 B11：哔哩哔哩离结尾 5 秒内再开从头放');
       await lp.tap('#full .hd button:has-text("返回")');
@@ -955,7 +1018,7 @@ function findV30AppDir() {
 
       // B10: 总长未知时照存
       await lp.locator('#pg .tp', { hasText: '自己加的' }).tap();
-      await lp.tap('#pg .nx');
+      await lp.tap('#mini .ct');
       await lp.waitForSelector('#full [data-a=fix]');
       await lp.tap('#full [data-a=fix]');
       await lp.fill('#sheet #fx', '99:00');
@@ -1025,7 +1088,7 @@ function findV30AppDir() {
         ok(false, '从 3.0 升级：未找到 材料/起点/podcast/app（按要求打印 FAIL 不跳过）');
       } else {
         const norm = s => s.replace(/\r/g, '');
-        const NEW_JS = Object.fromEntries(['shell-4.js', 'listen-4.js', 'watch-4.js', 'queue-4.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
+        const NEW_JS = Object.fromEntries(['shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
         const V30_JS = Object.fromEntries(['shell.js', 'listen.js', 'watch.js', 'queue.js'].map(f => [f, norm(fs.readFileSync(path.join(V30_APP, f), 'utf8'))]));
 
         let upMode = 'v3.0', killRe = null;
@@ -1036,14 +1099,14 @@ function findV30AppDir() {
           const h = { 'cache-control': 'public, max-age=600' };
 
           if (upMode === 'v4.1-broken') {
-            if (urlPath === '/podcast/app/queue-4.js' && qs === '?r=4.1') { r.writeHead(500); return r.end('broken'); }
+            if (urlPath === '/podcast/app/queue-41.js' && qs === '?r=4.2') { r.writeHead(500); return r.end('broken'); }
             if (urlPath === '/podcast/app/' || urlPath === '/podcast/app/index.html') {
               r.writeHead(200, { ...h, 'content-type': 'text/html; charset=utf-8' });
-              return r.end(htmlSrc.replaceAll('?r=4.0', '?r=4.1'));
+              return r.end(htmlSrc.replaceAll('?r=4.1', '?r=4.2'));
             }
             if (urlPath === '/podcast/app/sw.js') {
               r.writeHead(200, { ...h, 'content-type': 'text/javascript; charset=utf-8' });
-              return r.end(swSrc.replace("const VER = '4.0'", "const VER = '4.1'"));
+              return r.end(swSrc.replace("const VER = '4.1'", "const VER = '4.2'"));
             }
           }
 
@@ -1069,7 +1132,7 @@ function findV30AppDir() {
         await cdp.send('Debugger.enable');
         let ran = {}, pending = [];
         cdp.on('Debugger.scriptParsed', e => {
-          if (!/\/app\/(?:shell|listen|watch|queue)(?:-4)?\.js/.test(e.url)) return;
+          if (!/\/app\/(?:shell|listen|watch|queue)(?:-41)?\.js/.test(e.url)) return;
           const n = new URL(e.url).pathname.split('/').pop();
           pending.push(cdp.send('Debugger.getScriptSource', { scriptId: e.scriptId }).then(r => { ran[n] = norm(r.scriptSource); }).catch(() => {}));
         });
@@ -1138,7 +1201,7 @@ function findV30AppDir() {
           p.errs.length = 0;
           upMode = 'v4.0';
           await p.reload({ timeout: 15000 });
-          ok(await wait(p, () => document.querySelectorAll('#pg .tp').length === 3 && !!document.querySelector('#pg .ct'), null, 12000), '从 3.0 升级（第 1 次刷新）：先显示 4.0 首页（3 个主题 + 接着看卡）');
+          ok(await wait(p, () => document.querySelectorAll('#pg .tp').length === 3 && !!document.querySelector('#mini .ct'), null, 12000), '从 3.0 升级（第 1 次刷新）：先显示 4.0 首页（3 个主题 + 接着看卡）');
           const c1 = await classify(), d1 = await checkUserData();
           ok(c1.v4.length === 4 && c1.v30.length === 0 && !p.errs.length, `从 3.0 升级（第 1 次刷新）：4 个 JS 全是 4.0、0 混用、0 报错 ${p.errs}`);
           ok(Object.values(d1).every(Boolean), '从 3.0 升级（第 1 次刷新）：进度/笔记/移出/自加/答过/待答/旧键全部无损 ' + JSON.stringify(d1));
@@ -1160,7 +1223,7 @@ function findV30AppDir() {
           // 等 4.0 SW 激活并删掉旧 3.0 缓存
           ok(await waitAsync(p, async () => {
             const urls = (await (await caches.open('app-shell')).keys()).map(k => k.url);
-            return ['shell-4.js', 'listen-4.js', 'watch-4.js', 'queue-4.js'].every(f => urls.some(u => u.endsWith(`${f}?r=4.0`))) &&
+            return ['shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].every(f => urls.some(u => u.endsWith(`${f}?r=4.1`))) &&
               !urls.some(u => u.includes('?r=3.0'));
           }, null, 12000), '从 3.0 升级：4.0 全套存好后，旧 3.0 JS 已从 app-shell 清掉');
 
@@ -1204,7 +1267,7 @@ function findV30AppDir() {
 
           p2.errs.length = 0;
           upMode = 'v4.0';
-          killRe = /\/app\/(?:watch|queue)-4\.js$/;
+          killRe = /\/app\/(?:watch|queue)-41\.js$/;
           await p2.reload({ timeout: 15000 });
           ok(await wait(p2, () => !document.getElementById('boot')?.hidden && /正在更新/.test(document.getElementById('boot')?.textContent || '')), '从 3.0 升级（中途断网）：恢复脚本提示「正在更新，请稍等」不白屏');
           killRe = null;
