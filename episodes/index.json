@@ -3,7 +3,7 @@
  "episodes": [
   {
    "id": "ai-01-next-token",
-   "rev": "2fab44b93c",
+   "rev": "80386cf503",
    "json": "episodes/ai-01-next-token.json",
    "audio": "episodes/ai-01-next-token.mp3",
    "mime": "audio/mpeg",
@@ -93,20 +93,20 @@
   },
   {
    "id": "ai-06-hallucination",
-   "rev": "4d4a462ed8",
+   "rev": "427bed7e00",
    "json": "episodes/ai-06-hallucination.json",
    "audio": "episodes/ai-06-hallucination.mp3",
    "mime": "audio/mpeg",
-   "size": 5369528,
+   "size": 5360437,
    "show": "AI 基础",
    "n": 6,
    "title": "它为什么会一本正经地编",
    "date": "2026-12-22",
-   "duration": 447.39,
+   "duration": 446.64,
    "marks": [
-    95.11,
-    273.75,
-    395.65
+    94.59,
+    273.23,
+    394.9
    ]
   }
  ]
