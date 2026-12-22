@@ -11,6 +11,9 @@
   python tools/make_episode.py ep1.md --engine voxcpm \
       --ref-a 我的声音.wav --ref-a-text "这段录音里说的原话"                               # 用你自己的声音（VoxCPM 克隆）
 
+  # 用别的模型逐句录好的声音（一句一个文件，按顺序 001.mp3、002.mp3…），这里只排停顿、合成和上架：
+  python tools/make_episode.py ep1.md --engine files --lines 录音目录 --voice-a "CosyVoice3 若禾" --publish
+
 需要 ffmpeg 在 PATH 里。
 """
 import argparse, asyncio, hashlib, json, os, re, subprocess, sys, tempfile, time
@@ -169,6 +172,26 @@ class VoxCPM:
         return resample(np.asarray(self.m.generate(text=text, cfg_value=2.0, inference_timesteps=10, **kw), dtype=np.float32), self.sr)
 
 
+class Files:
+    """逐句录好的文件，按文稿顺序取。"""
+    def __init__(self, d, name):
+        self.f = sorted(os.path.join(d, x) for x in os.listdir(d) if re.match(r"\d+\.(mp3|wav|flac)$", x))
+        self.i, self.v = 0, {"A": name or "", "B": ""}
+
+    def say(self, text, sp):
+        self.i += 1
+        return ffmpeg_decode(open(self.f[self.i - 1], "rb").read())
+
+
+def gap(a, b):
+    """同一个人两句之间停多久：问完、话没说完多停一点，紧接着的短句接得快。"""
+    end = a.rstrip('"”’」')[-1:]
+    g = 0.75 if end in "？?" else 0.85 if end == "…" else 0.45
+    if len(b) <= 8: g -= 0.12
+    if len(a) >= 60: g += 0.1
+    return g + (len(a) * 7 + len(b) * 3) % 11 / 100  # 长短错开，不要每次一样
+
+
 def chime(sec):
     """留白，开头和结尾各一声轻提示音，让人知道没断。"""
     g = np.zeros(int(sec * SR), np.float32)
@@ -215,8 +238,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script")
     ap.add_argument("--out", default="out")
-    ap.add_argument("--engine", default="edge", choices=["edge", "kokoro", "voxcpm"])
+    ap.add_argument("--engine", default="edge", choices=["edge", "kokoro", "voxcpm", "files"])
     ap.add_argument("--voice-a"); ap.add_argument("--voice-b")
+    ap.add_argument("--lines", help="files 引擎的录音目录")
     ap.add_argument("--rate", default="+10%", help="edge 语速，如 +10%%")
     ap.add_argument("--speed", type=float, default=0.88, help="kokoro 语速，1 为原速")
     ap.add_argument("--model-dir", default="models/kokoro-multi-lang-v1_1")
@@ -231,15 +255,18 @@ def main():
     if not ep["transcript"]:
         sys.exit("没有找到以 A: / B: 开头的对话")
     eng = {"edge": lambda: Edge(args.voice_a, args.voice_b, args.rate),
-           "kokoro": lambda: Kokoro(args.voice_a, args.voice_b, args.model_dir, args.speed), "voxcpm": lambda: VoxCPM(args)}[args.engine]()
+           "kokoro": lambda: Kokoro(args.voice_a, args.voice_b, args.model_dir, args.speed), "voxcpm": lambda: VoxCPM(args),
+           "files": lambda: Files(args.lines, args.voice_a)}[args.engine]()
 
+    if args.engine == "files" and len(eng.f) != len(ep["transcript"]):
+        sys.exit(f"录音 {len(eng.f)} 个，文稿 {len(ep['transcript'])} 句，对不上")
     chap_starts = {c["seg"] for c in ep["chapters"]}
     pieces, t, prev = [], 0.0, None
 
     def add(text, sp):
         """读一句，返回时长。去掉首尾静音，避免停顿忽长忽短。"""
         nonlocal t
-        audio = [eng.say(part, sp) for part in split_long(speakable(text)) if part.strip()]
+        audio = [eng.say(part, sp) for part in ([text] if args.engine == "files" else split_long(speakable(text))) if part.strip()]
         a = np.concatenate(audio) if audio else np.zeros(int(0.3 * SR), np.float32)
         nz = np.where(np.abs(a) > 0.01)[0]
         if len(nz):
@@ -254,7 +281,7 @@ def main():
     n = len(ep["transcript"])
     for i, s in enumerate(ep["transcript"]):
         if i:
-            rest(0.9 if i in chap_starts else (0.32 if s["sp"] != prev else 0.18))
+            rest(1.3 if i in chap_starts else 0.32 if s["sp"] != prev else gap(ep["transcript"][i - 1]["text"], s["text"]))
         s["t"] = round(t, 2)
         s["d"] = add(s["text"], s["sp"])
         prev = s["sp"]
