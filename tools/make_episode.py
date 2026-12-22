@@ -73,6 +73,9 @@ def parse_script(txt):
         m = re.match(r"^[?？]\s*(.+)", l)
         if m:  # 选择题，听到上一句之后可以答；不录进音频
             ep["quiz"].append({"seg": len(ep["transcript"]) - 1, "q": m.group(1), "options": [], "answer": -1, "explain": ""}); continue
+        m = re.match(r"^[!！]\s*(.+)", l)
+        if m:  # 「自己讲一遍」的提示语，放在网页的题目区，不录进音频
+            ep["say"] = m.group(1); continue
         m = re.match(r"^([-+=])\s*(.+)", l)
         if m and ep["quiz"] and ep["quiz"][-1]["seg"] == len(ep["transcript"]) - 1:
             q = ep["quiz"][-1]
@@ -276,7 +279,7 @@ def main():
                    input=pcm.tobytes(), check=True)
 
     meta = {"v": 1, "id": args.id or ("xy-" + base), "show": ep["show"] or "信源", **({"n": ep["n"]} if "n" in ep else {}), "title": ep["title"] or base,
-            "summary": ep["summary"], "date": ep["date"], "duration": round(t, 2), "names": ep["names"],
+            "summary": ep["summary"], **({"say": ep["say"]} if "say" in ep else {}), "date": ep["date"], "duration": round(t, 2), "names": ep["names"],
             "chapters": ep["chapters"], "transcript": ep["transcript"], "quiz": ep["quiz"], "sources": ep["sources"],
             "voices": {"engine": args.engine, "A": str(getattr(eng, "v", {}).get("A", args.voice_a or "")), "B": str(getattr(eng, "v", {}).get("B", args.voice_b or ""))},
             "audio": os.path.basename(mp3)}

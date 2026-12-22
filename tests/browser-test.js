@@ -13,7 +13,7 @@ const phone={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,h
 const NEW=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(REPO,NEW,{recursive:true,filter:f=>!f.includes('.git')});
 const ix=NEW+'/episodes/index.json',J=JSON.parse(fs.readFileSync(ix)),E0=J.episodes.find(e=>e.n===1);
 const {n:_,...bare}=E0;J.episodes=[...['a','b','c'].map((x,i)=>({...bare,id:'t-'+x,show:'别的',title:'测试'+x,date:'2027-01-0'+(i+1)})),{...E0,id:'t-2',n:2,title:'测试第 2 集'},E0];fs.writeFileSync(ix,JSON.stringify(J));
-const ALL=J.episodes,IDS=ALL.filter(e=>!e.n),D0=JSON.parse(fs.readFileSync(NEW+'/'+E0.json)),Q=D0.quiz;
+const ALL=J.episodes,IDS=ALL.filter(e=>!e.n),D0=JSON.parse(fs.readFileSync(NEW+'/'+E0.json)),Q=D0.quiz;D0.say='讲给朋友听：发生了什么？';fs.writeFileSync(NEW+'/'+E0.json,JSON.stringify(D0));
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  const open=async(st,o={})=>{const s=await serve(st);const ctx=await b.newContext({...phone,...o});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));return{s,ctx,p}};
@@ -31,11 +31,12 @@ const ALL=J.episodes,IDS=ALL.filter(e=>!e.n),D0=JSON.parse(fs.readFileSync(NEW+'
   await p.tap('#play');ok(await p.evaluate(()=>document.getElementById('au').paused),'暂停');await p.tap('#play');
   await p.evaluate(()=>document.getElementById('au').currentTime=100);await p.tap('#back');ok(Math.abs(await tm(p)-85)<2,'退 15 秒');
   await p.tap('#rate');ok(await p.evaluate(()=>document.getElementById('au').playbackRate===1.25),'变速');
-  await p.tap('#name');await p.waitForSelector('.line.now');await p.screenshot({path:out+'/text.png'});await p.tap('.line[data-i="5"]');await p.waitForTimeout(300);
-  const t5=D0.transcript[5].t;ok(Math.abs(await tm(p)-t5)<2,'点句子跳转');
+  await p.tap('[data-go=text]');await p.waitForSelector('.line.now');await p.screenshot({path:out+'/text.png'});let a0=await tm(p);await p.tap('.line[data-i="5"]');await p.waitForTimeout(300);
+  const t5=D0.transcript[5].t;ok(Math.abs(await tm(p)-a0)<2,'点文稿句子不跳');await p.screenshot({path:out+'/from.png'});await p.tap('.from');await p.waitForTimeout(300);ok(Math.abs(await tm(p)-t5)<2,'点「从这里听」才跳');
+  ok(await p.locator('#undo').isVisible(),'留着「回到刚才的位置」');await p.tap('#undo');await p.waitForTimeout(200);ok(Math.abs(await tm(p)-a0)<4&&await p.locator('#undo').isHidden(),'能回到刚才的位置');
   ok(await p.locator('#body li a[href^=https]').count()>3,'有来源链接');const seen=await p.evaluate(()=>{const r=document.getElementById('close').getBoundingClientRect();return r.top>=0&&r.height>=44&&document.elementFromPoint(r.x+40,r.y+r.height/2).id==='close'});ok(seen,'文稿滚到中间时，返回按钮仍在屏幕顶部看得见');
-  const back=async(how,m)=>{if(await p.locator('#text').isHidden())await p.tap('#name');await how();await p.waitForTimeout(200);ok(await p.locator('#text').isHidden()&&await p.locator('.ep').first().isVisible(),'退回列表：'+m)};
-  await back(()=>p.tap('#close'),'点返回列表');await back(()=>p.goBack().catch(()=>{}),'系统返回（左滑）');await back(()=>p.tap('#name'),'点收起');await back(async()=>{await p.reload();await rows(p,N)},'重开网页');
+  const back=async(how,m)=>{if(await p.locator('#page').isHidden())await p.tap('[data-go=text]');await how();await p.waitForTimeout(200);ok(await p.locator('#page').isHidden()&&await p.locator('.ep').first().isVisible(),'退回列表：'+m)};
+  await back(()=>p.tap('#close'),'点返回列表');await back(()=>p.goBack().catch(()=>{}),'系统返回（左滑）');await back(()=>p.tap('[data-go=text]'),'再点一次文稿');await back(async()=>{await p.reload();await rows(p,N)},'重开网页');
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await p.waitForTimeout(300);ok(await p.locator('.ep').count()===N,'切后台再回来正常');await p.tap('#play');
   await p.evaluate(()=>{const a=document.getElementById('au');a.currentTime=a.duration-1});await p.waitForFunction(()=>/听完了/.test(document.getElementById('list').textContent),null,{timeout:9000});ok(true,'播完标「听完了」');
   await p.tap(`.ep[data-id="${IDS[0].id}"]`);await plays(p);ok(/听完了/.test(await p.textContent('#list')),'换一期后「听完了」还在');await p.evaluate(()=>document.getElementById('au').currentTime=60);await p.waitForTimeout(400);await p.tap('#play');await p.reload();await rows(p,N);await p.waitForFunction(()=>document.getElementById('au').currentTime>50,null,{timeout:6000});ok(true,'重开后从上次的地方继续');
@@ -47,26 +48,29 @@ const ALL=J.episodes,IDS=ALL.filter(e=>!e.n),D0=JSON.parse(fs.readFileSync(NEW+'
  (async()=>{ // 题目、分档、自动接下一集
   const{s,p}=await open({root:NEW});await p.goto(s.url);await rows(p,N);const ID=E0.id,row=`.ep[data-id="${ID}"]`,shot=n=>p.screenshot({path:out+'/'+n+'.png'}),at=t=>p.evaluate(t=>{au.currentTime=t},t),card=()=>p.locator('#quiz').isVisible(),lit=()=>p.locator('#ask.lit').count(),paused=()=>p.evaluate(()=>au.paused);
   ok(await p.evaluate(()=>[...document.querySelectorAll('.show')].map(x=>x.firstChild.data).join())==='AI 基础,别的','分档列，AI 基础在最前');ok(await p.evaluate(()=>[...document.querySelectorAll('.ep')].map(x=>x.dataset.id).join()).then(x=>x.startsWith(ID+',t-2,t-c,t-b,t-a')),'有集数的从第 1 集排起，没有的新的在前');
-  await p.tap(row);await plays(p);ok(!await card()&&!await lit(),'平时不出题');ok(await p.locator('#dots i').count()===Q.length,'进度条上标出题目位置');
-  await at(Q[0].t-1);await p.waitForSelector('#ask.lit',{timeout:5000});ok(!await card()&&!await paused(),'到点只亮按钮，不弹题、不停');await shot('lit');
-  const t0=await tm(p);await p.waitForTimeout(1500);ok(await tm(p)>t0+1&&!await card(),'不理它就一直播');
-  await p.tap('#ask');await p.waitForSelector('#quiz .o');ok(await paused()&&(await p.textContent('#quiz p'))===Q[0].q,'点开才停，给的是刚讲过的题');await shot('quiz');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('#quiz .o,#quiz .go,#ask')].every(b=>b.getBoundingClientRect().height>=44)),'题目按钮够大');
-  await p.tap(`#quiz .o[data-k="${(Q[0].answer+1)%3}"]`);ok(/答错了/.test(await p.textContent('#quiz .why'))&&await paused(),'答错给解释');await shot('quiz-wrong');
-  await p.tap('[data-go=again]');await p.waitForTimeout(500);ok(await tm(p)<Q[0].t-5&&!await card()&&!await paused(),'重听这一段');
-  await p.tap('#ask');await p.tap('[data-go=shut]');await p.waitForTimeout(300);ok(!await card()&&!await paused(),'关上接着播');
-  await p.tap('#play');await p.tap('#ask');await p.tap(`#quiz .o[data-k="${Q[1].answer}"]`);ok(/答对了/.test(await p.textContent('#quiz .why')),'随时能点开答后面的题');await p.tap('[data-go=shut]');await p.waitForTimeout(300);ok(await paused(),'原来暂停着的，关上不会自己播');
-  await p.tap('#play');await p.evaluate(()=>{au.currentTime=au.duration-1});await p.waitForFunction(()=>ep.id==='t-2'&&!au.paused&&au.currentTime>.5,null,{timeout:9000}).then(()=>ok(true,'播完自动接下一集'),()=>ok(false,'播完自动接下一集'));ok(/答对 1\/2 题/.test(await p.textContent(row)),'列表显示答对几题');
-  await p.tap(row);await plays(p);await p.tap('#ask');ok((await p.textContent('#quiz p'))===Q[2].q,'听完后能回来补答剩下的');await p.tap(`#quiz .o[data-k="${Q[2].answer}"]`);ok(/答对 2\/3 题/.test(await p.textContent(row)),'补答计入成绩');
-  await p.tap('#quiz .foot [data-go=shut]');await p.tap('#name');ok(await p.locator('.ask').count()===Q.length,'文稿里也能看到题');await p.tap('#close');
+  const pill=()=>p.textContent('#ask'),same=async(f,m)=>{const a=await tm(p),z=await paused();await f();await p.waitForTimeout(400);ok(Math.abs(await tm(p)-a)<3&&await paused()===z,m+'：位置和播放状态不变')},o=(i,k)=>`.q[data-i="${i}"] .o[data-k="${k}"]`;
+  await p.tap(row);await plays(p);ok(await pill()==='题目'&&await p.locator('.todo').count()===0,'还没播到，没有待答');ok(await p.locator('#dots i').count()===Q.length,'进度条上标出题目位置');
+  await at(Q[0].t-1);await p.waitForFunction(()=>$('ask').textContent==='待答 1',null,{timeout:6000});ok(await p.locator('#page').isHidden()&&!await paused(),'播到了静默记进待答，不弹不停');ok(/待答.*1 题/.test(await p.textContent('.todo')),'首页有总的待答');await shot('todo');
+  await same(()=>p.tap('#ask'),'打开题目区');ok(await p.locator('.q').count()===Q.length+1&&/讲给朋友听/.test(await p.textContent('#body')),'每集的题都在，还有自己讲一遍');await shot('quiz');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.q .o,.pill,#close,.ctl button')].every(b=>b.getBoundingClientRect().height>=44)),'题目按钮够大');
+  await same(()=>p.tap(o(0,(Q[0].answer+1)%3)),'答题');ok(/答错了/.test(await p.textContent('.q[data-i="0"] .why'))&&await pill()==='题目','答错给解释，待答清掉');await shot('quiz-wrong');
+  await same(()=>p.tap(o(1,Q[1].answer)),'答还没讲到的题');ok(/答对了/.test(await p.textContent('.q[data-i="1"] .why')),'没讲到也能答');
+  await same(()=>p.tap('.q[data-i="1"] [data-go=redo]'),'重做');await p.tap(o(1,Q[1].answer));await same(()=>p.goBack().catch(()=>{}),'系统返回');ok(await p.locator('#page').isHidden()&&await p.locator('.ep').first().isVisible(),'系统返回先关题目区，不离开网页');
+  await p.tap('#ask');ok(await p.locator('.q[data-i="0"] .o.no').count()===1,'重开还看得到自己选的');const a1=await tm(p);await p.tap('.q[data-i="0"] [data-go=hear]');await p.waitForTimeout(500);ok(await tm(p)<Q[0].t-5&&await p.locator('#undo').isVisible(),'重听这段才跳，并留下返回');await shot('undo');
+  await p.waitForTimeout(1500);await p.reload();await rows(p,N);ok(await p.locator('#undo').isVisible(),'重开网页「回到刚才」还在');await p.tap('#undo');await p.waitForTimeout(400);ok(Math.abs(await tm(p)-a1)<4,'回到刚才的位置');await p.tap('#play');await plays(p);
+  const sb=await p.locator('#seek').boundingBox();for(const x of[.2,.8])await same(()=>p.touchscreen.tap(sb.x+sb.width*x,sb.y+sb.height/2),'轻点进度条');await same(()=>p.mouse.click(sb.x+sb.width*.7,sb.y+sb.height/2),'鼠标轻点进度条');
+  const v=await tm(p)/E0.duration;await p.mouse.move(sb.x+13+(sb.width-26)*v,sb.y+sb.height/2);await p.mouse.down();await p.mouse.move(sb.x+sb.width*.9,sb.y+sb.height/2,{steps:8});await p.mouse.up();await p.waitForTimeout(400);ok(await tm(p)>E0.duration*.8&&await p.locator('#undo').isVisible(),'拖进度条能跳，也能回去');
+  await p.evaluate(()=>{au.currentTime=au.duration-1});await p.waitForFunction(()=>ep.id==='t-2'&&!au.paused&&au.currentTime>.5,null,{timeout:9000}).then(()=>ok(true,'播完自动接下一集'),()=>ok(false,'播完自动接下一集'));
+  ok(/待答 1 题/.test(await p.textContent(row)),'听完的那集，没答的题还累积着');await same(()=>p.tap('.todo'),'从首页打开待答');await p.waitForSelector('.q');ok(await p.locator('.q .o').count()===3,'只列没答的');await shot('all');await same(()=>p.tap(o(2,Q[2].answer)),'在首页待答里答别集的题');ok(/答对 2\/3 题/.test(await p.textContent(row))&&await p.locator('.todo').count()===0,'计入那一集，待答清零');
+  await p.tap('[data-go=hear]');await p.waitForFunction(id=>ep.id===id&&!au.paused&&au.currentTime>1,ID,{timeout:9000});await p.tap('#undo');await p.waitForFunction(()=>ep.id==='t-2',null,{timeout:5000}).then(()=>ok(true,'跨集重听后能回到原来那集'),()=>ok(false,'跨集重听后能回到原来那集'));
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  (async()=>{ // 验收查出过的问题
   const{s,p}=await open({root:NEW});await p.goto(s.url);await rows(p,N);const[A,B]=IDS;
   await p.tap(`.ep[data-id="${E0.id}"]`);await p.waitForFunction(()=>au.currentTime>.3);await p.evaluate(()=>{au.currentTime=au.duration-5});ok(await p.waitForFunction(()=>/听完了/.test($('list').textContent),null,{timeout:14000}).then(()=>true,()=>false),'第一次打开就拖到最后，能播完');
-  await saved(p,1);await p.tap(`.ep[data-id="${B.id}"]`);await plays(p);await p.evaluate(t=>{au.currentTime=t+1},Q[1].t);await p.tap('#ask');await p.waitForSelector('#quiz .o');await p.evaluate(id=>document.querySelector(`.ep[data-id="${id}"]`).click(),A.id);
-  ok(await plays(p,A.duration)&&!await p.locator('#quiz').isVisible(),'题没答时换期，新的一期正常播');ok(await p.evaluate(([a,b])=>pos[a].t>200&&!(pos[b]?.t>20),[B.id,A.id]),'进度没有记错到别的期');
+  await saved(p,1);await p.tap(`.ep[data-id="${B.id}"]`);await plays(p);await p.evaluate(t=>{au.currentTime=t+1},Q[1].t);await p.tap('#ask');await p.waitForSelector('.q .o');await p.evaluate(id=>document.querySelector(`.ep[data-id="${id}"]`).click(),A.id);
+  ok(await plays(p,A.duration),'题没答时换期，新的一期正常播');ok(await p.evaluate(([a,b])=>pos[a].t>200&&!(pos[b]?.t>20),[B.id,A.id]),'进度没有记错到别的期');
   await p.evaluate(()=>{au.src='/none.mp3'});ok(await p.waitForFunction(()=>!au.error&&!au.paused&&au.currentTime>1,null,{timeout:9000}).then(()=>true,()=>false),'播放断了会自己接上');
-  await p.evaluate(()=>{document.documentElement.style.font='28px sans-serif'});await p.tap('#ask');await p.waitForTimeout(200);ok(await p.evaluate(()=>{const g=document.querySelector('#quiz .foot .go').getBoundingClientRect(),q=$('quiz').getBoundingClientRect();return g.bottom<=q.bottom+1&&g.top>=q.top}),'大字号下按钮也看得见');await p.screenshot({path:out+'/big.png'});
+  await p.evaluate(()=>{document.documentElement.style.font='28px sans-serif'});await p.setViewportSize({width:320,height:568});await p.waitForTimeout(300);ok(await p.evaluate(()=>[...document.querySelectorAll('#bar button:not([hidden])')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0})&&$('name').getBoundingClientRect().width>80),'小屏加大字号，播放条的按钮和标题都在屏幕里');await p.screenshot({path:out+'/big.png'});
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  OLD&&(async()=>{const st={root:OLD};const{s,p}=await open(st);await p.goto(s.url);await p.waitForFunction(()=>window.__xy&&[...__xy.EP.values()].filter(e=>e.hasAudio).length===4,null,{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker.controller);
   st.root=NEW;await p.reload().catch(()=>{});await rows(p,N);await p.waitForTimeout(800);ok(true,'装过旧版的手机打开一次就换成新版');ok(!p.errs.length,'没有报错 '+p.errs.join());
@@ -76,7 +80,7 @@ const ALL=J.episodes,IDS=ALL.filter(e=>!e.n),D0=JSON.parse(fs.readFileSync(NEW+'
   const h=dir+'/index.html';fs.writeFileSync(h,fs.readFileSync(h,'utf8').replace(/VERSION='[^']*'/,"VERSION='next'"));await p.reload();ok(await p.waitForFunction(()=>VERSION==='next',null,{timeout:12000}).then(()=>true,()=>false),'发新版后，重开一次就换上');s.close()})(),
  process.env.API&&(async()=>{ // MCP 收进来的节目
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true,filter:f=>!f.includes('.git')});const h=dir+'/index.html';fs.writeFileSync(h,fs.readFileSync(h,'utf8').replace(/const FEEDS=\[.*\];/,`const FEEDS=['episodes/index.json','${process.env.API}/index.json'];`));
-  const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,N+1);ok(true,'MCP 发布的节目出现在列表');await p.tap('.ep[data-id="test-ep"]');ok(await plays(p),'能播');await p.tap('#name');ok(await p.locator('.line').count()>10,'文稿能看');ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
+  const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,N+1);ok(true,'MCP 发布的节目出现在列表');await p.tap('.ep[data-id="test-ep"]');ok(await plays(p),'能播');await p.tap('[data-go=text]');ok(await p.locator('.line').count()>10,'文稿能看');ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  ]);
  console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();process.exit(fails?1:0)
 })().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

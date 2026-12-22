@@ -32,7 +32,7 @@ const TOOLS = [
       id: {type: 'string', pattern: '^[a-z0-9-]{3,60}$', description: '英文短名，同名会覆盖，例如 sun-05-quantum'},
       script: {type: 'string', description: '按上面格式写的完整文稿'},
       duration: {type: 'number', description: '音频秒数'},
-      quiz: QUIZ, line_times: {type: 'array', items: {type: 'number'}, description: '每句开始的秒数，和文稿句数一样多；不给就按字数估'},
+      quiz: QUIZ, say: {type: 'string', description: '「自己讲一遍」的提示语，一句话，显示在题目区'}, line_times: {type: 'array', items: {type: 'number'}, description: '每句开始的秒数，和文稿句数一样多；不给就按字数估'},
       audio_url: {type: 'string'}, upload_id: {type: 'string'}}, required: ['id', 'script', 'duration'], additionalProperties: false},
     annotations: {destructiveHint: true, idempotentHint: true}},
   {name: 'list_episodes', title: '列出节目', description: '列出通过本接口发布的节目。网页自带的几期不在这里。', inputSchema: {type: 'object', properties: {}, additionalProperties: false}, annotations: {readOnlyHint: true}},
@@ -111,7 +111,7 @@ async function call(name, a, env, origin) {
     if (audio.byteLength < 1000 || !isMp3(audio)) throw new Error('收到的不是 mp3');
     const date = d.date || new Date().toISOString().slice(0, 10), rev = Date.now().toString(36);
     await env.EPS.put('mp3:' + a.id, audio);
-    await env.EPS.put('json:' + a.id, JSON.stringify({v: 1, id: a.id, ...d, quiz, date, duration: a.duration}));
+    await env.EPS.put('json:' + a.id, JSON.stringify({v: 1, id: a.id, ...d, quiz, ...(typeof a.say === 'string' && a.say.trim() ? {say: a.say.trim().slice(0, 200)} : {}), date, duration: a.duration}));
     const i = await readIndex(env);
     i.episodes = i.episodes.filter(e => e.id !== a.id).concat({id: a.id, rev, show: d.show, n: d.n, title: d.title, date, duration: a.duration, marks: quiz.map(q => q.t), size: audio.byteLength, json: `ep/${a.id}.json`, audio: `ep/${a.id}.mp3`});
     await env.EPS.put('index', JSON.stringify(i));
