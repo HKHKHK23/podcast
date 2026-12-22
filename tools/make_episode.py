@@ -33,12 +33,12 @@ def speakable(t):
 
 def widen(a, before, after, sec=2.0):
     """把一句中间、问题后面的那处停顿拉长到 sec 秒。before、after 是停顿前后的字，用来估位置。"""
-    w = lambda t: len(re.sub(r"\W", "", t))
+    w = lambda t: len(re.sub(r"\W", "", t)) + 1.6 * len(re.findall(r"[，。？！、：；…]+", t.strip("，。？！、：；…")))  # 一个标点约占 1.6 个字的时间
     f = int(0.02 * SR)
     rms = np.sqrt(np.mean(a[:len(a) // f * f].reshape(-1, f) ** 2, axis=1))
     quiet = np.concatenate([[0], (rms < max(0.006, rms.max() * 0.03)).astype(int), [0]])
     edge = np.flatnonzero(np.diff(quiet)).reshape(-1, 2)
-    aim, total = w(before) / max(1, w(before + after)), len(rms)
+    aim, total = (w(before) + 0.8) / w(before + after), len(rms)
     runs = [(x, y) for x, y in edge if y - x >= 6 and x > 0 and y < total]
     if not runs:
         sys.exit("这一句的问题后面没有停顿，要重录：" + before + after)
