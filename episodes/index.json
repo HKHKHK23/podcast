@@ -3,7 +3,7 @@
  "episodes": [
   {
    "id": "ai-01-next-token",
-   "rev": "80386cf503",
+   "rev": "889ea60003",
    "json": "episodes/ai-01-next-token.json",
    "audio": "episodes/ai-01-next-token.mp3",
    "mime": "audio/mpeg",
