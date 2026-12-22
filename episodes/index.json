@@ -3,88 +3,20 @@
  "episodes": [
   {
    "id": "ai-01-next-token",
-   "rev": "79029b520d",
+   "rev": "1db47fb31b",
    "json": "episodes/ai-01-next-token.json",
    "audio": "episodes/ai-01-next-token.mp3",
    "mime": "audio/mpeg",
-   "size": 4976129,
+   "size": 3771361,
    "show": "AI 基础",
    "n": 1,
    "title": "你按下回车之后，AI 在做什么",
    "date": "2026-12-21",
-   "duration": 621.93,
+   "duration": 471.34,
    "marks": [
-    155.69,
-    270.51,
-    412.24
-   ]
-  },
-  {
-   "id": "xy-sun-01-ai",
-   "rev": "1a7248cc62",
-   "json": "episodes/sun-01-ai.json",
-   "audio": "episodes/sun-01-ai.mp3",
-   "mime": "audio/mpeg",
-   "size": 3632401,
-   "show": "孙宇晨",
-   "title": "孙宇晨谈 AI：从\"全听 AI\"到第一次怀疑",
-   "date": "2026-12-07",
-   "duration": 453.98,
-   "marks": [
-    137.14,
-    264.83,
-    375.77
-   ]
-  },
-  {
-   "id": "xy-sun-02-invest",
-   "rev": "654e93ee3b",
-   "json": "episodes/sun-02-invest.json",
-   "audio": "episodes/sun-02-invest.mp3",
-   "mime": "audio/mpeg",
-   "size": 3362827,
-   "show": "孙宇晨",
-   "title": "孙宇晨的仓位变了：比特币、以太坊和英伟达",
-   "date": "2026-12-07",
-   "duration": 420.28,
-   "marks": [
-    92.22,
-    208.58,
-    328.88
-   ]
-  },
-  {
-   "id": "xy-sun-03-mind",
-   "rev": "3b5a5275df",
-   "json": "episodes/sun-03-mind.json",
-   "audio": "episodes/sun-03-mind.mp3",
-   "mime": "audio/mpeg",
-   "size": 3147971,
-   "show": "孙宇晨",
-   "title": "孙宇晨的\"AI 人生操作系统\"",
-   "date": "2026-12-07",
-   "duration": 393.41,
-   "marks": [
-    79.54,
-    165.4,
-    327.05
-   ]
-  },
-  {
-   "id": "xy-sun-04-ai-plateau",
-   "rev": "1c497bac3f",
-   "json": "episodes/sun-04-ai-plateau.json",
-   "audio": "episodes/sun-04-ai-plateau.mp3",
-   "mime": "audio/mpeg",
-   "size": 3419443,
-   "show": "孙宇晨",
-   "title": "孙宇晨：AI 的低垂果实摘完了？",
-   "date": "2026-12-20",
-   "duration": 427.36,
-   "marks": [
-    121.17,
-    263.93,
-    346.53
+    154.82,
+    233.85,
+    333.5
    ]
   }
  ]

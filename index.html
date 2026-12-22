@@ -62,7 +62,9 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 #quiz .why{font-weight:400;font-size:.95rem;margin:.7rem 0 0}#quiz .why b{color:var(--ok)}#quiz .why b.x{color:var(--no)}
 #quiz .foot{position:sticky;bottom:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--sub);font-size:.85rem}
 #quiz .go{min-height:2.8rem;color:var(--on);font-weight:600;font-size:.95rem;white-space:nowrap}
-#left{height:3px;border-radius:2px;margin:.7rem 0 0;background:var(--on);transform-origin:left;transition:transform .3s linear}
+#quiz .top{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:.85rem}
+.hd{display:flex;gap:.5rem;align-items:center}.hd #name{flex:1;min-width:0}
+#ask{flex:none;min-height:2.75rem;font-size:.88rem;font-weight:600;color:var(--on);background:linear-gradient(color-mix(in srgb,var(--on) 12%,transparent) 0 0) center/100% 1.95rem no-repeat;border-radius:2rem;padding:0 .8rem}#ask.lit{color:var(--onfg);background:var(--on)}
 .ask{margin:.8rem 0;padding:.7rem .9rem;border-left:3px solid var(--line);color:var(--sub);font-size:.92rem}.ask summary{cursor:pointer;min-height:2.4rem;padding:.4rem 0;color:var(--on)}
 [hidden]{display:none!important}
 </style>
@@ -72,7 +74,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 <div id="text" hidden><div><button id="close">‹ 返回列表</button><div id="body"></div></div></div>
 <div id="bar" hidden><div>
   <div id="quiz" hidden></div>
-  <button id="name"></button>
+  <div class="hd"><button id="name"></button><button id="ask" hidden></button></div>
   <div class="sl"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="进度"><span id="dots"></span></div>
   <div class="time"><span id="cur">0:00</span><span id="rem"></span></div>
   <div class="ctl"><button id="back">退 15 秒</button><button id="play" aria-label="播放"></button><button id="rate" aria-label="速度">1×</button></div>
@@ -82,7 +84,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 'use strict';
 // 节目来自两处：网页自带的 episodes/，和 MCP 接口收进来的（FEEDS 第二项，部署后填地址）
 const FEEDS=['episodes/index.json'];
-const VERSION='2.2',AUDIO='xy-audio';
+const VERSION='2.3',AUDIO='xy-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -118,14 +120,14 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--bar',$('bar
 // 一次播放只用一个来源（手机里存的或网上的），混着用会断；断了就换另一个来源从原处接上
 const have=new Set();let local=false,tried=false,fin=false;
 const source=l=>{local=l;tried=false;au.src=ep.audio+(l?'&local':'')};
-function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=qi=-1;pick=null;fin=false;$('quiz').hidden=true;$('quiz').dataset.s='';got={...(!pos[id]?.done&&pos[id]?.got)};quiz();
+function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=qi=-1;picks={};fin=false;$('quiz').hidden=true;got={...pos[id]?.got};$('dots').innerHTML=dots(e,got);quiz();
  source(have.has(e.audio));au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];if(p&&!p.done&&p.t>5)au.currentTime=Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2); // 换过配音就按比例接上
 
  if(play)au.play().catch(()=>{});
  store.set('last',id);$('bar').hidden=false;$('name').innerHTML=`<span>${esc(e.title)}</span><i>${$('text').hidden?'文稿':'收起'}</i>`;$('rate').textContent=rate+'×';renderList();ui();media();
  fetch(e.json).then(r=>r.json()).then(d=>{if(ep===e){doc=d;ui();if(!$('text').hidden)renderText()}}).catch(()=>{})}
-function save(done){done=done||au.ended;if(!ep||!(done||au.currentTime))return;if(!done&&pos[ep.id]?.done&&au.currentTime<30)return; // 听完后又点开几秒，不算重听
- const g=Object.values(got);pos[ep.id]={t:done?0:au.currentTime,done:!!done,d:ep.duration,got,n:g.length,right:g.filter(Boolean).length};store.set('pos',pos)}
+function save(done){done=done||au.ended;if(!ep||!(done||au.currentTime))return;const old=pos[ep.id],keep=!done&&old?.done&&au.currentTime<30; // 听完后又点开几秒，不算重听
+ const g=Object.values(got);pos[ep.id]={t:done||keep?0:au.currentTime,done:!!done||!!keep,d:ep.duration,got,n:g.length,right:g.filter(Boolean).length};store.set('pos',pos)}
 const dur=()=>isFinite(au.duration)&&au.duration||(ep?ep.duration:0);
 const seek=t=>{au.currentTime=Math.max(0,Math.min(dur()-.3,t));ui()};
 let drag=false;
@@ -139,28 +141,33 @@ $('play').onclick=()=>au.paused?au.play():au.pause();$('back').onclick=()=>seek(
 $('rate').onclick=()=>{rate={1:1.25,1.25:1.5,1.5:2}[rate]||1;au.playbackRate=au.defaultPlaybackRate=rate;store.set('rate',rate);$('rate').textContent=rate+'×'};
 $('seek').oninput=()=>{drag=true;$('seek').style.setProperty('--p',$('seek').value/10+'%');$('cur').textContent=mmss($('seek').value/1000*dur())};$('seek').onchange=()=>{drag=false;seek($('seek').value/1000*dur())};
 let last=0,at=0,want=false;au.onplaying=()=>{want=true;tried=false};au.onseeking=()=>{at=au.currentTime};au.ontimeupdate=()=>{if(!au.error)at=au.currentTime;ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
-au.onplay=()=>{want=true;if(fin){fin=false;got={}}ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
+au.onplay=()=>{want=true;fin=false;if(qi>=0)card(-1);ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
 au.onerror=()=>{if(ep&&!tried){const t=at,on=want;source(!local);tried=true;au.playbackRate=au.defaultPlaybackRate=rate;if(t>1)au.currentTime=t;if(on)au.play().catch(()=>{});return}
  if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';ep=null};
 au.onseeked=()=>save();addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{if(ep)ui();sync()}});
 
-/* 中途的题：念题、留 8 秒、念答案都录在音频里，不点也照常往下走；点了就直接跳到讲解 */
-let qi=-1,pick=null,got={};
-function quiz(){const Q=doc?.quiz||[],t=au.currentTime,L=$('left');if(L&&Q[qi])L.style.transform=`scaleX(${Math.max(0,Math.min(1,(Q[qi].t_ans-t)/(Q[qi].t_ans-Q[qi].t_wait)))})`;
- const i=Q.findIndex(q=>t>=q.t_q-.05&&t<q.t_end-.05),told=i>=0&&t>=Q[i].t_ans;
- if(i!==qi){qi=i;pick=null}else if($('quiz').dataset.s===i+'|'+pick+'|'+told)return;
- $('quiz').dataset.s=i+'|'+pick+'|'+told;$('quiz').hidden=i<0;if(ep)$('dots').innerHTML=dots(ep,got);if(i<0)return;
- const q=Q[i],open=pick!==null||told;
- const ok=pick===q.answer;
- $('quiz').innerHTML=`<p>${esc(q.q)}</p>`+q.options.map((o,k)=>`<button class="o${open&&k===q.answer?' yes':k===pick?' no':''}" data-k="${k}"${open?' disabled':''}><em>${open&&k===q.answer?ICON.done:k===pick?ICON.no:(k+1)}</em>${esc(o)}</button>`).join('')+
-  (open?`<div class="why">${pick===null?'':ok?'<b>答对了。</b>':'<b class="x">答错了。</b>'}${esc(q.explain)}</div><div class="foot">${pick!==null&&!ok?'<button class="go" data-go="again">重听这一段</button>':'<span></span>'}<button class="go" data-go="end">接着听</button></div>`
-  :'<div id="left"></div><div class="foot"><span>不点也行，一会儿会念答案</span><button class="go" data-go="end">跳过</button></div>')}
-$('quiz').onclick=e=>{const b=e.target.closest('button'),q=doc?.quiz?.[qi];if(!b||!q)return;
- if(b.dataset.k){pick=+b.dataset.k;if(!(qi in got))got[qi]=pick===q.answer;seek(q.t_ans+.01)}
- else if(b.dataset.go==='end')seek(q.t_end+.01);
- else{const from=qi?doc.quiz[qi-1].t_end:0;seek(Math.max(from,...(doc.chapters||[]).filter(c=>c.seg<=q.seg&&c.t!=null).map(c=>c.t)))}
- au.play()};
+/* 题目：不出声、不打断。播到了，播放条上的「题」亮一会儿；点开才停下来答，关上接着播 */
+let qi=-1,got={},picks={},was=false;
+const NEW=25; // 亮几秒
+function quiz(){const Q=doc?.quiz||[],b=$('ask'),t=au.currentTime;b.hidden=!Q.length;if(!Q.length)return;
+ const lit=qi<0&&Q.some((q,i)=>!(i in got)&&t>=q.t&&t<q.t+NEW),n=Object.keys(got).length;
+ b.className=lit?'lit':'';b.textContent=lit?'有一道题':n<Q.length?`题 ${n}/${Q.length}`:'题目';}
+// 先给刚讲过还没答的，再给后面没答的，都答过就从第一题看起
+function next(){const Q=doc.quiz,t=au.currentTime,left=Q.map((q,i)=>i).filter(i=>!(i in got));return left.filter(i=>Q[i].t<=t+.5).pop()??left[0]??0}
+function card(i){qi=i;$('quiz').hidden=i<0;if(ep)$('dots').innerHTML=dots(ep,got);quiz();if(i<0)return;
+ const Q=doc.quiz,q=Q[i],k0=picks[i],open=k0!=null,ok=k0===q.answer,more=Q.some((_,j)=>!(j in got));
+ $('quiz').innerHTML=`<div class="top"><span>第 ${i+1} 题，共 ${Q.length} 题</span><button class="go" data-go="shut">关上</button></div><p>${esc(q.q)}</p>`+
+  q.options.map((o,k)=>`<button class="o${open&&k===q.answer?' yes':open&&k===k0?' no':''}" data-k="${k}"${open?' disabled':''}><em>${open&&k===q.answer?ICON.done:open&&k===k0?ICON.no:k+1}</em>${esc(o)}</button>`).join('')+
+  (open?`<div class="why">${ok?'<b>答对了。</b>':'<b class="x">答错了。</b>'}${esc(q.explain)}</div>`:'')+
+  `<div class="foot">${open?'<button class="go" data-go="again">重听这一段</button>':'<span></span>'}${open&&!more?'<button class="go" data-go="shut">接着听</button>':Q.length>1?`<button class="go" data-go="next">${open?'下一题':'换一题'}</button>`:''}</div>`;$('quiz').scrollTop=0}
+const shutQuiz=()=>{if(qi<0)return;card(-1);if(was)au.play()};
+$('ask').onclick=()=>{if(qi>=0)return shutQuiz();was=!au.paused;au.pause();card(next())};
+$('quiz').onclick=e=>{const b=e.target.closest('button'),Q=doc?.quiz,q=Q?.[qi];if(!b||!q)return;const g=b.dataset.go;
+ if(b.dataset.k){picks[qi]=+b.dataset.k;got[qi]=picks[qi]===q.answer;save();card(qi);renderList()}
+ else if(g==='shut')shutQuiz();
+ else if(g==='next')card(picks[qi]!=null?next():(qi+1)%Q.length);
+ else{const from=qi?Q[qi-1].t:0;seek(Math.max(from,...(doc.chapters||[]).filter(c=>c.seg<=q.seg&&c.t!=null).map(c=>c.t)));was=true;shutQuiz()}};
 
 /* 文稿和来源 */
 const clean=t=>t.replace(/\[[\d\s,，、]+\]/g,'');

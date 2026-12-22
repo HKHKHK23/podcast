@@ -18,7 +18,6 @@ import argparse, asyncio, hashlib, json, os, re, subprocess, sys, tempfile, time
 import numpy as np
 
 SR = 24000
-THINK = 8.0  # 念完选项后留几秒给人想
 CITE = re.compile(r"\[(\d+(?:\s*[,，、]\s*\d+)*)\]")
 
 
@@ -72,7 +71,7 @@ def parse_script(txt):
         if m and ep["transcript"]:  # 留白几秒，让听的人自己说一遍
             ep["transcript"][-1]["hold"] = int(m.group(1)); continue
         m = re.match(r"^[?？]\s*(.+)", l)
-        if m:  # 中途的选择题，插在上一句之后
+        if m:  # 选择题，听到上一句之后可以答；不录进音频
             ep["quiz"].append({"seg": len(ep["transcript"]) - 1, "q": m.group(1), "options": [], "answer": -1, "explain": ""}); continue
         m = re.match(r"^([-+=])\s*(.+)", l)
         if m and ep["quiz"] and ep["quiz"][-1]["seg"] == len(ep["transcript"]) - 1:
@@ -203,7 +202,7 @@ def publish(meta, mp3):
     item = {"id": meta["id"], "rev": hashlib.sha256(data + text.encode()).hexdigest()[:10], "json": f"episodes/{base}.json",
             "audio": f"episodes/{base}.mp3", "mime": "audio/mpeg", "size": len(data),
             "show": meta["show"], **({"n": meta["n"]} if "n" in meta else {}), "title": meta["title"], "date": meta["date"], "duration": meta["duration"],
-            "marks": [q["t_q"] for q in meta["quiz"]]}
+            "marks": [q["t"] for q in meta["quiz"]]}
     idx["episodes"] = [x for x in idx["episodes"] if x["id"] != item["id"]] + [item]
     idx["episodes"].sort(key=lambda x: x["id"])
     json.dump(idx, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -259,13 +258,7 @@ def main():
         if s.get("hold"):
             pieces.append(chime(s["hold"])); t += s["hold"]
         for q in [q for q in ep["quiz"] if q["seg"] == i]:
-            rest(0.8); q["t_q"] = round(t, 2)
-            add("来，选一选。" + q["q"], "A")
-            for k, o in enumerate(q["options"]):
-                rest(0.35); add(f"选{'一二三四'[k]}，{o}。", "B")
-            q["t_wait"] = round(t, 2); pieces.append(chime(THINK)); t += THINK; q["t_ans"] = round(t, 2)
-            add(f"答案是{'一二三四'[q['answer']]}，{q['options'][q['answer']]}。{q['explain']}", "A")
-            rest(0.5); q["t_end"] = round(t, 2); prev = None
+            q["t"] = round(t, 2)
         print(f"\r{i + 1}/{n}  {t / 60:.1f} 分钟", end="", flush=True)
     print()
     for c in ep["chapters"]:

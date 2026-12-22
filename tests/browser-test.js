@@ -1,6 +1,6 @@
 // 用法：node tests/browser-test.js   （需要 playwright；OLD=旧版网页目录 加测自动更新；API=接口地址 加测 MCP 节目 test-ep）
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
-const NEW=path.join(__dirname,'..'),OLD=process.env.OLD,out=process.env.SHOTS||path.join(os.tmpdir(),'shots');fs.mkdirSync(out,{recursive:true});
+const REPO=path.join(__dirname,'..'),OLD=process.env.OLD,out=process.env.SHOTS||path.join(os.tmpdir(),'shots');fs.mkdirSync(out,{recursive:true});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png'};
 function serve(st){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/')f='/index.html';
@@ -9,7 +9,11 @@ function serve(st){return new Promise(res=>{const s=http.createServer((q,r)=>{le
  const m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');if(m){const a=+m[1],z=m[2]?+m[2]:b.length-1;r.writeHead(206,{...h,'content-range':`bytes ${a}-${z}/${b.length}`});return r.end(b.subarray(a,z+1))}
  r.writeHead(200,h);r.end(b)});s.listen(0,()=>res({url:`http://127.0.0.1:${s.address().port}/`,close:()=>s.close()}))})}
 const phone={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true};
-const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes.filter(e=>e.show==='孙宇晨');const ALL=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes;
+// 测试用的站点：第一期真节目，加上 4 份换了名字的拷贝（同档第 2 集，和另一档没有集数的 3 期）
+const NEW=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(REPO,NEW,{recursive:true,filter:f=>!f.includes('.git')});
+const ix=NEW+'/episodes/index.json',J=JSON.parse(fs.readFileSync(ix)),E0=J.episodes.find(e=>e.n===1);
+const {n:_,...bare}=E0;J.episodes=[...['a','b','c'].map((x,i)=>({...bare,id:'t-'+x,show:'别的',title:'测试'+x,date:'2027-01-0'+(i+1)})),{...E0,id:'t-2',n:2,title:'测试第 2 集'},E0];fs.writeFileSync(ix,JSON.stringify(J));
+const ALL=J.episodes,IDS=ALL.filter(e=>!e.n),D0=JSON.parse(fs.readFileSync(NEW+'/'+E0.json)),Q=D0.quiz;
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  const open=async(st,o={})=>{const s=await serve(st);const ctx=await b.newContext({...phone,...o});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));return{s,ctx,p}};
@@ -21,50 +25,48 @@ const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes.filte
  (async()=>{ // 新手机
   const{s,p,ctx}=await open({root:NEW});await p.goto(s.url);await rows(p,N);ok(true,`打开列出 ${N} 期`);await p.screenshot({path:out+'/list.png'});
   ok(await p.evaluate(()=>!document.querySelector('textarea,select,input:not([type=range])')),'网页里没有任何生成或填写功能');
-  for(const it of [...ALL.filter(e=>e.show!=='孙宇晨'),...IDS]){await p.tap(`.ep[data-id="${it.id}"]`);ok(await plays(p,it.duration),'点一下就播 '+it.id)}
+  for(const it of [...ALL.filter(e=>e.n),...IDS]){await p.tap(`.ep[data-id="${it.id}"]`);ok(await plays(p,it.duration),'点一下就播 '+it.id)}
   await p.screenshot({path:out+'/playing.png'});
   const box=await p.evaluate(()=>[...document.querySelectorAll('.ep,.ctl button')].every(b=>b.getBoundingClientRect().height>=44));ok(box,'按钮都够大（44 像素以上）');
   await p.tap('#play');ok(await p.evaluate(()=>document.getElementById('au').paused),'暂停');await p.tap('#play');
   await p.evaluate(()=>document.getElementById('au').currentTime=100);await p.tap('#back');ok(Math.abs(await tm(p)-85)<2,'退 15 秒');
   await p.tap('#rate');ok(await p.evaluate(()=>document.getElementById('au').playbackRate===1.25),'变速');
   await p.tap('#name');await p.waitForSelector('.line.now');await p.screenshot({path:out+'/text.png'});await p.tap('.line[data-i="5"]');await p.waitForTimeout(300);
-  const t5=await p.evaluate(async id=>(await(await fetch('episodes/'+id+'.json')).json()).transcript[5].t,IDS.at(-1).id.replace('xy-',''));ok(Math.abs(await tm(p)-t5)<2,'点句子跳转');
+  const t5=D0.transcript[5].t;ok(Math.abs(await tm(p)-t5)<2,'点句子跳转');
   ok(await p.locator('#body li a[href^=https]').count()>3,'有来源链接');const seen=await p.evaluate(()=>{const r=document.getElementById('close').getBoundingClientRect();return r.top>=0&&r.height>=44&&document.elementFromPoint(r.x+40,r.y+r.height/2).id==='close'});ok(seen,'文稿滚到中间时，返回按钮仍在屏幕顶部看得见');
   const back=async(how,m)=>{if(await p.locator('#text').isHidden())await p.tap('#name');await how();await p.waitForTimeout(200);ok(await p.locator('#text').isHidden()&&await p.locator('.ep').first().isVisible(),'退回列表：'+m)};
   await back(()=>p.tap('#close'),'点返回列表');await back(()=>p.goBack().catch(()=>{}),'系统返回（左滑）');await back(()=>p.tap('#name'),'点收起');await back(async()=>{await p.reload();await rows(p,N)},'重开网页');
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await p.waitForTimeout(300);ok(await p.locator('.ep').count()===N,'切后台再回来正常');await p.tap('#play');
   await p.evaluate(()=>{const a=document.getElementById('au');a.currentTime=a.duration-1});await p.waitForFunction(()=>/听完了/.test(document.getElementById('list').textContent),null,{timeout:9000});ok(true,'播完标「听完了」');
   await p.tap(`.ep[data-id="${IDS[0].id}"]`);await plays(p);ok(/听完了/.test(await p.textContent('#list')),'换一期后「听完了」还在');await p.evaluate(()=>document.getElementById('au').currentTime=60);await p.waitForTimeout(400);await p.tap('#play');await p.reload();await rows(p,N);await p.waitForFunction(()=>document.getElementById('au').currentTime>50,null,{timeout:6000});ok(true,'重开后从上次的地方继续');
-  await saved(p,N);await ctx.setOffline(true);await p.reload();await rows(p,N);await p.tap(`.ep[data-id="${IDS[1].id}"]`);ok(await plays(p,IDS[1].duration),'断网重开也能播');
+  await saved(p,1);await ctx.setOffline(true);await p.reload();await rows(p,N);await p.tap(`.ep[data-id="${IDS[1].id}"]`);ok(await plays(p,IDS[1].duration),'断网重开也能播');
   await p.evaluate(()=>document.getElementById('au').currentTime=200);ok(await plays(p)&&await tm(p)>=200,'断网能拖动');
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  (async()=>{const st={root:NEW,block:q=>/episodes/.test(q.url)};const{s,p}=await open(st,{viewport:{width:320,height:600},colorScheme:'dark'});await p.goto(s.url);await p.waitForSelector('#retry');st.block=null;await p.click('#retry');await rows(p,N);ok(true,'取不到有提示，重试成功');
   await p.tap('.ep');await plays(p);ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320 宽不溢出');await p.screenshot({path:out+'/dark.png'});s.close()})(),
- (async()=>{ // 中途的题、分档、自动接下一集
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true,filter:f=>!f.includes('.git')});const ix=dir+'/episodes/index.json',J=JSON.parse(fs.readFileSync(ix));
-  J.episodes=J.episodes.filter(e=>e.show==='孙宇晨');const S=J.episodes.length;for(const n of[2,1])J.episodes.push({...J.episodes.find(e=>e.id==='xy-sun-01-ai'),id:'ai-0'+n,show:'AI 基础',n,title:'测试第 '+n+' 集',date:'2026-11-2'+n});fs.writeFileSync(ix,JSON.stringify(J));
-  const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,S+2);
-  ok(await p.evaluate(()=>[...document.querySelectorAll('.show')].map(x=>x.firstChild.data).join())==='AI 基础,孙宇晨','两档节目分开列，AI 基础在最前');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('.ep')].map(x=>x.dataset.id).filter(x=>x.startsWith('ai')).join())==='ai-01,ai-02','有集数的从第 1 集排起');await p.screenshot({path:out+'/groups.png'});
-  const Q=JSON.parse(fs.readFileSync(dir+'/episodes/sun-01-ai.json')).quiz,at=t=>p.evaluate(t=>{au.currentTime=t},t),card=()=>p.locator('#quiz').isVisible(),near=async t=>Math.abs(await tm(p)-t)<1.6;
-  await p.tap('.ep[data-id="ai-01"]');await plays(p);ok(!await card(),'平时看不到题');
-  await at(Q[0].t_q-1);await p.waitForSelector('#quiz .o',{timeout:4000});ok(true,'到点才出题');await p.screenshot({path:out+'/quiz.png'});
-  ok(await p.evaluate(()=>{const r=document.getElementById('quiz').getBoundingClientRect();return r.top>=0&&[...document.querySelectorAll('#quiz .o,#quiz .go')].every(b=>b.getBoundingClientRect().height>=44)}),'题目整块在屏幕里，选项够大');
-  const wrong=(Q[0].answer+1)%Q[0].options.length;await p.tap(`#quiz .o[data-k="${wrong}"]`);await p.waitForSelector('#quiz .why');ok(/答错了/.test(await p.textContent('#quiz .why'))&&await near(Q[0].t_ans),'答错给解释并跳到讲解');await p.screenshot({path:out+'/quiz-wrong.png'});
-  await p.tap('[data-go=again]');await p.waitForTimeout(400);ok(await tm(p)<Q[0].t_q-5&&!await card(),'答错能重听这一段');
-  await at(Q[1].t_q+1);await p.waitForSelector('#quiz .o');await p.tap(`#quiz .o[data-k="${Q[1].answer}"]`);await p.waitForSelector('#quiz .why');ok(/答对了/.test(await p.textContent('#quiz .why')),'答对有提示');await p.tap('[data-go=end]');await p.waitForTimeout(400);ok(!await card()&&await near(Q[1].t_end),'接着听');
-  await at(Q[2].t_q+1);await p.waitForSelector('#quiz .o');await p.tap('[data-go=end]');await p.waitForTimeout(400);ok(!await card()&&await near(Q[2].t_end),'一键跳过');
-  await at(Q[2].t_ans-.6);await p.waitForSelector('#quiz .yes',{timeout:4000});ok(!await p.evaluate(()=>au.paused),'不点也照常播，到时间自己亮答案');await at(Q[2].t_end-.6);await p.waitForSelector('#quiz',{state:'hidden',timeout:4000});ok(!await p.evaluate(()=>au.paused),'题目过后自动收起接着播');
-  await p.tap('#name');ok(await p.locator('.ask').count()===Q.length,'文稿里也能看到题');await p.tap('#close');
-  await p.evaluate(()=>{au.currentTime=au.duration-.8});await p.waitForFunction(()=>ep.id==='ai-02'&&!au.paused&&au.currentTime>.5,null,{timeout:9000}).then(()=>ok(true,'播完自动接下一集'),()=>ok(false,'播完自动接下一集'));ok(/答对 1\/2 题/.test(await p.textContent('.ep[data-id="ai-01"]')),'列表显示答对几题');
+ (async()=>{ // 题目、分档、自动接下一集
+  const{s,p}=await open({root:NEW});await p.goto(s.url);await rows(p,N);const ID=E0.id,row=`.ep[data-id="${ID}"]`,shot=n=>p.screenshot({path:out+'/'+n+'.png'}),at=t=>p.evaluate(t=>{au.currentTime=t},t),card=()=>p.locator('#quiz').isVisible(),lit=()=>p.locator('#ask.lit').count(),paused=()=>p.evaluate(()=>au.paused);
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.show')].map(x=>x.firstChild.data).join())==='AI 基础,别的','分档列，AI 基础在最前');ok(await p.evaluate(()=>[...document.querySelectorAll('.ep')].map(x=>x.dataset.id).join()).then(x=>x.startsWith(ID+',t-2,t-c,t-b,t-a')),'有集数的从第 1 集排起，没有的新的在前');
+  await p.tap(row);await plays(p);ok(!await card()&&!await lit(),'平时不出题');ok(await p.locator('#dots i').count()===Q.length,'进度条上标出题目位置');
+  await at(Q[0].t-1);await p.waitForSelector('#ask.lit',{timeout:5000});ok(!await card()&&!await paused(),'到点只亮按钮，不弹题、不停');await shot('lit');
+  const t0=await tm(p);await p.waitForTimeout(1500);ok(await tm(p)>t0+1&&!await card(),'不理它就一直播');
+  await p.tap('#ask');await p.waitForSelector('#quiz .o');ok(await paused()&&(await p.textContent('#quiz p'))===Q[0].q,'点开才停，给的是刚讲过的题');await shot('quiz');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('#quiz .o,#quiz .go,#ask')].every(b=>b.getBoundingClientRect().height>=44)),'题目按钮够大');
+  await p.tap(`#quiz .o[data-k="${(Q[0].answer+1)%3}"]`);ok(/答错了/.test(await p.textContent('#quiz .why'))&&await paused(),'答错给解释');await shot('quiz-wrong');
+  await p.tap('[data-go=again]');await p.waitForTimeout(500);ok(await tm(p)<Q[0].t-5&&!await card()&&!await paused(),'重听这一段');
+  await p.tap('#ask');await p.tap('[data-go=shut]');await p.waitForTimeout(300);ok(!await card()&&!await paused(),'关上接着播');
+  await p.tap('#play');await p.tap('#ask');await p.tap(`#quiz .o[data-k="${Q[1].answer}"]`);ok(/答对了/.test(await p.textContent('#quiz .why')),'随时能点开答后面的题');await p.tap('[data-go=shut]');await p.waitForTimeout(300);ok(await paused(),'原来暂停着的，关上不会自己播');
+  await p.tap('#play');await p.evaluate(()=>{au.currentTime=au.duration-1});await p.waitForFunction(()=>ep.id==='t-2'&&!au.paused&&au.currentTime>.5,null,{timeout:9000}).then(()=>ok(true,'播完自动接下一集'),()=>ok(false,'播完自动接下一集'));ok(/答对 1\/2 题/.test(await p.textContent(row)),'列表显示答对几题');
+  await p.tap(row);await plays(p);await p.tap('#ask');ok((await p.textContent('#quiz p'))===Q[2].q,'听完后能回来补答剩下的');await p.tap(`#quiz .o[data-k="${Q[2].answer}"]`);ok(/答对 2\/3 题/.test(await p.textContent(row)),'补答计入成绩');
+  await p.tap('#quiz .foot [data-go=shut]');await p.tap('#name');ok(await p.locator('.ask').count()===Q.length,'文稿里也能看到题');await p.tap('#close');
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  (async()=>{ // 验收查出过的问题
-  const{s,p}=await open({root:NEW});await p.goto(s.url);await rows(p,N);const X=ALL.find(e=>e.id==='ai-01-next-token'),Y=ALL.find(e=>e.id==='xy-sun-01-ai');
-  await p.tap(`.ep[data-id="${X.id}"]`);await p.waitForFunction(()=>au.currentTime>.3);await p.evaluate(()=>{au.currentTime=au.duration-5});ok(await p.waitForFunction(()=>/听完了/.test($('list').textContent),null,{timeout:14000}).then(()=>true,()=>false),'第一次打开就拖到最后，能播完');
-  await saved(p,N);await p.tap(`.ep[data-id="${Y.id}"]`);await plays(p);await p.evaluate(t=>{au.currentTime=t+1},Y.marks[1]);await p.waitForSelector('#left');await p.evaluate(id=>document.querySelector(`.ep[data-id="${id}"]`).click(),IDS[1].id);
-  ok(await plays(p,IDS[1].duration)&&await p.locator('#quiz').isHidden(),'题没答时换期，新的一期正常播');ok(await p.evaluate(([a,b])=>pos[a].t>200&&!(pos[b]?.t>20),[Y.id,IDS[1].id]),'进度没有记错到别的期');
+  const{s,p}=await open({root:NEW});await p.goto(s.url);await rows(p,N);const[A,B]=IDS;
+  await p.tap(`.ep[data-id="${E0.id}"]`);await p.waitForFunction(()=>au.currentTime>.3);await p.evaluate(()=>{au.currentTime=au.duration-5});ok(await p.waitForFunction(()=>/听完了/.test($('list').textContent),null,{timeout:14000}).then(()=>true,()=>false),'第一次打开就拖到最后，能播完');
+  await saved(p,1);await p.tap(`.ep[data-id="${B.id}"]`);await plays(p);await p.evaluate(t=>{au.currentTime=t+1},Q[1].t);await p.tap('#ask');await p.waitForSelector('#quiz .o');await p.evaluate(id=>document.querySelector(`.ep[data-id="${id}"]`).click(),A.id);
+  ok(await plays(p,A.duration)&&!await p.locator('#quiz').isVisible(),'题没答时换期，新的一期正常播');ok(await p.evaluate(([a,b])=>pos[a].t>200&&!(pos[b]?.t>20),[B.id,A.id]),'进度没有记错到别的期');
   await p.evaluate(()=>{au.src='/none.mp3'});ok(await p.waitForFunction(()=>!au.error&&!au.paused&&au.currentTime>1,null,{timeout:9000}).then(()=>true,()=>false),'播放断了会自己接上');
-  await p.evaluate(()=>{document.documentElement.style.font='28px sans-serif'});await p.evaluate(t=>{au.currentTime=t+1},IDS[1].marks[0]);await p.waitForSelector('#quiz .go');await p.waitForTimeout(200);ok(await p.evaluate(()=>{const g=document.querySelector('#quiz .go').getBoundingClientRect(),q=$('quiz').getBoundingClientRect();return g.bottom<=q.bottom+1&&g.top>=q.top}),'大字号下「跳过」也看得见');await p.screenshot({path:out+'/big.png'});
+  await p.evaluate(()=>{document.documentElement.style.font='28px sans-serif'});await p.tap('#ask');await p.waitForTimeout(200);ok(await p.evaluate(()=>{const g=document.querySelector('#quiz .foot .go').getBoundingClientRect(),q=$('quiz').getBoundingClientRect();return g.bottom<=q.bottom+1&&g.top>=q.top}),'大字号下按钮也看得见');await p.screenshot({path:out+'/big.png'});
   ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
  OLD&&(async()=>{const st={root:OLD};const{s,p}=await open(st);await p.goto(s.url);await p.waitForFunction(()=>window.__xy&&[...__xy.EP.values()].filter(e=>e.hasAudio).length===4,null,{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker.controller);
   st.root=NEW;await p.reload().catch(()=>{});await rows(p,N);await p.waitForTimeout(800);ok(true,'装过旧版的手机打开一次就换成新版');ok(!p.errs.length,'没有报错 '+p.errs.join());

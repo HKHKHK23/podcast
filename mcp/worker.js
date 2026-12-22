@@ -19,10 +19,9 @@ B: 另一个人的话。
 ## 来源
 - [1] 标题 | 日期 | https://链接 | 类型`;
 
-const S = {type: 'number', description: '秒'};
-const QUIZ = {type: 'array', maxItems: 12, description: '中途的选择题。题目、选项、约 8 秒停顿、答案和解释都要录进音频，这里给出各自的时间，网页到点弹出，听的人不点也会照常往下播。',
-  items: {type: 'object', additionalProperties: false, required: ['seg', 't_q', 't_wait', 't_ans', 't_end', 'q', 'options', 'answer', 'explain'], properties: {
-    seg: {type: 'integer', description: '插在第几句之后，从 0 数'}, t_q: {...S, description: '开始念题的秒数'}, t_wait: {...S, description: '开始停顿的秒数'}, t_ans: {...S, description: '开始念答案的秒数'}, t_end: {...S, description: '这道题结束的秒数'},
+const QUIZ = {type: 'array', maxItems: 12, description: '选择题。不录进音频，也不打断播放：播到 t 秒网页提示有题，想答的人自己点开。',
+  items: {type: 'object', additionalProperties: false, required: ['seg', 't', 'q', 'options', 'answer', 'explain'], properties: {
+    seg: {type: 'integer', description: '插在第几句之后，从 0 数'}, t: {type: 'number', description: '讲完这个要点的秒数'},
     q: {type: 'string'}, options: {type: 'array', items: {type: 'string'}, minItems: 2, maxItems: 4}, answer: {type: 'integer', description: '正确选项，从 0 数'}, explain: {type: 'string', description: '一句解释'}}}};
 
 const TOOLS = [
@@ -69,9 +68,9 @@ function checkQuiz(list, lines, dur) {
     if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 4 || q.options.some(o => typeof o !== 'string' || !o)) bad('要有 2 到 4 个选项');
     if (!Number.isInteger(q.answer) || !q.options[q.answer]) bad('answer 要指向一个选项，从 0 数');
     if (!Number.isInteger(q.seg) || q.seg < 0 || q.seg >= lines) bad('seg 超出文稿句数');
-    if (![q.t_q, q.t_wait, q.t_ans, q.t_end].every(Number.isFinite) || !(prev <= q.t_q && q.t_q < q.t_wait && q.t_wait < q.t_ans && q.t_ans < q.t_end && q.t_end <= dur + 1)) bad('时间要依次递增，且在音频长度之内');
-    prev = q.t_end;
-    const {seg, t_q, t_wait, t_ans, t_end, options, answer, explain} = q; return {seg, t_q, t_wait, t_ans, t_end, q: q.q, options, answer, explain};
+    if (!Number.isFinite(q.t) || q.t < prev || q.t > dur) bad('t 要依次递增，且在音频长度之内');
+    prev = q.t;
+    const {seg, t, options, answer, explain} = q; return {seg, t, q: q.q, options, answer, explain};
   });
 }
 const isMp3 = b => { const u = new Uint8Array(b, 0, 3); return (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) || (u[0] === 0xff && (u[1] & 0xe0) === 0xe0); };
@@ -114,7 +113,7 @@ async function call(name, a, env, origin) {
     await env.EPS.put('mp3:' + a.id, audio);
     await env.EPS.put('json:' + a.id, JSON.stringify({v: 1, id: a.id, ...d, quiz, date, duration: a.duration}));
     const i = await readIndex(env);
-    i.episodes = i.episodes.filter(e => e.id !== a.id).concat({id: a.id, rev, show: d.show, n: d.n, title: d.title, date, duration: a.duration, marks: quiz.map(q => q.t_q), size: audio.byteLength, json: `ep/${a.id}.json`, audio: `ep/${a.id}.mp3`});
+    i.episodes = i.episodes.filter(e => e.id !== a.id).concat({id: a.id, rev, show: d.show, n: d.n, title: d.title, date, duration: a.duration, marks: quiz.map(q => q.t), size: audio.byteLength, json: `ep/${a.id}.json`, audio: `ep/${a.id}.mp3`});
     await env.EPS.put('index', JSON.stringify(i));
     if (a.upload_id) await env.EPS.delete('tmp:' + a.upload_id);
     return {published: a.id, title: d.title, lines: d.transcript.length, quiz: quiz.length, sources: d.sources.length, page: 'https://hkhkhk23.github.io/podcast/'};
