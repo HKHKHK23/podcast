@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>只看片单</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="自己的看视频页面：只播放自己放进片单的 YouTube 和哔哩哔哩视频，没有推荐，不自动播下一条。">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="只看片单">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;
+  --hall:#4a0f1d;--hall-2:#64182a;--on:#fbeee6;--on-2:#dcb9b4;
+  --lamp:#f2c14e;--lamp-ink:#2b1a02;
+  --bg:light-dark(#f7f3f0,#171113);--card:light-dark(#fff,#221a1c);
+  --ink:light-dark(#241619,#f2e8e4);--ink-2:light-dark(#6d5a5c,#b5a29f);--line:light-dark(#e2d8d3,#3a2d30);
+  --link:light-dark(#8a1f36,#f0a3ae)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:0 18px;background:none;cursor:pointer}
+button:not(.name){white-space:nowrap}
+.top .text{margin-left:-10px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+.hall{background:var(--hall);color:var(--on);padding:max(18px,env(safe-area-inset-top)) 0 30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.top b{font-size:17px}
+.day{color:var(--on-2);font-size:14px;text-align:right}
+.go{background:var(--lamp);color:var(--lamp-ink);font-weight:700}
+.line{border:1px solid currentColor}
+.hall .line{border-color:#9b5a66}
+.text{padding:0 10px;color:var(--link)}
+.hall .text{color:var(--on-2)}
+h1{font-size:clamp(25px,4.6vw,40px);line-height:1.22;margin:0 0 12px;font-weight:700}
+h2{font-size:19px;margin:0 0 12px}
+.lead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:16px}
+.pic{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--hall-2);display:grid;place-items:center;color:var(--on-2);font-size:15px;padding:0;width:100%}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.meta{color:var(--on-2);font-size:15px;margin:0 0 20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.acts .go{min-height:52px;padding:0 30px;font-size:18px}
+.empty{padding:26px 0 8px;max-width:34em}
+.empty p{color:var(--on-2);margin:0}
+section{padding:26px 0 0}
+.add{display:flex;gap:10px;align-items:stretch}
+textarea,input[type=text],input[type=number]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:16px}
+.add textarea{height:48px;resize:none;line-height:26px}
+.add .solid{flex:none}
+.solid{background:light-dark(#4a0f1d,#7a2437);color:#fff;font-weight:600}
+.say{margin:8px 0 0;font-size:15px;color:var(--ink-2)}
+.say a,.foot a{color:var(--link)}
+ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row .pic{border-radius:8px;font-size:13px}
+.row strong{display:block;font-weight:600;line-height:1.4}
+.row small,.note small{color:var(--ink-2);font-size:14px}
+.row .acts{flex-wrap:nowrap;gap:0}
+.name{text-align:left;padding:0;min-height:0;display:block;width:100%}
+.stage{aspect-ratio:16/9;max-height:72vh;background:#000;border-radius:12px;overflow:hidden;position:relative;margin:14px auto 0;width:min(100%,128vh)}
+.stage>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bad{display:grid;place-content:center;text-align:center;padding:20px;color:#fff;gap:14px}
+.bad a{color:var(--lamp)}
+.now{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding-top:16px;flex-wrap:wrap}
+.now h1{font-size:clamp(18px,2.4vw,24px);margin:0;flex:1 1 300px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.write{display:grid;gap:10px}
+.write textarea{min-height:76px;resize:vertical;display:block}
+.note{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.note p{margin:0;padding:9px 0;white-space:pre-wrap}
+.note .t{color:var(--link);font-variant-numeric:tabular-nums;padding:0 4px;min-width:60px;text-align:left}
+.q{color:var(--link);font-weight:600}
+.pos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pos input{width:110px}
+.end{max-width:36em;padding:34px 0 20px}
+.end .acts{margin-top:18px}
+.end textarea{background:#5b1626;border-color:#9b5a66;color:var(--on);min-height:84px}
+.end textarea::placeholder{color:var(--on-2)}
+.foot{padding:30px 0 60px;color:var(--ink-2);font-size:15px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:600}
+summary::after{content:"展开";margin-left:auto;font-weight:400;font-size:14px;color:var(--ink-2)}
+details[open]>summary::after{content:"收起"}
+details p{margin:0 0 12px;max-width:44em}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--hall);color:var(--on);border-radius:12px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 28px);box-shadow:0 0 0 1px #9b5a66}
+.toast span{padding:9px 10px 9px 0}
+.toast button{color:var(--lamp);font-weight:700}
+@media(max-width:700px){
+  .lead{grid-template-columns:minmax(0,1fr);gap:16px}
+  .acts .go{flex:1}
+  .row{grid-template-columns:92px minmax(0,1fr);gap:4px 12px}
+  .row .acts{grid-column:2;margin-left:-10px}
+  .row .acts button{padding:0 10px}
+  .watching .wrap.wide{padding:0}
+  .watching .stage{border-radius:0;margin-top:6px}
+  .watching .top,.watching .now{padding-left:18px;padding-right:18px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript>这个页面要打开 JavaScript 才能用。</noscript>
+<script src="app.js"></script>
+</body>
+</html>
