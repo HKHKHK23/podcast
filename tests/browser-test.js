@@ -42,9 +42,9 @@ const IDS=JSON.parse(fs.readFileSync(NEW+'/episodes/index.json')).episodes.filte
   await p.tap('.ep');await plays(p);ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320 宽不溢出');await p.screenshot({path:out+'/dark.png'});s.close()})(),
  (async()=>{ // 中途的题、分档、自动接下一集
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true,filter:f=>!f.includes('.git')});const ix=dir+'/episodes/index.json',J=JSON.parse(fs.readFileSync(ix));
-  J.episodes=J.episodes.filter(e=>e.show==='孙宇晨');const S=J.episodes.length;for(const n of[2,1])J.episodes.push({...J.episodes.find(e=>e.id==='xy-sun-01-ai'),id:'ai-0'+n,show:'AI 基础',n,title:'测试第 '+n+' 集',date:'2026-12-2'+n});fs.writeFileSync(ix,JSON.stringify(J));
+  J.episodes=J.episodes.filter(e=>e.show==='孙宇晨');const S=J.episodes.length;for(const n of[2,1])J.episodes.push({...J.episodes.find(e=>e.id==='xy-sun-01-ai'),id:'ai-0'+n,show:'AI 基础',n,title:'测试第 '+n+' 集',date:'2026-11-2'+n});fs.writeFileSync(ix,JSON.stringify(J));
   const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,S+2);
-  ok(await p.evaluate(()=>[...document.querySelectorAll('.show')].map(x=>x.firstChild.data).sort().join())===['AI 基础','孙宇晨'].sort().join(),'两档节目分开列');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.show')].map(x=>x.firstChild.data).join())==='AI 基础,孙宇晨','两档节目分开列，AI 基础在最前');
   ok(await p.evaluate(()=>[...document.querySelectorAll('.ep')].map(x=>x.dataset.id).filter(x=>x.startsWith('ai')).join())==='ai-01,ai-02','有集数的从第 1 集排起');await p.screenshot({path:out+'/groups.png'});
   const Q=JSON.parse(fs.readFileSync(dir+'/episodes/sun-01-ai.json')).quiz,at=t=>p.evaluate(t=>{au.currentTime=t},t),card=()=>p.locator('#quiz').isVisible(),near=async t=>Math.abs(await tm(p)-t)<1.6;
   await p.tap('.ep[data-id="ai-01"]');await plays(p);ok(!await card(),'平时看不到题');

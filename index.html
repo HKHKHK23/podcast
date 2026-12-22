@@ -96,10 +96,10 @@ function renderList(fail){
  const row=e=>{const p=pos[e.id],on=ep&&ep.id===e.id,done=p&&p.done&&!on;
   const s=p&&p.done?'听完了':p&&p.t>5?`还剩 ${mmss(e.duration-p.t)}`:mmss(e.duration),q=p&&p.n?` · 答对 ${p.right}/${p.n} 题`:e.marks?.length&&!p?.t?` · ${e.marks.length} 道题`:'';
   return `<button class="ep${on?' on':''}${done?' done':''}" data-id="${esc(e.id)}">${done?ICON.done:on&&!au.paused?ICON.pause:ICON.play}<span><b>${esc(e.title)}</b><small>${e.n?`第 ${+e.n} 集`:esc(e.date)} · ${s}${q}</small><span class="tk" style="--p:${p?p.done?100:p.t/e.duration*100:0}%">${dots(e,p?.got)}</span></span></button>`};
- $('list').innerHTML=[...new Set(eps.map(e=>e.show||'其他'))].map(g=>`<h2 class="show">${esc(g)}<span>${series(g).length} 期</span></h2><div class="eps">${series(g).map(row).join('')}</div>`).join('')}
+ $('list').innerHTML=[...new Set(eps.map(e=>e.show||'其他'))].sort((a,b)=>!!series(b)[0].n-!!series(a)[0].n).map(g=>`<h2 class="show">${esc(g)}<span>${series(g).length} 期</span></h2><div class="eps">${series(g).map(row).join('')}</div>`).join('')}
 // 进度条上的小圆点是题目的位置，答过的变色
 const dots=(e,g={})=>(e.marks||[]).map((t,i)=>`<i style="left:${t/e.duration*100}%"${i in g?` class="${g[i]?'r':'w'}"`:''}></i>`).join('');
-// 同一档节目：有集数的从第 1 集排起，没有的新的在前
+// 分集的系列排在最前。同一档节目：有集数的从第 1 集排起，没有的新的在前
 const series=g=>{const l=eps.filter(e=>(e.show||'其他')===g);return l.every(e=>e.n)?l.sort((a,b)=>a.n-b.n):l};
 async function sync(){
  const got=await Promise.all(FEEDS.map(async f=>{const base=/^https:|^http:/.test(f)?f:location.href;const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw 0;
