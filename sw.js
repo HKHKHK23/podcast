@@ -1,5 +1,5 @@
 // 离线可用：网页先开缓存版，后台取新版；音频和文稿由页面存进 xy-audio，这里按 Range 切给播放器。
-const CACHE='xy-shell-v4',AUDIO='xy-audio';
+const CACHE='xy-shell-v5',AUDIO='xy-audio';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
@@ -20,9 +20,9 @@ self.addEventListener('fetch',e=>{
   const root=new URL('./',location).pathname;
   if(u.pathname===root||u.pathname===root+'index.html'){
     e.respondWith(caches.open(CACHE).then(async c=>{
-      const old=await c.match('./index.html');
+      const old=await c.match('./index.html'),keep=old&&old.clone();
       const net=fetch('./index.html',{cache:'no-store'}).then(async r=>{
-        if(r.ok){const txt=await r.clone().text();const prev=old?await old.clone().text():null;await c.put('./index.html',r.clone());
+        if(r.ok){const txt=await r.clone().text();const prev=keep?await keep.text():null;await c.put('./index.html',r.clone());
           if(prev!==null&&prev!==txt){await new Promise(z=>setTimeout(z,1500));(await self.clients.matchAll()).forEach(x=>x.postMessage('updated'))}}
         return r}).catch(()=>null);
       if(old){e.waitUntil(net);return old}

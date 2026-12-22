@@ -71,6 +71,9 @@ const ALL=J.episodes,IDS=ALL.filter(e=>!e.n),D0=JSON.parse(fs.readFileSync(NEW+'
  OLD&&(async()=>{const st={root:OLD};const{s,p}=await open(st);await p.goto(s.url);await p.waitForFunction(()=>window.__xy&&[...__xy.EP.values()].filter(e=>e.hasAudio).length===4,null,{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker.controller);
   st.root=NEW;await p.reload().catch(()=>{});await rows(p,N);await p.waitForTimeout(800);ok(true,'装过旧版的手机打开一次就换成新版');ok(!p.errs.length,'没有报错 '+p.errs.join());
   ok(await p.waitForFunction(async()=>!(await indexedDB.databases()).some(d=>d.name==='xinyuan'),null,{timeout:8000}).then(()=>true,()=>false),'旧数据清掉');s.close()})(),
+ (async()=>{ // 以后每次发新版，手机都要能换上（sw.js 不变时也要）
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true});const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,N);await p.waitForFunction(()=>navigator.serviceWorker.controller);await p.reload();await rows(p,N);await p.waitForTimeout(800);
+  const h=dir+'/index.html';fs.writeFileSync(h,fs.readFileSync(h,'utf8').replace(/VERSION='[^']*'/,"VERSION='next'"));await p.reload();ok(await p.waitForFunction(()=>VERSION==='next',null,{timeout:12000}).then(()=>true,()=>false),'发新版后，重开一次就换上');s.close()})(),
  process.env.API&&(async()=>{ // MCP 收进来的节目
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));fs.cpSync(NEW,dir,{recursive:true,filter:f=>!f.includes('.git')});const h=dir+'/index.html';fs.writeFileSync(h,fs.readFileSync(h,'utf8').replace(/const FEEDS=\[.*\];/,`const FEEDS=['episodes/index.json','${process.env.API}/index.json'];`));
   const{s,p}=await open({root:dir});await p.goto(s.url);await rows(p,N+1);ok(true,'MCP 发布的节目出现在列表');await p.tap('.ep[data-id="test-ep"]');ok(await plays(p),'能播');await p.tap('#name');ok(await p.locator('.line').count()>10,'文稿能看');ok(!p.errs.length,'没有报错 '+p.errs.join());s.close()})(),
