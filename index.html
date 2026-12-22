@@ -84,7 +84,7 @@ h2.show{display:flex;justify-content:space-between;align-items:baseline;font-siz
 'use strict';
 // 节目来自两处：网页自带的 episodes/，和 MCP 接口收进来的（FEEDS 第二项，部署后填地址）
 const FEEDS=['episodes/index.json'];
-const VERSION='2.7',AUDIO='xy-audio';
+const VERSION='2.8',AUDIO='xy-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -112,9 +112,11 @@ async function sync(){
   return (await r.json()).episodes.filter(e=>e&&/^[\w-]+$/.test(e.id)&&e.title&&e.json&&e.audio&&e.duration>0).map(e=>({...e,json:new URL(e.json+'?r='+e.rev,base).href,audio:new URL(e.audio+'?r='+e.rev,base).href,feed:f}))}).map(p=>p.catch(()=>null)));
  const bad=FEEDS.filter((f,i)=>!got[i]);
  const seen=new Set();eps=[...got.filter(Boolean).flat(),...eps.filter(e=>bad.includes(e.feed))].filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>String(b.date+b.id).localeCompare(a.date+a.id));
- store.set('eps',eps);for(const b of back){const e=eps.find(e=>e.id===b.id);if(e&&b.d&&b.d!==e.duration){b.t*=e.duration/b.d;b.d=e.duration}}backs();renew();renderList(bad.length);if(!bad.length)keepOffline()}
+ store.set('eps',eps);backs();renew();renderList(bad.length);if(!bad.length)keepOffline()}
 // 这一集换过配音：没在播就马上换新的；正在播手机里存的旧版就等暂停再换
 const mixed=()=>isFinite(au.duration)&&Math.abs(au.duration-ep.duration)>3; // 网上已是新声音，手里还是旧文稿
+// 位置带着它那一版的时长存，用的时候才换算到正在放的这一版
+const fit=(id,t,d)=>{const n=(ep?.id===id?ep:eps.find(e=>e.id===id))?.duration;return d&&n?t*n/d:t};
 function renew(){if(!ep||dead)return;const e=eps.find(e=>e.id===ep.id);if(e&&e.audio!==ep.audio&&(au.paused||mixed()))load(e.id,!au.paused)}
 async function keepOffline(){ // 没听完的存到手机（最多 30 期），断网也能听；听完的不再占空间。sw.js 负责从这里取
  if(!window.caches)return;try{const c=await caches.open(AUDIO),keep=eps.filter(e=>!pos[e.id]?.done||e.id===ep?.id).slice(0,30),need=new Set([...keep.flatMap(e=>[e.audio,e.json]),...eps.filter(e=>due(e).length).map(e=>e.json),...(ep?[ep.audio,ep.json]:[])]);
@@ -145,7 +147,7 @@ function ui(){const t=au.currentTime,d=dur();$('play').innerHTML=au.paused?ICON.
  if(!drag){$('seek').value=d?t/d*1000:0;$('seek').style.setProperty('--p',(d?t/d*100:0)+'%');$('cur').textContent=mmss(t)}
  $('rem').textContent='-'+mmss(d-t);
  const p=pos[ep?.id]||{},c=ep?due(ep).length+'/'+Object.keys(p.got||{}).length+ep.id:'';if(c!==count){count=c;const n=ep?due(ep).length:0;$('ask').hidden=!ep?.marks?.length&&!doc?.say;$('ask').innerHTML=`<span>${n?`待答 ${n}`:'题目'}</span>`;$('dots').innerHTML=ep?dots(ep,p.got):'';renderList()}
- const b=back.find(b=>b.id===ep?.id);if(b&&!au.paused&&!au.seeking&&t>=b.t&&t<b.t+2)drop(b);follow()}
+ const b=back.find(b=>b.id===ep?.id);if(b&&!au.paused&&!au.seeking&&t>=fit(b.id,b.t,b.d)&&t<fit(b.id,b.t,b.d)+2)drop(b);follow()}
 function media(){if(!('mediaSession' in navigator))return;const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:ep.title,artist:ep.show||'信源',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
  for(const[a,f]of Object.entries({play:()=>au.play(),pause:()=>au.pause(),seekbackward:()=>seek(au.currentTime-15),seekforward:()=>seek(au.currentTime+15),seekto:d=>seek(d.seekTime)}))try{m.setActionHandler(a,f)}catch{}}
 $('list').onclick=e=>{if(e.target.closest('.todo'))return open('quiz',true);const b=e.target.closest('.ep');if(!b)return;if(ep&&ep.id===b.dataset.id&&!dead)return au.paused?au.play():au.pause();load(b.dataset.id,true)};
@@ -158,17 +160,17 @@ $('seek').onchange=()=>{const t=$('seek').value/1000*dur();drag=false;if(from!=n
 for(const ev of['pointerup','pointercancel','touchend'])$('seek').addEventListener(ev,()=>setTimeout(()=>{from=null;if(drag){drag=false;ui()}},60)); // 拖出去又拖回原处，不会有 change
 // 所有跳转都走这里，并留下「回到刚才」。每集记一个位置，最近的排最后；一分钟内连跳几次，记的仍是最初的位置
 // 用过或自然播到那里才消失
-let back=[].concat(store.get('back',[])),hop=0;
-function backs(){store.set('back',back);const b=back.at(-1);$('undo').hidden=!b;if(b){const e=eps.find(e=>e.id===b.id);$('undo').textContent=(ep&&b.id===ep.id||!e?'回到刚才的位置 ':`回到《${e.title}》`)+mmss(b.t)}}
+let back=[].concat(store.get('back',[])),hop=0;for(const b of back)b.d=b.d||pos[b.id]?.d||eps.find(e=>e.id===b.id)?.duration; // 2.6 存的没有时长
+function backs(){store.set('back',back);const b=back.at(-1);$('undo').hidden=!b;if(b){const e=eps.find(e=>e.id===b.id);$('undo').textContent=(ep&&b.id===ep.id||!e?'回到刚才的位置 ':`回到《${e.title}》`)+mmss(fit(b.id,b.t,b.d))}}
 const drop=b=>{back=back.filter(x=>x!==b);backs()};
 function jump(t,id=ep.id){const t0=dead?at:au.currentTime,old=back.find(b=>b.id===ep?.id),same=ep?.id===id,b=ep&&(old&&Date.now()-hop<6e4?old:{id:ep.id,t:t0,d:ep.duration});
  const q=pos[id],was=q&&!q.done&&q.t>5&&!same?{id,t:q.t,d:q.d}:null; // 跳到别集时，那一集原来听到的地方也留着
- if(!same||dead)load(id,true);seek(t);hop=Date.now();
+ if(!same||dead){const d=ep?.duration;load(id,true);if(same)t=fit(id,t,d)}seek(t);hop=Date.now();
  if(was&&!back.some(x=>x.id===id))back=[was,...back];
- if(b&&(b===old||t0>5||!same)&&!(same&&Math.abs(b.t-t)<5))back=back.filter(x=>x.id!==b.id).concat(b).slice(-5);backs()}
-$('undo').onclick=()=>{const b=back.at(-1);drop(b);if(!eps.some(e=>e.id===b.id))return;if(ep?.id!==b.id||dead)load(b.id,!au.paused||dead);seek(b.t);backs()};
+ if(b&&(b===old||t0>5||!same)&&!(same&&Math.abs(fit(b.id,b.t,b.d)-t)<5))back=back.filter(x=>x.id!==b.id).concat(b).slice(-5);backs()}
+$('undo').onclick=()=>{const b=back.at(-1);drop(b);if(!eps.some(e=>e.id===b.id))return;if(ep?.id!==b.id||dead)load(b.id,!au.paused||dead);seek(fit(b.id,b.t,b.d));backs()};
 let last=0,at=0,want=false;au.onplaying=()=>{want=true;tried=false};au.onseeking=()=>{seen=at=au.currentTime};au.ontimeupdate=()=>{if(!au.error)at=au.currentTime;if(!au.paused)heard();ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
-au.onplay=()=>{want=true;fin=false;ui();renderList()};au.onloadedmetadata=ui;au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renew();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
+au.onplay=()=>{want=true;fin=false;ui();renderList()};au.onloadedmetadata=()=>{ui();renew()};au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renew();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
 au.onerror=()=>{if(ep&&!tried){const t=at,on=want;source(!local);tried=true;au.playbackRate=au.defaultPlaybackRate=rate;if(t>1)au.currentTime=t;if(on)au.play().catch(()=>{});return}
  if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';dead=true};
 au.onseeked=()=>save();addEventListener('pagehide',()=>save());
@@ -184,7 +186,7 @@ function card(e,d,i){const q=d.quiz[i],p=pos[e.id]||{},open=i in(p.got||{}),k0=p
 const say=d=>d.say?`<section class="q"><div class="st">自己讲一遍</div><p>${esc(d.say)}</p><p class="say">用语音发到项目聊天，Claude 会说你漏了什么。</p></section>`:'';
 const renderQuiz=()=>{$('body').innerHTML=(total?'<h2>待答</h2>':'')+(all.map(a=>(total?`<h3>${esc(a.e.title)}</h3>`:`<h2>${esc(a.e.title)}</h2>`)+a.ids.map(i=>card(a.e,a.doc,i)).join('')+say(a.doc)).join('')||'<p class="msg">题目没取到，检查网络。</p>')};
 function answer(b){const q=b.closest('.q'),e=eps.find(x=>x.id===q.dataset.e),i=+q.dataset.i,d=all.find(a=>a.e.id===q.dataset.e).doc,p=rec(e.id);
- if(b.dataset.go==='hear'){const t0=i?d.quiz[i-1].t:0,t=Math.max(t0,...(d.chapters||[]).filter(c=>c.seg<=d.quiz[i].seg&&c.t!=null).map(c=>c.t));jump(t,e.id);au.play().catch(()=>{});return}
+ if(b.dataset.go==='hear'){const t0=i?d.quiz[i-1].t:0,t=Math.max(t0,...(d.chapters||[]).filter(c=>c.seg<=d.quiz[i].seg&&c.t!=null).map(c=>c.t));jump(fit(e.id,t,d.duration),e.id);au.play().catch(()=>{});return}
  p.got??={};p.pick??={};if(b.dataset.go==='redo'){delete p.got[i];delete p.pick[i]}else{p.pick[i]=+b.dataset.k;p.got[i]=p.pick[i]===d.quiz[i].answer}
  const g=Object.values(p.got);p.n=g.length;p.right=g.filter(Boolean).length;store.set('pos',pos);q.outerHTML=card(e,d,i);renderList();ui()}
 
