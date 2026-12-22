@@ -11,12 +11,13 @@
   python tools/make_episode.py ep1.md --engine voxcpm \
       --ref-a 我的声音.wav --ref-a-text "这段录音里说的原话"                               # 用你自己的声音（VoxCPM 克隆）
 
-  # 用别的模型逐句录好的声音（一句一个文件，按顺序 001.mp3、002.mp3…），这里只排停顿、合成和上架：
+  # 用别的模型录好的声音（文稿里一行 A: 一个文件，按顺序 001.mp3、002.mp3…），这里只排停顿、合成和上架。
+  # 一行可以是一整段：网页上会自动按句分行，点哪句跳哪句。
   python tools/make_episode.py ep1.md --engine files --lines 录音目录 --voice-a "CosyVoice3 若禾" --publish
 
 需要 ffmpeg 在 PATH 里。
 """
-import argparse, asyncio, hashlib, json, os, re, subprocess, sys, tempfile, time
+import argparse, asyncio, difflib, glob, hashlib, json, os, re, subprocess, sys, tempfile, time
 
 import numpy as np
 
@@ -24,29 +25,99 @@ SR = 24000
 CITE = re.compile(r"\[(\d+(?:\s*[,，、]\s*\d+)*)\]")
 
 
-PAUSE = re.compile(r"（停\s*([\d.]*)）")  # 文稿里写在问题后面：停约 2 秒，让人在心里想；不显示，不念。自动找的位置不对时写明第几秒，如（停 1.4）
+PAUSE = re.compile(r"（停\s*([\d.]*)）")  # 文稿里写在问题后面：停约 2 秒，让人在心里想；不显示，不念；一段里可以有几处。自动找的位置不对时写明是这段录音的第几秒，如（停 1.4）
 
 
 def speakable(t):
     return re.sub(r"\s+", " ", CITE.sub("", t)).strip()
 
 
-def widen(a, before, after, at=None, sec=2.0):
-    """把一句中间、问题后面的那处停顿拉长到 sec 秒。before、after 是停顿前后的字，用来估位置。"""
-    w = lambda t: len(re.sub(r"\W", "", t)) + 1.6 * len(re.findall(r"[，。？！、：；…]+", t.strip("，。？！、：；…")))  # 一个标点约占 1.6 个字的时间
+def weight(t):
+    """一段字大约念多久，以一个汉字为 1。标点按停顿算，英文字母按半个字算。"""
+    abc = sum(len(x) if x.isupper() else max(1, len(x) / 2) for x in re.findall(r"[A-Za-z]+", t))
+    return abc + len(re.findall(r"[^\W_A-Za-z]", t)) + 1.2 * len(re.findall(r"[，、：；,:;]", t)) + 2.2 * len(re.findall(r"[。？！…?!]+", t))
+
+
+def silences(a):
+    """录音里的停顿：(开始, 结束)，单位秒，0.1 秒以上，不含首尾。"""
     f = int(0.02 * SR)
     rms = np.sqrt(np.mean(a[:len(a) // f * f].reshape(-1, f) ** 2, axis=1))
     quiet = np.concatenate([[0], (rms < max(0.006, rms.max() * 0.03)).astype(int), [0]])
-    edge = np.flatnonzero(np.diff(quiet)).reshape(-1, 2)
-    aim, total = (w(before) + 0.8) / w(before + after), len(rms)
-    runs = [(x, y) for x, y in edge if y - x >= 6 and x > 0 and y < total]
-    runs = [q for q in runs if q[1] - q[0] >= 12] or runs  # 先看 0.24 秒以上的，字中间的短缝不算
-    if not runs:
-        sys.exit("这一句的问题后面没有停顿，要重录：" + before + after)
-    if at: x, y = min(runs, key=lambda q: abs((q[0] + q[1]) / 2 * 0.02 - at))
-    else: x, y = max(runs, key=lambda q: min(q[1] - q[0], 40) / 40 - 6 * abs((q[0] + q[1]) / 2 / total - aim))
-    m = (x + y) // 2 * f
-    return np.concatenate([a[:m], np.zeros(max(0, int(sec * SR) - (y - x) * f), np.float32), a[m:]]), m / SR
+    return [(x * 0.02, y * 0.02) for x, y in np.flatnonzero(np.diff(quiet)).reshape(-1, 2) if y - x >= 5 and x > 0 and y < len(rms)]
+
+
+EAR = None  # 语音识别（--asr），用来听出每个字在第几秒
+
+
+def listen(a):
+    """听一遍，返回 (每个字, 每个字的秒数)。"""
+    r = EAR.create_stream()
+    r.accept_waveform(16000, np.interp(np.arange(0, len(a), SR / 16000), np.arange(len(a)), a).astype(np.float32))
+    EAR.decode_stream(r)
+    ch, at = "", []
+    for w, t in zip(r.result.tokens, r.result.timestamps):
+        for c in re.sub(r"\W", "", w).lower():
+            ch += c; at.append(t)
+    return ch, at
+
+
+def align_by_ear(a, parts):
+    """听出每句最后一个字和下一句第一个字在哪，取中间那处停顿。对不上的返回 None。"""
+    ch, at = listen(a)
+    txt = [re.sub(r"\W", "", speakable(p)).lower() for p in parts]
+    all_, hit = "".join(txt), {}
+    for x, y, n in difflib.SequenceMatcher(None, all_, ch, autojunk=False).get_matching_blocks():
+        for i in range(n):
+            hit[x + i] = at[y + i]
+    runs, out, k = silences(a), [], 0
+    for p in txt[:-1]:
+        k += len(p)
+        l, r = max((i for i in hit if i < k), default=None), min((i for i in hit if i >= k), default=None)
+        if l is None or r is None:
+            return None
+        x, y = hit[l] + 0.12, hit[r] + 0.1  # 识别给的是字开头附近
+        inside = [q for q in runs if q[1] > x - 0.05 and q[0] < y + 0.1]
+        out.append(max(inside, key=lambda q: q[1] - q[0]) if inside else (max(x, y - 0.1), y))
+    return out if all(p[1] <= q[0] + 0.01 for p, q in zip(out, out[1:])) else None
+
+
+def align(a, parts):
+    """parts 是一段录音里依次念的几句，返回句与句之间各是哪处停顿。停顿不够分时返回 None。没有语音识别时按字数估，约六分之一会估错。"""
+    if EAR:
+        return align_by_ear(a, parts)
+    runs, n = silences(a), len(parts) - 1
+    if len(runs) < n:
+        return None
+    w = [weight(speakable(p)) for p in parts]
+    rate = len(a) / SR / sum(w)
+    best = {-1: (0.0, 0.0, [])}  # 选到第几处停顿 -> (代价, 时间, 选过的)
+    for j in range(n):
+        new = {}
+        for k, (x, y) in enumerate(runs):
+            m, want = (x + y) / 2, w[j] * rate
+            c = [(v[0] + (m - v[1] - want) ** 2 / (want + 0.5) - 1.5 * min(y - x, 0.6), v[2]) for q, v in best.items() if q < k]
+            if c:
+                cost, path = min(c, key=lambda z: z[0])
+                new[k] = (cost, m, path + [k])
+        best = new
+    want = w[n] * rate
+    return [runs[k] for k in min(best.values(), key=lambda v: v[0] + (len(a) / SR - v[1] - want) ** 2 / (want + 0.5))[2]] if best else None
+
+
+SENT = re.compile(r"[^。？！?!…]*[。？！?!…]+(?:[”’」』）\"]|\[[^\]]*\])*|[^。？！?!…]+$")
+
+
+def cut(text, stops):
+    """按句号、问号和（停）切开。返回 [(字, 后面那处停顿的写法或 None)]。"""
+    ends, k = set(stops), 0
+    for m in SENT.finditer(text):
+        ends.add(m.end())
+    out = []
+    for e in sorted(ends | {len(text)}):
+        if text[k:e].strip():
+            out.append((text[k:e], stops.get(e)))
+        k = e
+    return out
 
 
 def parse_script(txt):
@@ -114,10 +185,11 @@ def parse_script(txt):
         if ep["transcript"] and not l.startswith(("-", "*")):
             ep["transcript"][-1]["text"] += l
     for s in ep["transcript"]:
-        m = PAUSE.search(s["text"])
-        if m:
-            s["pause"] = speakable(s["text"][:m.start()]), float(m.group(1) or 0)
-            s["text"] = PAUSE.sub("", s["text"])
+        s["stops"], text, k = {}, "", 0
+        for m in PAUSE.finditer(s["text"]):
+            text += s["text"][k:m.start()]; k = m.end()
+            s["stops"][len(text)] = float(m.group(1) or 0)
+        s["text"] = text + s["text"][k:]
     for q in ep["quiz"]:
         if q["seg"] < 0 or q["answer"] < 0 or not 2 <= len(q["options"]) <= 4 or not q["explain"]:
             sys.exit("这道题没写全（要有 2–4 个选项、一个 + 正确项、一句 = 解释，且前面有对话）：" + q["q"])
@@ -260,7 +332,14 @@ def publish(meta, mp3):
     json.dump(idx, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+def load_ear(d):
+    import sherpa_onnx
+    m = glob.glob(d.rstrip("/") + "/model*.onnx")
+    return sherpa_onnx.OfflineRecognizer.from_sense_voice(model=sorted(m)[0], tokens=d.rstrip("/") + "/tokens.txt", num_threads=os.cpu_count() or 4, language="zh", use_itn=False)
+
+
 def main():
+    global EAR
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script")
     ap.add_argument("--out", default="out")
@@ -272,11 +351,13 @@ def main():
     ap.add_argument("--model-dir", default="models/kokoro-multi-lang-v1_1")
     ap.add_argument("--voxcpm-model", default="openbmb/VoxCPM2")
     ap.add_argument("--ref-a"); ap.add_argument("--ref-a-text"); ap.add_argument("--ref-b"); ap.add_argument("--ref-b-text")
+    ap.add_argument("--asr", help="SenseVoice 模型目录（GitHub k2-fsa/sherpa-onnx 的 asr-models）；一行是一整段时要用，分句才准")
     ap.add_argument("--bitrate", default="64k")
     ap.add_argument("--id", help="节目 id（默认用文件名）")
     ap.add_argument("--publish", action="store_true", help="写进网页的 episodes/ 并更新 index.json")
     args = ap.parse_args()
 
+    EAR = load_ear(args.asr) if args.asr else None
     ep = parse_script(open(args.script, encoding="utf-8").read())
     if not ep["transcript"]:
         sys.exit("没有找到以 A: / B: 开头的对话")
@@ -289,42 +370,69 @@ def main():
     chap_starts = {c["seg"] for c in ep["chapters"]}
     pieces, t, prev = [], 0.0, None
 
-    def add(text, sp, pause, hint):
-        """读一句，返回时长。去掉首尾静音，避免停顿忽长忽短。"""
+    def add(text, sp, stops):
+        """读一段，返回里面每一行 [(字, 开始, 时长)]。去掉首尾静音；段中的（停）拉长到 2 秒。"""
         nonlocal t
         audio = [eng.say(part, sp) for part in ([text] if args.engine == "files" else split_long(speakable(text))) if part.strip()]
         a = np.concatenate(audio) if audio else np.zeros(int(0.3 * SR), np.float32)
         nz = np.where(np.abs(a) > 0.01)[0]
         if len(nz):
             a = a[max(0, nz[0] - int(0.03 * SR)): nz[-1] + int(0.08 * SR)]
-        after = speakable(text)[len(pause or ""):]
-        if pause and re.sub(r"\W", "", after):
-            a, at = widen(a, pause, after, hint)
-            print(f"\n停在 {at:.2f} 秒：{pause}｜{after}")
-        pieces.append(a); t += len(a) / SR
-        return round(len(a) / SR, 2)
+        parts = cut(text, stops)
+        where = align(a, [p for p, _ in parts]) if len(parts) > 1 else []
+        if where is None:
+            if any(h is not None for _, h in parts[:-1]):
+                sys.exit("这一段的停顿不够，要重录：" + text)
+            print("\n这一段停顿太少，整段当一行：" + text[:20]); parts, where = [(text, None)], []
+        out, line, start, k, base = [], "", 0.0, 0, t
+        for j, (p, h) in enumerate(parts):
+            line += p
+            if j == len(parts) - 1:
+                m = len(a) / SR
+            else:
+                x, y = where[j]
+                if h:  # 文稿写明了第几秒
+                    x, y = min(silences(a), key=lambda q: abs(sum(q) / 2 - h))
+                m = (x + y) / 2
+            if j < len(parts) - 1 and h is None and (len(line) < 18 or len(parts[j + 1][0]) < 6):
+                continue  # 太短的和下一句放一行
+            pieces.append(a[int(k * SR):int(m * SR)]); t += (m - k); k = m
+            out.append((line.strip(), start if not out else out[-1][3], None, None))
+            if j < len(parts) - 1:
+                if h is not None:
+                    add_ = max(0.0, 2.0 - (y - x)); pieces.append(np.zeros(int(add_ * SR), np.float32)); t += add_
+                    print(f"\n停在 {m:.2f} 秒：{p}｜{parts[j + 1][0]}")
+                nxt = t - base + (y - x) / 2 - 0.05
+            else:
+                nxt = t - base
+            out[-1] = (*out[-1][:2], t - base - out[-1][1], nxt); line = ""
+        return [(x, round(base + b, 2), round(d, 2)) for x, b, d, _ in out]
 
     def rest(sec):
         nonlocal t
         pieces.append(np.zeros(int(sec * SR), np.float32)); t += sec
 
-    n, think = len(ep["transcript"]), False
+    n, think, lines, first = len(ep["transcript"]), False, [], []  # lines 是网页上的一行一行，first 是每段从第几行开始
     for i, s in enumerate(ep["transcript"]):
         if i:
             rest(2.0 if think else 1.3 if i in chap_starts else 0.32 if s["sp"] != prev else gap(ep["transcript"][i - 1]["text"], s["text"]))
-        s["t"] = round(t, 2)
-        pause, hint = s.pop("pause", (None, 0))
-        s["d"] = add(s["text"], s["sp"], pause, hint)
-        think = pause == speakable(s["text"])
+        first.append(len(lines))
+        lines += [{"sp": s["sp"], "text": x, "t": b, "d": d} for x, b, d in add(s["text"], s["sp"], s["stops"])]
+        think = len(s["text"]) in s["stops"]
         prev = s["sp"]
         if s.get("hold"):
-            pieces.append(chime(s["hold"])); t += s["hold"]
+            pieces.append(chime(s["hold"])); t += s["hold"]; lines[-1]["hold"] = s["hold"]
         for q in [q for q in ep["quiz"] if q["seg"] == i]:
             q["t"] = round(t, 2)
         print(f"\r{i + 1}/{n}  {t / 60:.1f} 分钟", end="", flush=True)
     print()
+    first.append(len(lines))
     for c in ep["chapters"]:
-        c["t"] = ep["transcript"][c["seg"]]["t"] if c["seg"] < n else round(t, 2)
+        c["seg"] = first[c["seg"]]
+        c["t"] = lines[c["seg"]]["t"] if c["seg"] < len(lines) else round(t, 2)
+    for q in ep["quiz"]:
+        q["seg"] = first[q["seg"] + 1] - 1
+    ep["transcript"] = lines
 
     pcm = np.concatenate(pieces)
     peak = float(np.max(np.abs(pcm))) or 1.0
