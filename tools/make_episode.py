@@ -292,6 +292,9 @@ class Files:
 def gap(a, b):
     """同一个人两句之间停多久：问完、话没说完多停一点，紧接着的短句接得快。"""
     end = a.rstrip('"”’」')[-1:]
+    if len(a) >= 50 and len(b) >= 50:  # 一段一段的稿子：接着说的停得短，换话题的停得长
+        g = 0.95 if end == "…" else 0.75 if re.match(r"好，|说到|反过来|还没完|切完|第[一二三四五]个?件?|最后|就这些", b) else 0.42 if re.match(r"不过|所以|可是?|那|因为|其实|而且|还真|有，|你", b) else 0.62 if end in "？?" else 0.56
+        return g + (len(a) * 7 + len(b) * 3) % 13 / 100
     g = 0.75 if end in "？?" else 0.85 if end == "…" else 0.45
     if len(b) <= 8: g -= 0.12
     if len(a) >= 60: g += 0.1
@@ -361,6 +364,7 @@ def main():
     ap.add_argument("--ref-a"); ap.add_argument("--ref-a-text"); ap.add_argument("--ref-b"); ap.add_argument("--ref-b-text")
     ap.add_argument("--asr", help="SenseVoice 模型目录（GitHub k2-fsa/sherpa-onnx 的 asr-models）；一行是一整段时要用，分句才准")
     ap.add_argument("--bitrate", default="64k")
+    ap.add_argument("--lufs", type=float, default=-18, help="整集响度")
     ap.add_argument("--id", help="节目 id（默认用文件名）")
     ap.add_argument("--publish", action="store_true", help="写进网页的 episodes/ 并更新 index.json")
     args = ap.parse_args()
@@ -425,7 +429,7 @@ def main():
     n, think, lines, first = len(ep["transcript"]), False, [], []  # lines 是网页上的一行一行，first 是每段从第几行开始
     for i, s in enumerate(ep["transcript"]):
         if i:
-            rest(2.0 if think else 1.3 if i in chap_starts else 0.32 if s["sp"] != prev else gap(ep["transcript"][i - 1]["text"], s["text"]))
+            rest(2.0 if think else 1.15 + len(s["text"]) * 7 % 31 / 100 if i in chap_starts else 0.32 if s["sp"] != prev else gap(ep["transcript"][i - 1]["text"], s["text"]))
         first.append(len(lines))
         lines += [{"sp": s["sp"], "text": x, "t": b, "d": d} for x, b, d in add(s["text"], s["sp"], s["stops"])]
         think = len(s["text"]) in s["stops"]
@@ -450,8 +454,11 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     base = os.path.splitext(os.path.basename(args.script))[0]
     mp3 = os.path.join(args.out, base + ".mp3")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "pipe:0",
-                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", args.bitrate,
+    raw = ["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "pipe:0"]
+    r = subprocess.run(["ffmpeg", "-nostats", *raw, "-af", "ebur128=peak=true", "-f", "null", "-"], input=pcm.tobytes(), capture_output=True, check=True).stderr.decode()
+    lufs, top = (float(re.findall(k + r":\s+(-?[\d.]+)", r)[-1]) for k in ("I", "Peak"))
+    gain = min(args.lufs - lufs, -1.5 - top)  # 整集只调一个音量，不逐处压，免得忽大忽小
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *raw, "-af", f"volume={gain:.2f}dB", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", args.bitrate,
                     "-metadata", f"title={ep['title']}", "-metadata", f"artist={ep['show'] or '信源'}", mp3],
                    input=pcm.tobytes(), check=True)
 
