@@ -1,6 +1,7 @@
 /* 断网能打开：网页文件先问网上，3 秒没回就用上次存的；播客从 app-audio 里取，按 Range 切给播放器。
-   只管 app/ 这一层，不碰上一层的 ../sw.js 和它的缓存。发新版时与 index.html 同步改 VER。 */
-const VER = '2.1';
+   只管 app/ 这一层，不碰上一层的 ../sw.js 和它的缓存。发新版时与 index.html 同步改 VER；
+   同版本号返修时改 REV 让浏览器识别 sw.js 字节变化，触发重新 install 并绕过 HTTP 缓存整套原子刷新 app-shell。 */
+const VER = '3.0', REV = '3.0-r1';
 const SHELL = 'app-shell', AUDIO = 'app-audio';
 const JS = ['shell.js', 'listen.js', 'watch.js', 'queue.js'].map(f => `${f}?r=${VER}`);
 const FILES = ['./', ...JS, 'picks.json', '../icon-180.png'];
@@ -11,7 +12,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   const pairs = await Promise.all(FILES.map(async u => {
     const url = new URL(u, root).href;
     const r = await fetch(url, { cache: 'no-store' });
-    if (!r.ok) throw new Error('install ' + u + ' ' + r.status);
+    if (!r.ok) throw new Error('install ' + REV + ' ' + u + ' ' + r.status);
     const body = await r.arrayBuffer();
     return [url, new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers })];
   }));

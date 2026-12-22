@@ -1,7 +1,7 @@
 // 用法：node app/queue.test.js
 'use strict';
 const assert = require('assert');
-const { topicsOf, pickNext, queueStep } = require('./queue.js');
+const { kindOf, topicsOf, laneItems, pickNext, migrateState, queueStep } = require('./queue.js');
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -16,229 +16,252 @@ function test(name, fn) {
 }
 
 const mk = (key, topic, done = false) => ({ key, topic, done });
+const base = (o = {}) => ({ tab: 'v', curv: '', curp: '', skipv: [], skipp: [], ...o });
 
-test('1. 一个主题过完才到下一个主题', () => {
+test('1. 两条路隔离：视频路只含视频、播客路只含播客，且按主题归组、自己加的排最后', () => {
+  const items = [
+    mk('vid:u1', '自己加的'),
+    mk('ep:1', 'AI 基础'),
+    mk('vid:1', '审美'),
+    mk('ep:2', 'AI 基础'),
+    mk('vid:2', 'AI 前沿'),
+    mk('vid:3', '审美'),
+  ];
+  assert.strictEqual(kindOf('vid:1'), 'v');
+  assert.strictEqual(kindOf('ep:1'), 'p');
+  assert.deepStrictEqual(laneItems(items, 'v').map(x => x.key), ['vid:1', 'vid:3', 'vid:2', 'vid:u1']);
+  assert.deepStrictEqual(laneItems(items, 'p').map(x => x.key), ['ep:1', 'ep:2']);
+  assert.deepStrictEqual(topicsOf(laneItems(items, 'v')), ['审美', 'AI 前沿', '自己加的']);
+});
+
+test('2. 首次从 2.1 升级：旧 app-cur 按类别分到两条路，tab 跟着它；无旧键默认 v', () => {
+  const m1 = migrateState('vid:bili:BV1:1', ['vid:2', 'ep:3']);
+  assert.deepStrictEqual(m1, { tab: 'v', curv: 'vid:bili:BV1:1', curp: '', skipv: ['vid:2'], skipp: ['ep:3'] });
+
+  const m2 = migrateState('ep:ai-02-ai-map', ['ep:ai-01-next-token']);
+  assert.deepStrictEqual(m2, { tab: 'p', curv: '', curp: 'ep:ai-02-ai-map', skipv: [], skipp: ['ep:ai-01-next-token'] });
+
+  const m3 = migrateState('', []);
+  assert.deepStrictEqual(m3, { tab: 'v', curv: '', curp: '', skipv: [], skipp: [] });
+});
+
+test('3. 视频看完：本主题下一条没看的，没有就下一个主题，不自动开播', () => {
+  const items = [
+    mk('vid:1', '审美', false),
+    mk('vid:2', '审美', true),
+    mk('vid:3', '审美', false),
+    mk('vid:4', 'AI 前沿', false),
+  ];
+  const r1 = queueStep(items, base({ curv: 'vid:2', curp: 'ep:1' }), { type: 'advance', key: 'vid:2', wantPlay: true });
+  assert.strictEqual(r1.curv, 'vid:3');
+  assert.strictEqual(r1.autoPlay, false);
+  assert.strictEqual(r1.curp, 'ep:1');
+
+  items[2].done = true;
+  const r2 = queueStep(items, base({ curv: 'vid:3', curp: 'ep:1' }), { type: 'advance', key: 'vid:3' });
+  assert.strictEqual(r2.curv, 'vid:1');
+  assert.strictEqual(r2.autoPlay, false);
+
+  items[0].done = true;
+  const r3 = queueStep(items, base({ curv: 'vid:1', curp: 'ep:1' }), { type: 'advance', key: 'vid:1' });
+  assert.strictEqual(r3.curv, 'vid:4');
+  assert.strictEqual(r3.autoPlay, false);
+});
+
+test('4. 播客听完：直接往下播（autoPlay: true）', () => {
   const items = [
     mk('ep:1', 'AI 基础', true),
     mk('ep:2', 'AI 基础', false),
     mk('vid:1', '审美', false),
-    mk('vid:2', 'AI 前沿', false),
   ];
-  const r1 = pickNext(items, { topic: 'AI 基础' });
-  assert.strictEqual(r1.item.key, 'ep:2');
-  items[1].done = true;
-  const r2 = pickNext(items, { topic: 'AI 基础' });
-  assert.strictEqual(r2.item.key, 'vid:1');
-  items[2].done = true;
-  const r3 = pickNext(items, { topic: '审美' });
-  assert.strictEqual(r3.item.key, 'vid:2');
+  const r = queueStep(items, base({ tab: 'p', curv: 'vid:1', curp: 'ep:1' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(r.curp, 'ep:2');
+  assert.strictEqual(r.autoPlay, true);
+  assert.strictEqual(r.curv, 'vid:1');
 });
 
-test('2. 自己加的排在所有主题最后', () => {
+test('5. 两边互不带动：视频全看完绝不到播客，播客全听完绝不到视频', () => {
   const items = [
-    mk('vid:u1', '自己加的'),
-    mk('ep:1', 'AI 基础'),
-    mk('vid:1', '审美'),
-    mk('vid:u2', '自己加的'),
-    mk('vid:2', 'AI 前沿'),
+    mk('vid:1', '审美', true),
+    mk('ep:1', 'AI 基础', false),
   ];
-  assert.deepStrictEqual(topicsOf(items), ['AI 基础', '审美', 'AI 前沿', '自己加的']);
-  const init = queueStep(items, { cur: '', skips: [] }, { type: 'init' });
-  assert.strictEqual(init.cur, 'ep:1');
-  items[1].done = true; items[2].done = true; items[4].done = true;
-  const last = pickNext(items, { topic: 'AI 前沿' });
-  assert.strictEqual(last.item.key, 'vid:u1');
+  const rv = queueStep(items, base({ tab: 'v', curv: 'vid:1', curp: 'ep:1' }), { type: 'advance', key: 'vid:1' });
+  assert.strictEqual(rv.curv, '');
+  assert.strictEqual(rv.item, null);
+  assert.strictEqual(rv.curp, 'ep:1');
+  assert.strictEqual(rv.autoPlay, false);
+
+  const items2 = [
+    mk('vid:1', '审美', false),
+    mk('ep:1', 'AI 基础', true),
+  ];
+  const rp = queueStep(items2, base({ tab: 'v', curv: 'vid:1', curp: 'ep:1' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(rp.curp, '');
+  assert.strictEqual(rp.item, null);
+  assert.strictEqual(rp.curv, 'vid:1');
+  assert.strictEqual(rp.autoPlay, false);
 });
 
-test('3. 跳过的条目留到整圈走完再回来', () => {
+test('6. 看视频时播客在后台播完：推进播客到下一集，绝不改视频停在哪一条', () => {
   const items = [
-    mk('ep:1', 'AI 基础'),
-    mk('ep:2', 'AI 基础'),
-    mk('vid:1', '审美'),
-    mk('vid:u1', '自己加的'),
+    mk('vid:1', '审美', false),
+    mk('vid:2', '审美', false),
+    mk('ep:1', 'AI 基础', true),
+    mk('ep:2', 'AI 基础', false),
   ];
-  let st = { cur: 'ep:1', skips: [] };
-  // 跳过 ep:1 -> 先走同主题 ep:2
-  st = queueStep(items, st, { type: 'skip' });
-  assert.strictEqual(st.cur, 'ep:2');
-  assert.deepStrictEqual(st.skips, ['ep:1']);
-  // ep:2 做完 -> 去审美 vid:1，不回到 ep:1
-  items[1].done = true;
-  st = queueStep(items, st, { type: 'advance', key: 'ep:2', wantPlay: true });
-  assert.strictEqual(st.cur, 'vid:1');
-  // vid:1 做完 -> 去自己加的 vid:u1，不回到 ep:1
-  items[2].done = true;
-  st = queueStep(items, st, { type: 'advance', key: 'vid:1' });
-  assert.strictEqual(st.cur, 'vid:u1');
-  // vid:u1 做完 -> 整圈走完，ep:1 回来且 skips 清空
-  items[3].done = true;
-  st = queueStep(items, st, { type: 'advance', key: 'vid:u1' });
-  assert.strictEqual(st.cur, 'ep:1');
-  assert.deepStrictEqual(st.skips, []);
-});
-
-test('4. 全部跳过时重新来一轮，不卡住、不死循环', () => {
-  const items = [
-    mk('ep:1', 'AI 基础'),
-    mk('ep:2', 'AI 基础'),
-    mk('vid:1', '审美'),
-  ];
-  let st = { cur: 'ep:1', skips: [] };
-  const visited = [];
-  for (let i = 0; i < 6; i++) {
-    st = queueStep(items, st, { type: 'skip' });
-    visited.push(st.cur);
-  }
-  assert.deepStrictEqual(visited, ['ep:2', 'vid:1', 'ep:1', 'ep:2', 'vid:1', 'ep:1']);
-});
-
-test('5. 只剩 1 条未做时跳过，返回自身且不死循环', () => {
-  const items = [mk('ep:1', 'AI 基础', true), mk('vid:1', '审美', false)];
-  const st = queueStep(items, { cur: 'vid:1', skips: [] }, { type: 'skip' });
-  assert.strictEqual(st.cur, 'vid:1');
-  assert.deepStrictEqual(st.skips, []);
-});
-
-test('6. 移出正在看的那条就换同主题下一条（同主题空了再到下一主题）', () => {
-  const itemsAfterRemove = [
-    mk('ep:1', 'AI 基础'),
-    mk('vid:2', '审美'),
-    mk('vid:3', 'AI 前沿'),
-  ];
-  const r1 = queueStep(itemsAfterRemove, { cur: 'vid:1', skips: [] }, { type: 'removed', key: 'vid:1', topic: '审美' });
-  assert.strictEqual(r1.cur, 'vid:2');
-  assert.strictEqual(r1.autoPlay, false);
-
-  const itemsAfterRemoveLastInTopic = [
-    mk('ep:1', 'AI 基础'),
-    mk('vid:3', 'AI 前沿'),
-  ];
-  const r2 = queueStep(itemsAfterRemoveLastInTopic, { cur: 'vid:2', skips: [] }, { type: 'removed', key: 'vid:2', topic: '审美' });
-  assert.strictEqual(r2.cur, 'ep:1'); // 审美已不在主题列表，回到开头或下一可用主题，不为空
-});
-
-test('7. 移出非当前条目时，当前条目保持不变且清掉它的跳过记录', () => {
-  const items = [mk('ep:1', 'AI 基础'), mk('vid:2', '审美')];
-  const r = queueStep(items, { cur: 'ep:1', skips: ['vid:1', 'vid:2'] }, { type: 'removed', key: 'vid:1', topic: '审美' });
-  assert.strictEqual(r.cur, 'ep:1');
-  assert.deepStrictEqual(r.skips, ['vid:2']);
-});
-
-test('8. 全部过完时返回 item: null、cur: ""（交由页面显示一句说明，不空白）', () => {
-  const items = [mk('ep:1', 'AI 基础', true), mk('vid:1', '审美', true)];
-  const r1 = pickNext(items, { topic: '审美' });
-  assert.strictEqual(r1.item, null);
-  const r2 = queueStep(items, { cur: 'vid:1', skips: [] }, { type: 'advance', key: 'vid:1' });
-  assert.strictEqual(r2.item, null);
-  assert.strictEqual(r2.cur, '');
-  assert.strictEqual(r2.autoPlay, false);
-});
-
-test('9. 点清单里的任何一条（未做或已做）都停在那条，不自动出声，并清掉它的跳过记录', () => {
-  const items = [mk('ep:1', 'AI 基础', true), mk('ep:2', 'AI 基础', false), mk('vid:1', '审美', true)];
-  const r1 = queueStep(items, { cur: 'ep:1', skips: ['ep:2'] }, { type: 'pick', key: 'ep:2' });
-  assert.strictEqual(r1.cur, 'ep:2');
-  assert.strictEqual(r1.autoPlay, false);
-  assert.deepStrictEqual(r1.skips, []);
-
-  const r2 = queueStep(items, { cur: 'ep:2', skips: [] }, { type: 'pick', key: 'vid:1' });
-  assert.strictEqual(r2.cur, 'vid:1');
-  assert.strictEqual(r2.autoPlay, false);
-});
-
-test('10. 换主题切换到下一个有未做条目的主题（即使该主题此前被跳过）', () => {
-  const items = [mk('ep:1', 'AI 基础'), mk('ep:2', 'AI 基础'), mk('vid:1', '审美')];
-  const r1 = queueStep(items, { cur: 'ep:1', skips: [] }, { type: 'turn' });
-  assert.strictEqual(r1.cur, 'vid:1');
-  assert.strictEqual(r1.autoPlay, false);
-
-  const r2 = queueStep(items, { cur: 'ep:1', skips: ['vid:1'] }, { type: 'turn' });
-  assert.strictEqual(r2.cur, 'vid:1');
-  assert.deepStrictEqual(r2.skips, []);
-});
-
-test('11. 自动接下一条：播客接播客直接往下播（autoPlay: true）', () => {
-  const items = [mk('ep:1', 'AI 基础', true), mk('ep:2', 'AI 基础', false)];
-  const r = queueStep(items, { cur: 'ep:1', skips: [] }, { type: 'advance', key: 'ep:1', wantPlay: true });
-  assert.strictEqual(r.cur, 'ep:2');
+  const r = queueStep(items, base({ tab: 'v', curv: 'vid:2', curp: 'ep:1' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(r.tab, 'v');
+  assert.strictEqual(r.curv, 'vid:2');
+  assert.strictEqual(r.curp, 'ep:2');
   assert.strictEqual(r.autoPlay, true);
 });
 
-test('12. 自动接下一条：播客播完后下一条是视频时停下不自动播（autoPlay: false）', () => {
-  const items = [mk('ep:1', 'AI 基础', true), mk('vid:1', '审美', false)];
-  const r = queueStep(items, { cur: 'ep:1', skips: [] }, { type: 'advance', key: 'ep:1', wantPlay: true });
-  assert.strictEqual(r.cur, 'vid:1');
-  assert.strictEqual(r.autoPlay, false);
-});
-
-test('13. 自动接下一条：视频播完换成下一条（无论是视频还是播客）都不自动开播', () => {
-  const items1 = [mk('vid:1', '审美', true), mk('vid:2', '审美', false)];
-  const r1 = queueStep(items1, { cur: 'vid:1', skips: [] }, { type: 'advance', key: 'vid:1', wantPlay: true });
-  assert.strictEqual(r1.cur, 'vid:2');
+test('7. 左右滑只在同一类里换条：不算跳过、不改进度、不自动出声、不动另一条路', () => {
+  const items = [
+    mk('vid:1', '审美', false),
+    mk('vid:2', '审美', false),
+    mk('ep:1', 'AI 基础', false),
+    mk('ep:2', 'AI 基础', false),
+  ];
+  const r1 = queueStep(items, base({ tab: 'v', curv: 'vid:1', curp: 'ep:1' }), { type: 'swipe', key: 'vid:2', lane: 'v' });
+  assert.strictEqual(r1.curv, 'vid:2');
+  assert.deepStrictEqual(r1.skipv, []);
+  assert.strictEqual(r1.curp, 'ep:1');
   assert.strictEqual(r1.autoPlay, false);
 
-  const items2 = [mk('ep:1', 'AI 基础', false), mk('vid:1', '审美', true)];
-  const r2 = queueStep(items2, { cur: 'vid:1', skips: ['ep:1'] }, { type: 'advance', key: 'vid:1', wantPlay: true });
-  assert.strictEqual(r2.cur, 'ep:1');
-  assert.strictEqual(r2.autoPlay, false);
+  const r2 = queueStep(items, r1, { type: 'swipe', key: 'ep:2', lane: 'v' });
+  assert.strictEqual(r2.curv, 'vid:2');
+  assert.strictEqual(r2.curp, 'ep:1');
 });
 
-test('14. 播客播完时若当前停在别条，不抢占当前条目', () => {
-  const items = [mk('ep:1', 'AI 基础', true), mk('ep:2', 'AI 基础', false), mk('vid:1', '审美', false)];
-  const r = queueStep(items, { cur: 'vid:1', skips: [] }, { type: 'advance', key: 'ep:1', wantPlay: true });
-  assert.strictEqual(r.cur, 'vid:1');
-  assert.strictEqual(r.autoPlay, false);
-});
-
-test('15. 初始选条：优先接上次未听完的播客，否则停在首个主题第 1 条', () => {
-  const items = [mk('ep:1', 'AI 基础'), mk('ep:2', 'AI 基础'), mk('vid:1', '审美')];
-  const r1 = queueStep(items, { cur: '', skips: [] }, { type: 'init', lastKey: 'ep:2' });
-  assert.strictEqual(r1.cur, 'ep:2');
-  const r2 = queueStep(items, { cur: '', skips: [] }, { type: 'init', lastKey: '' });
-  assert.strictEqual(r2.cur, 'ep:1');
-});
-
-test('16. 播客目录取不到（只剩视频）时，停在第一条视频不空白', () => {
-  const items = [mk('vid:1', '审美'), mk('vid:2', 'AI 前沿')];
-  const r = queueStep(items, { cur: '', skips: [] }, { type: 'init', lastKey: '' });
-  assert.strictEqual(r.cur, 'vid:1');
-  assert.strictEqual(r.autoPlay, false);
-});
-
-test('17. 当前在中间主题（「审美」），看完后先到其他未完成主题（「AI 基础」），最后才到「自己加的」', () => {
+test('8. 自己加的排最后；已经在自己加的里时先过完它再走其他未看主题', () => {
   const items = [
-    mk('ep:1', 'AI 基础', false),
-    mk('vid:1', '审美', true),
-    mk('vid:2', 'AI 前沿', false),
     mk('vid:u1', '自己加的', false),
+    mk('vid:u2', '自己加的', false),
+    mk('vid:1', '审美', false),
+    mk('vid:2', 'AI 前沿', false),
   ];
-  // 从「审美」看完先到「AI 前沿」
-  const r1 = pickNext(items, { topic: '审美' });
-  assert.strictEqual(r1.item.key, 'vid:2');
-  // 「AI 前沿」看完后，先回到未听的「AI 基础」，不到「自己加的」
+  const init = queueStep(items, base(), { type: 'init', lane: 'v' });
+  assert.strictEqual(init.curv, 'vid:1');
+
   items[2].done = true;
-  const r2 = pickNext(items, { topic: 'AI 前沿' });
-  assert.strictEqual(r2.item.key, 'ep:1');
-  // 只有当「AI 基础」也做完，其他主题都没有可放的了，才轮到「自己加的」
+  const r1 = pickNext(items, { lane: 'v', topic: '审美' });
+  assert.strictEqual(r1.item.key, 'vid:2');
+
+  items[3].done = true;
+  const r2 = pickNext(items, { lane: 'v', topic: 'AI 前沿' });
+  assert.strictEqual(r2.item.key, 'vid:u1');
+
+  items[2].done = false;
   items[0].done = true;
-  const r3 = pickNext(items, { topic: 'AI 基础' });
-  assert.strictEqual(r3.item.key, 'vid:u1');
+  const r3 = pickNext(items, { lane: 'v', topic: '自己加的', fromKey: 'vid:u1' });
+  assert.strictEqual(r3.item.key, 'vid:u2');
+
+  items[1].done = true;
+  const r4 = pickNext(items, { lane: 'v', topic: '自己加的', fromKey: 'vid:u2' });
+  assert.strictEqual(r4.item.key, 'vid:1');
 });
 
-test('18. 当前已经在「自己加的」里时，先过完「自己加的」再走到其他未完成主题', () => {
+test('9. 看过的跳过', () => {
   const items = [
-    mk('ep:1', 'AI 基础', false),
-    mk('vid:1', '审美', false),
-    mk('vid:u1', '自己加的', true),
-    mk('vid:u2', '自己加的', false),
+    mk('vid:1', '审美', true),
+    mk('vid:2', '审美', true),
+    mk('vid:3', '审美', false),
+    mk('vid:4', 'AI 前沿', true),
   ];
-  // 已经在「自己加的」里，先继续过「自己加的」剩余条目
-  const r1 = pickNext(items, { topic: '自己加的' });
-  assert.strictEqual(r1.item.key, 'vid:u2');
-  // 「自己加的」过完后，走到其他未完成主题（「AI 基础」）
-  items[3].done = true;
-  const r2 = pickNext(items, { topic: '自己加的' });
-  assert.strictEqual(r2.item.key, 'ep:1');
+  const r = queueStep(items, base({ curv: 'vid:1' }), { type: 'advance', key: 'vid:1' });
+  assert.strictEqual(r.curv, 'vid:3');
+});
+
+test('10. 全部过完时返回 item: null、cur 为空字符串（交由海报处显示全部看完了）', () => {
+  const items = [mk('vid:1', '审美', true), mk('vid:2', 'AI 前沿', true)];
+  const r1 = queueStep(items, base({ curv: 'vid:2' }), { type: 'advance', key: 'vid:2' });
+  assert.strictEqual(r1.item, null);
+  assert.strictEqual(r1.curv, '');
+
+  const r2 = queueStep(items, base(), { type: 'init', lane: 'v' });
+  assert.strictEqual(r2.item, null);
+  assert.strictEqual(r2.curv, '');
+});
+
+test('11. 点全部清单里任何一条（含已看完）停在那条、不自动出声、不影响另一条路', () => {
+  const items = [
+    mk('vid:1', '审美', true),
+    mk('vid:2', '审美', false),
+    mk('ep:1', 'AI 基础', false),
+  ];
+  const r = queueStep(items, base({ curv: 'vid:2', curp: 'ep:1', skipv: ['vid:1'] }), { type: 'pick', key: 'vid:1' });
+  assert.strictEqual(r.curv, 'vid:1');
+  assert.deepStrictEqual(r.skipv, []);
+  assert.strictEqual(r.curp, 'ep:1');
+  assert.strictEqual(r.autoPlay, false);
+});
+
+test('12. 移出当前视频换同主题下一条视频，不跨到播客、不动播客停在哪一条', () => {
+  const afterRemove = [
+    mk('vid:2', '审美', false),
+    mk('ep:1', 'AI 基础', false),
+  ];
+  const r1 = queueStep(afterRemove, base({ curv: 'vid:1', curp: 'ep:1' }), { type: 'removed', key: 'vid:1', topic: '审美' });
+  assert.strictEqual(r1.curv, 'vid:2');
+  assert.strictEqual(r1.curp, 'ep:1');
+
+  const onlyPod = [mk('ep:1', 'AI 基础', false)];
+  const r2 = queueStep(onlyPod, base({ curv: 'vid:2', curp: 'ep:1' }), { type: 'removed', key: 'vid:2', topic: '审美' });
+  assert.strictEqual(r2.curv, '');
+  assert.strictEqual(r2.curp, 'ep:1');
+});
+
+test('13. 移出非当前视频不影响当前视频，且清掉它的跳过记录', () => {
+  const items = [mk('vid:1', '审美'), mk('vid:3', '审美')];
+  const r = queueStep(items, base({ curv: 'vid:1', skipv: ['vid:2', 'vid:3'] }), { type: 'removed', key: 'vid:2', topic: '审美' });
+  assert.strictEqual(r.curv, 'vid:1');
+  assert.deepStrictEqual(r.skipv, ['vid:3']);
+});
+
+test('14. 返修第 3 条：播客播第 1 集、人滑到第 3 集时，第 1 集播完声音接第 2 集，画面留在第 3 集不跳', () => {
+  const items = [mk('ep:1', 'AI 基础', true), mk('ep:2', 'AI 基础', false), mk('ep:3', 'AI 基础', false)];
+  const r = queueStep(items, base({ tab: 'p', curp: 'ep:3' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(r.item.key, 'ep:2');
+  assert.strictEqual(r.autoPlay, true);
+  assert.strictEqual(r.curp, 'ep:3');
+});
+
+test('15. 初始选条：播客优先接上次未听完的 lastKey，视频停在首个主题第 1 条', () => {
+  const items = [mk('ep:1', 'AI 基础'), mk('ep:2', 'AI 基础'), mk('vid:1', '审美'), mk('vid:2', 'AI 前沿')];
+  const rp = queueStep(items, base(), { type: 'init', lane: 'p', lastKey: 'ep:2' });
+  assert.strictEqual(rp.curp, 'ep:2');
+  assert.strictEqual(rp.curv, '');
+
+  const rv = queueStep(items, rp, { type: 'init', lane: 'v' });
+  assert.strictEqual(rv.curv, 'vid:1');
+  assert.strictEqual(rv.curp, 'ep:2');
+});
+
+test('16. 返修第 3 条：播第 1 集滑到第 2 集或切视频后，第 1 集播完都接第 2 集；下一集已听完则跳到第 3 集；全听完停下不报错', () => {
+  const itemsA = [mk('ep:1', 'AI 基础', true), mk('ep:2', 'AI 基础', false), mk('ep:3', 'AI 基础', false)];
+  const ra = queueStep(itemsA, base({ tab: 'p', curp: 'ep:2' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(ra.item.key, 'ep:2');
+  assert.strictEqual(ra.autoPlay, true);
+  assert.strictEqual(ra.curp, 'ep:2');
+
+  const rb = queueStep(itemsA, base({ tab: 'v', curv: 'vid:1', curp: 'ep:2' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(rb.item.key, 'ep:2');
+  assert.strictEqual(rb.autoPlay, true);
+  assert.strictEqual(rb.curv, 'vid:1');
+  assert.strictEqual(rb.curp, 'ep:2');
+
+  const itemsDone2 = [mk('ep:1', 'AI 基础', true), mk('ep:2', 'AI 基础', true), mk('ep:3', 'AI 基础', false)];
+  const rc = queueStep(itemsDone2, base({ tab: 'p', curp: 'ep:1' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(rc.item.key, 'ep:3');
+  assert.strictEqual(rc.curp, 'ep:3');
+  assert.strictEqual(rc.autoPlay, true);
+
+  const itemsAllDone = [mk('ep:1', 'AI 基础', true), mk('ep:2', 'AI 基础', true)];
+  const rd = queueStep(itemsAllDone, base({ tab: 'p', curp: 'ep:2' }), { type: 'advance', key: 'ep:1', wantPlay: true });
+  assert.strictEqual(rd.item, null);
+  assert.strictEqual(rd.autoPlay, false);
+  assert.strictEqual(rd.curp, 'ep:2');
 });
 
 console.log(`共 ${passed + failed} 条用例，通过 ${passed} 条，失败 ${failed} 条`);
