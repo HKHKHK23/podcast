@@ -1,15 +1,16 @@
 /* 听：播客。逻辑来自 ../index.html 2.8 版，换了布局和存储键 */
 'use strict';
 (()=>{
+if(typeof App==='undefined')return;
 // 节目来自两处：网页自带的 episodes/，和 MCP 接口收进来的（FEEDS 第二项，部署后填地址）
 const FEEDS=['../episodes/index.json'];
-const AUDIO='xy-audio';
+const AUDIO='app-audio';
 const $=s=>document.getElementById(s),au=$('au');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const ICON={no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="听完了"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>'};
 const {store,nav}=App;
-let eps=store.get('eps',[]),pos=store.get('pos',{}),rate=store.get('rate',1),ep=null,doc=null,now=-1;
+let eps=store.get('eps',[]),pos=store.get('pos',{}),rate=store.get('rate',1),ep=null,doc=null,now=-1,epReady=eps.length>0;
 // 旧播客页的收听记录：那边有变化就并进来，只读不写
 (()=>{const old=store.old('pos')||{},imp=store.get('imp',{});for(const id in old){const k=JSON.stringify(old[id]);if(imp[id]===k)continue;imp[id]=k;
   const a=pos[id],b=old[id];if(!b||typeof b!=='object')continue;pos[id]=a?{...a,...b,got:{...a.got,...b.got},pick:{...a.pick,...b.pick},hit:a.hit||b.hit?[...new Set([...(a.hit||[]),...(b.hit||[])])]:undefined}:b;
@@ -17,13 +18,9 @@ let eps=store.get('eps',[]),pos=store.get('pos',{}),rate=store.get('rate',1),ep=
  store.set('imp',imp);store.set('pos',pos);if(!store.get('last'))store.set('last',store.old('last'));if(!store.get('rate'))store.set('rate',rate=store.old('rate')||1)})();
 
 /* 列表 */
-function renderList(fail){
- if(!eps.length){$('list').innerHTML=`<p class="msg">${fail?'节目没取到，检查网络。<br><button id="retry">重试</button>':'还没有节目。'}</p>`;if(fail)$('retry').onclick=sync;return}
- const row=e=>{const p=pos[e.id],on=ep&&ep.id===e.id,done=p&&p.done&&!on;
-  const s=p&&p.done?'听完了':p&&p.t>5?`还剩 ${mmss(e.duration-p.t)}`:mmss(e.duration),w=due(e).length,q=w?` · 待答 ${w} 题`:p?.n?` · 答对 ${p.right}/${p.n} 题`:'';
-  return `<button class="ep${on?' on':''}${done?' done':''}" data-id="${esc(e.id)}">${done?ICON.done:on&&!au.paused?ICON.pause:ICON.play}<span><b>${esc(e.title)}</b><small>${e.n?`第 ${+e.n} 集`:esc(e.date)} · ${s}${q}</small><span class="tk" style="--p:${p?p.done?100:p.t/e.duration*100:0}%"></span></span></button>`};
- const n=eps.reduce((a,e)=>a+due(e).length,0);
- $('list').innerHTML=(n?`<button class="todo">待答<span>${n} 题</span></button>`:'')+[...new Set(eps.map(e=>e.show||'其他'))].sort((a,b)=>!!series(b)[0].n-!!series(a)[0].n).map(g=>`<h2 class="grp">${esc(g)}<span>${series(g).length} 期</span></h2>${series(g).map(row).join('')}`).join('')}
+function renderList(fail){if(fail!=null)$('fail').hidden=!fail||!!eps.length;const n=eps.reduce((a,e)=>a+due(e).length,0);
+ $('todo').hidden=!n;$('todo').innerHTML=`攒下没答的题<span>${n} 题</span>`;App.changed()}
+$('retry').onclick=()=>sync();$('todo').onclick=()=>open('quiz',true);
 // 进度条上的小圆点是题目的位置，答过的变色
 const dots=(e,g={})=>(e.marks||[]).map((t,i)=>`<i style="left:${t/e.duration*100}%"${i in g?` class="${g[i]?'r':'w'}"`:''}></i>`).join('');
 // 待答：已经播到、还没答的题。播到只记下来，不出声不弹窗，一直留着
@@ -36,26 +33,24 @@ async function sync(){
   return (await r.json()).episodes.filter(e=>e&&/^[\w-]+$/.test(e.id)&&e.title&&e.json&&e.audio&&e.duration>0).map(e=>({...e,json:new URL(e.json+'?r='+e.rev,base).href,audio:new URL(e.audio+'?r='+e.rev,base).href,feed:f}))}).map(p=>p.catch(()=>null)));
  const bad=FEEDS.filter((f,i)=>!got[i]);
  const seen=new Set();eps=[...got.filter(Boolean).flat(),...eps.filter(e=>bad.includes(e.feed))].filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>String(b.date+b.id).localeCompare(a.date+a.id));
- store.set('eps',eps);backs();renew();renderList(bad.length);first()}
-// 打开就停在该听的那一集：上次那集没听完就接着，听完了就下一集
-function first(){if(ep||!eps.length)return;const l=store.get('last'),all=[...new Set(eps.map(e=>e.show||'其他'))].flatMap(series),p=pos[l];
- const e=eps.some(e=>e.id===l)&&!p?.done?{id:l}:all.find(e=>!pos[e.id]?.done)||all[0];load(e.id,false)}
+ epReady=true;store.set('eps',eps);backs();renew();renderList(bad.length);if(!bad.length)keepOffline()}
 // 这一集换过配音：没在播就马上换新的；正在播手机里存的旧版就等暂停再换
 const mixed=()=>isFinite(au.duration)&&Math.abs(au.duration-ep.duration)>3; // 网上已是新声音，手里还是旧文稿
 // 位置带着它那一版的时长存，用的时候才换算到正在放的这一版
 const fit=(id,t,d)=>{const n=(ep?.id===id?ep:eps.find(e=>e.id===id))?.duration;return d&&n?t*n/d:t};
 function renew(){if(!ep||dead)return;const e=eps.find(e=>e.id===ep.id);if(e&&e.audio!==ep.audio&&(au.paused||mixed()))load(e.id,!au.paused)}
-// 离线存取由旧播客页和 sw.js 管，这里只用已经存好的
-if(window.caches)caches.open(AUDIO).then(c=>c.keys()).then(l=>l.forEach(k=>have.add(k.url))).catch(()=>{});
-
-/* 播放 */
-// 一次播放只用一个来源（手机里存的或网上的），混着用会断；断了就换另一个来源从原处接上
-const have=new Set();let local=false,tried=false,fin=false;
+async function keepOffline(){ // 没听完的存到手机，断网也能听；听完的不再占空间。缓存只用 app-audio
+ if(!window.caches)return;try{const c=await caches.open(AUDIO),rest=eps.filter(e=>(!pos[e.id]?.done||e.id===ep?.id)&&e.id!==ep?.id),keep=[...(ep?[ep]:[]),...rest].slice(0,30),need=new Set([...keep.flatMap(e=>[e.audio,e.json]),...eps.filter(e=>due(e).length).map(e=>e.json)]);
+  for(const k of await c.keys())if(need.has(k.url))have.add(k.url);else{have.delete(k.url);await c.delete(k)}
+  for(const u of need)if(!await c.match(u)){const r=await fetch(u);if(r.ok){await c.put(u,r);have.add(u)}}}catch{}}
+const have=new Set();let haveReady=false,local=false,tried=false;
+if(window.caches)caches.open(AUDIO).then(c=>c.keys()).then(l=>l.forEach(k=>have.add(k.url))).catch(()=>{}).finally(()=>{haveReady=true});else haveReady=true;
 const source=l=>{local=l;tried=false;au.src=ep.audio+(l?'&local':'')};
-function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=-1;fin=dead=false;count='';
- source(have.has(e.audio));au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];seen=p&&!p.done&&p.t>5?Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2):0;if(seen)au.currentTime=seen; // 换过配音就按比例接上
+const subText=(e,msg)=>[e.show,e.n&&`第 ${+e.n} 集`,msg].filter(Boolean).join(' · ');
+function load(id,play){const e=eps.find(x=>x.id===id);if(!e)return;save();ep=e;doc=null;now=-1;dead=false;count='';want=!!play;
+ source(have.has(e.audio)||!navigator.onLine);au.playbackRate=au.defaultPlaybackRate=rate;const p=pos[id];seen=p&&!p.done&&p.t>5?Math.min(p.t*(p.d?e.duration/p.d:1),e.duration-2):0;if(seen)au.currentTime=seen; // 换过配音就按比例接上
  if(play)au.play().catch(()=>{});
- store.set('last',id);$('name').textContent=$('mname').textContent=e.title;$('what').textContent=[e.show,e.n&&`第 ${+e.n} 集`].filter(Boolean).join(' · ');mark();backs();$('rate').textContent=rate+'×';renderList();ui();media();if(page==='text')renderText('正在取文稿…');
+ store.set('last',id);$('name').textContent=$('mname').textContent=e.title;$('what').textContent=subText(e);mark();backs();$('rate').textContent=rate+'×';renderList();ui();media();if(page==='text')renderText('正在取文稿…');
  fetch(e.json).then(r=>r.json()).then(d=>{if(ep===e){doc=d;ui();if(page==='text')renderText()}}).catch(()=>{if(ep===e&&page==='text')renderText()})}
 // 每期一条记录：t 位置，hit 播到过的题，d 当时的总长，got 答对没有，pick 选了哪项
 const rec=id=>{const p=pos[id]??={t:0,hit:[]};if(!p.hit){const e=eps.find(e=>e.id===id),g=p.got;p.got={};p.hit=due(e);p.got=g||{}}return p};
@@ -71,10 +66,9 @@ function ui(){const t=au.currentTime,d=dur();for(const k of['play','mplay']){$(k
  $('rem').textContent='-'+mmss(d-t);
  const p=pos[ep?.id]||{},c=ep?due(ep).length+'/'+Object.keys(p.got||{}).length+ep.id:'';if(c!==count){count=c;const n=ep?due(ep).length:0;$('ask').hidden=!ep?.marks?.length&&!doc?.say;$('ask').textContent=n?`待答 ${n} 题`:'题目';$('ask').classList.toggle('hot',!!n);$('dots').innerHTML=ep?dots(ep,p.got):'';renderList()}
  const b=back.find(b=>b.id===ep?.id);if(b&&!au.paused&&!au.seeking&&t>=fit(b.id,b.t,b.d)&&t<fit(b.id,b.t,b.d)+2)drop(b);follow()}
-function media(){if(!('mediaSession' in navigator))return;const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:ep.title,artist:ep.show||'信源',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+function media(){if(!('mediaSession' in navigator))return;const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:ep.title,artist:ep.show||'信源',artwork:[{src:'../icon-512.png',sizes:'512x512',type:'image/png'}]});
  for(const[a,f]of Object.entries({play:()=>au.play(),pause:()=>au.pause(),seekbackward:()=>seek(au.currentTime-15),seekforward:()=>seek(au.currentTime+15),seekto:d=>seek(d.seekTime)}))try{m.setActionHandler(a,f)}catch{}}
-$('list').onclick=e=>{if(e.target.closest('.todo'))return open('quiz',true);const b=e.target.closest('.ep');if(!b)return;if(ep&&ep.id===b.dataset.id&&!dead)return au.paused?au.play():au.pause();load(b.dataset.id,true)};
-$('play').onclick=$('mplay').onclick=()=>!ep?0:dead?load(ep.id,true):au.paused?au.play():au.pause();$('back').onclick=()=>seek(au.currentTime-15);
+$('play').onclick=$('mplay').onclick=()=>{if(!ep)return;if(dead){if(!navigator.onLine&&haveReady&&!have.has(ep.audio)){const tip='这集还没存到本机，联网后才能听';$('what').textContent=subText(ep,tip);App.toast(tip);return}return load(ep.id,true)}if(au.paused){want=true;au.play().catch(()=>{})}else au.pause()};$('back').onclick=()=>seek(au.currentTime-15);
 $('rate').onclick=()=>{rate={1:1.25,1.25:1.5,1.5:2}[rate]||1;au.playbackRate=au.defaultPlaybackRate=rate;store.set('rate',rate);$('rate').textContent=rate+'×'};
 // 进度条要拖才动，轻点（包括点到题目圆点）不跳
 let from=null;$('seek').onpointerdown=e=>{from=e.clientX};$('seek').onpointermove=e=>{if(from!=null&&Math.abs(e.clientX-from)>8)from=null};
@@ -93,9 +87,9 @@ function jump(t,id=ep.id){const t0=dead?at:au.currentTime,old=back.find(b=>b.id=
  if(b&&(b===old||t0>5||!same)&&!(same&&Math.abs(fit(b.id,b.t,b.d)-t)<5))back=back.filter(x=>x.id!==b.id).concat(b).slice(-5);backs()}
 $('undo').onclick=()=>{const b=back.at(-1);drop(b);if(!eps.some(e=>e.id===b.id))return;if(ep?.id!==b.id||dead)load(b.id,!au.paused||dead);seek(fit(b.id,b.t,b.d));backs()};
 let last=0,at=0,want=false;au.onplaying=()=>{want=true;tried=false};au.onseeking=()=>{seen=at=au.currentTime};au.ontimeupdate=()=>{if(!au.error)at=au.currentTime;if(!au.paused)heard();ui();if(Date.now()-last>4000){last=Date.now();if(!au.paused)save()}};
-au.onplay=()=>{want=used=true;dispatchEvent(new Event('app-listening'));fin=false;ui();renderList()};au.onloadedmetadata=()=>{ui();renew()};au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renew();renderList()}};au.onended=()=>{fin=true;save(true);renderList();ui();const l=ep.n?series(ep.show||'其他'):[],nx=l[l.findIndex(e=>e.id===ep.id)+1];if(nx)load(nx.id,true)};
+au.onplay=()=>{want=used=true;dispatchEvent(new Event('app-listening'));ui();renderList()};au.onloadedmetadata=()=>{ui();renew()};au.onpause=()=>{if(!au.error)want=false;ui();if(!au.ended){save();renew();renderList()}};au.onended=()=>{save(true);renderList();ui();App.advance('ep:'+ep.id,true)};
 au.onerror=()=>{if(ep&&!tried){const t=at,on=want;source(!local);tried=true;au.playbackRate=au.defaultPlaybackRate=rate;if(t>1)au.currentTime=t;if(on)au.play().catch(()=>{});return}
- if(ep)$('name').textContent='这一期没取到，检查网络后再点一次';dead=true};
+ if(ep){const tip=!navigator.onLine?'这集还没存到本机，联网后才能听':'这一期没取到，检查网络后再点一次';$('what').textContent=subText(ep,tip);if(want)App.toast(tip)}dead=true};
 au.onseeked=()=>save();addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{if(ep)ui();sync()}});
 
@@ -144,14 +138,19 @@ $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.close
 /* 底部小条：播放器看不见的时候才出现 */
 let used=false,inView=true;
 new IntersectionObserver(l=>{inView=l.at(-1).isIntersecting;mini()}).observe($('play'));
-function mini(){$('mini').hidden=!(ep&&(used||!au.paused)&&(!inView||page))}
-$('mname').onclick=()=>{if(page)shut();if(App.tab!=='listen')App.go('listen');scrollTo({top:0,behavior:'smooth'})};
+function mini(){$('mini').hidden=!(ep&&(used||!au.paused)&&(!inView||page||!App.isCur('ep:'+ep.id)))}
+$('mname').onclick=()=>{if(page)shut();App.pick('ep:'+ep.id);scrollTo({top:0,behavior:'smooth'})};
 App.pauseAudio=()=>au.pause();
+App.ep={list:()=>[...new Set(eps.map(e=>e.show||'其他'))].sort((a,b)=>!!series(b)[0].n-!!series(a)[0].n).flatMap(g=>series(g).map(e=>{const p=pos[e.id],w=due(e).length;return{key:'ep:'+e.id,topic:g,title:e.title,ear:true,done:!!p?.done,
+  note:['听',p&&!p.done&&p.t>5?'还剩 '+mmss(e.duration-fit(e.id,p.t,p.d)):mmss(e.duration),w&&`待答 ${w} 题`].filter(Boolean).join(' · ')}})),
+ ready:()=>epReady,
+ last:()=>store.get('last')&&'ep:'+store.get('last'),
+ show(id,play){if(ep?.id!==id)load(id,play);else if(play)au.play().catch(()=>{})},playing:()=>!au.paused};
 App.listen={dump:()=>pos,merge(o){let n=0;for(const id in o){const b=o[id],a=pos[id];if(!/^[\w-]+$/.test(id)||!b||typeof b!=='object')continue;
   const c=(x,k)=>x&&typeof x[k]==='object'&&x[k]||{},num=v=>Number.isFinite(+v)&&+v>0?+v:0,bt=num(b.t),got={...c(b,'got'),...c(a,'got')};
   const far=!a||(!a.done&&(b.done||bt/(num(b.d)||1)>a.t/(a.d||1)));const r=pos[id]={...(a||{}),...(far?{t:bt,d:num(b.d)||undefined,done:!!b.done}:{}),got,pick:{...c(b,'pick'),...c(a,'pick')},hit:[...new Set([].concat(a?.hit||[],Array.isArray(b.hit)?b.hit.map(Number):[]))]};
   const g=Object.values(got);if(g.length){r.n=g.length;r.right=g.filter(Boolean).length}n++}store.set('pos',pos);renderList();return n}};
 
 /* 启动 */
-$('play').innerHTML=$('mplay').innerHTML=ICON.play;$('rate').textContent=rate+'×';backs();renderList();first();sync();
+$('play').innerHTML=$('mplay').innerHTML=ICON.play;$('rate').textContent=rate+'×';backs();App.boot=()=>{renderList();if(!epReady)setTimeout(()=>{if(!epReady){epReady=true;App.changed()}},4000);sync()};
 })();

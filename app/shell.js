@@ -1,4 +1,4 @@
-/* 两边共用的：存储、页签、返回。
+/* 两边共用的：存储、返回。
    新 App 用自己的键（app- 开头），旧播客页和旧片单页的数据只读不改，换回去也不会少东西。 */
 'use strict';
 const App = (() => {
@@ -14,17 +14,19 @@ const App = (() => {
     leave() { if (!close) return; close = null; skip++; history.back(); } };
   addEventListener('popstate', () => { if (skip) { skip--; return; } const f = close; close = null; if (f) f(); });
 
-  const tabs = document.getElementById('tabs'), at = {}, onTab = [];
-  let tab = '';
-  function go(name) {
-    if (tab === name) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    at[tab] = scrollY; tab = name; store.set('tab', name);
-    for (const id of ['listen', 'watch']) document.getElementById(id).hidden = id !== name;
-    for (const b of tabs.children) b.setAttribute('aria-selected', b.dataset.tab === name);
-    scrollTo(0, at[name] || 0); onTab.forEach(f => f(name));
+  const foot = document.getElementById('foot'), toastBox = document.getElementById('toast');
+  let toastTimer;
+  function toast(text, label, fn) {
+    clearTimeout(toastTimer);
+    const s = document.createElement('span'); s.textContent = text;
+    if (label) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.onclick = () => { toastBox.hidden = true; fn(); };
+      toastBox.replaceChildren(s, b);
+    } else toastBox.replaceChildren(s);
+    toastBox.hidden = false;
+    toastTimer = setTimeout(() => { toastBox.hidden = true; }, label ? 8000 : 4000);
   }
-  tabs.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!document.getElementById('page').hidden) document.getElementById('close').click(); go(b.dataset.tab); };
-  const foot = document.getElementById('foot');
-  new ResizeObserver(() => { if (foot.offsetHeight) document.documentElement.style.setProperty('--foot', foot.offsetHeight + 'px'); }).observe(foot);
-  return { store, nav, go, onTab, get tab() { return tab; }, start() { go(store.get('tab', 'listen') === 'watch' ? 'watch' : 'listen'); } };
+  new ResizeObserver(() => { document.documentElement.style.setProperty('--foot', foot.offsetHeight + 'px'); }).observe(foot);
+  return { store, nav, toast, changed() {}, onRemoved() {} };
 })();

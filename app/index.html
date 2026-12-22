@@ -26,20 +26,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Bl
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:2.75rem;border:0;padding:0;background:none;cursor:pointer;text-align:left}
 button:disabled{opacity:.55;cursor:default}
-a{color:var(--on)}
+a{color:var(--on)}.out{display:inline-flex;align-items:center;min-height:max(44px,2.75rem)}
 :focus-visible{outline:2px solid var(--on);outline-offset:2px;border-radius:.4rem}
-.hall :focus-visible{outline-color:var(--go)}
-.wrap{max-width:62rem;margin:0 auto;padding:0 max(1.1rem,env(safe-area-inset-left))}
+.hall :focus-visible,#strip :focus-visible{outline-color:var(--go)}
+.wrap{max-width:62rem;margin:0 auto;padding:0 max(1.1rem,env(safe-area-inset-right)) 0 max(1.1rem,env(safe-area-inset-left))}
 ul{list-style:none;margin:0;padding:0}
 
 /* 每一页最上面的主块：听是播放器，看是下一条 */
 .hall{background:var(--hall);color:var(--h1);padding:calc(env(safe-area-inset-top) + 1.5rem) 0 1.5rem}
 .hall h1{font-size:clamp(1.55rem,5.4vw,2.2rem);line-height:1.3;margin:0;font-weight:700;text-wrap:balance}
-.sub{color:var(--h2);font-size:.9rem;margin:.35rem 0 0}
+.sub{color:var(--ink2);font-size:.9rem;margin:.35rem 0 0}.hall .sub{color:var(--h2)}
 .gain{margin:.6rem 0 0;font-size:1rem;color:var(--h1);max-width:34em}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 2rem;border-radius:.9rem;background:var(--go);color:var(--goink);font-weight:700;font-size:1.05rem}
 .acts{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center}
-.text{color:var(--on);font-weight:600;font-size:.95rem;white-space:nowrap}.hall .text{color:var(--h2)}
+.text{color:var(--on);font-weight:600;font-size:.95rem;white-space:nowrap}.hall .text{color:var(--h2)}#strip .text{color:var(--go)}
 .chip{min-height:2.75rem;padding:0 1.1rem;border-radius:.8rem;border:1px solid var(--line);font-weight:600;font-size:.95rem;white-space:nowrap}.hall .chip{border-color:var(--hl)}
 .chip[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:transparent}.hall .chip.hot{background:var(--go);color:var(--goink);border-color:transparent}
 
@@ -52,18 +52,13 @@ ul{list-style:none;margin:0;padding:0}
 .sl i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--hall);border:2px solid var(--h2);pointer-events:none}
 .sl i.r{background:#6fd6a2;border-color:#6fd6a2}.sl i.w{border-color:#ff86a6}
 .time{display:flex;justify-content:space-between;color:var(--h2);font-size:.8rem;font-variant-numeric:tabular-nums;margin-top:-.4rem}
-.ctl{display:flex;align-items:center;justify-content:center;gap:1.6rem;margin:.4rem 0 1.1rem}
+.ctl{display:flex;align-items:center;justify-content:center;gap:min(1.6rem,4vw);margin:.4rem 0 1.1rem}
 .ctl button{width:4.8rem;min-height:3rem;font-weight:600;text-align:center;white-space:nowrap}
 #play{width:4.4rem!important;height:4.4rem;border-radius:50%;background:var(--go);color:var(--goink)}
 #play svg{width:2.3rem;height:2.3rem;display:block;margin:auto}
 #hero .acts{justify-content:center;gap:.7rem}
 #undo{display:block;margin:.5rem auto 0;color:var(--go);font-weight:600;font-size:.95rem;text-align:center}
 .grp{display:flex;justify-content:space-between;align-items:baseline;font-size:1.15rem;margin:1.7rem 0 .3rem}.grp span{font-size:.85rem;font-weight:400;color:var(--ink2)}
-.ep{display:grid;grid-template-columns:1.5rem 1fr;column-gap:.8rem;width:100%;padding:.85rem 0;border-top:1px solid var(--line)}
-.ep svg{width:1.5rem;height:1.5rem;color:var(--on)}
-.ep b{display:block;line-height:1.4}.ep small{display:block;color:var(--ink2);font-size:.85rem;margin-top:.1rem}
-.ep.done b{color:var(--ink2);font-weight:500}.ep.on b{color:var(--on)}
-.tk{display:block;height:3px;border-radius:2px;margin-top:.55rem;background:linear-gradient(to right,var(--on) var(--p,0%),var(--line) var(--p,0%))}
 .todo{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:3.25rem;font-weight:600;margin-top:.6rem}.todo span{color:var(--on)}
 .msg{color:var(--ink2);padding:1.5rem 0;margin:0}.msg button{color:var(--on);font-weight:600}
 
@@ -88,10 +83,7 @@ ul{list-style:none;margin:0;padding:0}
 .pic{position:relative;aspect-ratio:16/9;border-radius:.9rem;overflow:hidden;background:var(--hl);color:var(--h2);display:grid;place-items:center;text-align:center;font-size:.95rem;width:100%;min-height:0}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lead .acts{margin-top:1.1rem}.lead.plain{grid-template-columns:minmax(0,1fr)}
-.row{display:grid;grid-template-columns:7rem minmax(0,1fr) auto;gap:.2rem .9rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--line)}
-.row .pic{border-radius:.6rem;font-size:.8rem;align-self:start}
-.name{min-height:0;display:block;width:100%}.name strong{display:block;font-weight:600;line-height:1.4}.name small,.note small,.hint{color:var(--ink2);font-size:.85rem}
-.row .acts{flex-wrap:nowrap}.row .text{color:var(--ink2);font-weight:500;font-size:.85rem}
+.note small,.hint{color:var(--ink2);font-size:.85rem}
 .sec{padding:1.4rem 0 0}
 .add{display:flex;gap:.6rem}
 textarea,input[type=text],input[type=number]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.65rem .9rem;font-size:max(16px,1rem)}
@@ -100,7 +92,7 @@ textarea,input[type=text],input[type=number]{width:100%;background:var(--card);b
 .say{margin:.6rem 0 0;color:var(--ink2)}
 .stage{aspect-ratio:16/9;max-height:72vh;background:#000;overflow:hidden;position:relative;margin:.4rem auto 0;width:min(100%,128vh);border-radius:.9rem}
 .stage>*{position:absolute;inset:0;width:100%;height:100%;border:0}
-.card{display:grid;place-content:center;justify-items:center;text-align:center;padding:1.2rem;color:#fff;gap:1rem;background:#000}.card a.go{text-decoration:none}
+.card{display:grid;place-content:center;justify-items:center;text-align:center;padding:1.2rem;color:#fff;gap:1rem;background:#000}.card a{color:var(--go)}.card a.go{text-decoration:none;color:var(--goink)}
 .cue{min-height:3.4em;padding:.7rem 0 0;text-align:center;font-size:1.15rem;line-height:1.45;white-space:pre-line}
 .now{display:flex;justify-content:space-between;gap:.6rem 1rem;align-items:flex-start;padding-top:1rem;flex-wrap:wrap}.now h1{font-size:clamp(1.15rem,2.4vw,1.5rem);flex:1 1 10rem}
 .caps{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.caps>span:first-child{font-weight:600}.caps .hint{flex:1 1 100%}
@@ -109,63 +101,110 @@ textarea,input[type=text],input[type=number]{width:100%;background:var(--card);b
 .note p{margin:0;padding:.6rem 0;white-space:pre-wrap}.note .t{color:var(--on);font-variant-numeric:tabular-nums;min-width:3.6rem}.note a.t{padding-top:.6rem}
 .ask{color:var(--on);font-weight:600}
 .pos{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.pos input{width:7rem}
-.end{max-width:36em;padding:1.5rem 0}.end .acts{margin-top:1.1rem}.end textarea{margin-top:1rem;background:transparent;border-color:var(--hl);color:var(--h1);min-height:5.2rem}.end textarea::placeholder{color:var(--h2)}
+.end{max-width:36em;padding:1.5rem 0}.end .acts{margin-top:1.1rem}
 details{border-top:1px solid var(--line)}
 summary{cursor:pointer;min-height:3.1rem;display:flex;align-items:center;font-weight:600}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"展开";margin-left:auto;font-weight:400;font-size:.85rem;color:var(--ink2)}details[open]>summary::after{content:"收起"}
 details>p{margin:0 0 .8rem;max-width:44em;color:var(--ink2)}details>div{padding-bottom:1rem}
 
-/* 底部：正在听的那条 + 两个页签 */
+.bar{display:flex;justify-content:space-between;align-items:center}
+.unwide{display:none}
+/* 横屏：整块转 90 度。右边留一条放退出按钮，不压住播放器自己的按钮；手机真的横过来时就不用转 */
+.wide,.wide body{overflow:hidden;overscroll-behavior:none}
+.wide .frame{position:fixed;z-index:20;background:#000;touch-action:none;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);--uw:max(44px,3.4rem);inset:0;color:#fff}
+@media(orientation:portrait){.wide .frame{inset:auto;top:0;left:100%;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--t:env(safe-area-inset-right);--b:env(safe-area-inset-left)}}
+.wide .frame .stage{position:absolute;inset:var(--t) calc(var(--r) + var(--uw)) var(--b) var(--l);width:calc(100% - var(--l) - var(--r) - var(--uw));height:calc(100% - var(--t) - var(--b));max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
+.wide .cue{position:absolute;left:var(--l);right:calc(var(--r) + var(--uw));bottom:calc(var(--b) + .6rem);z-index:2;min-height:0;padding:.2rem .6rem;pointer-events:none;font-size:1.25rem;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000}
+.wide .unwide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;position:absolute;right:var(--r);top:var(--t);bottom:var(--b);width:var(--uw);padding:0;line-height:1.2;white-space:nowrap;color:#d3c9ff;font-weight:600;font-size:.95rem;text-align:center;background:#000}
+.wide .unwide span{display:block;line-height:1.2;white-space:nowrap}
+/* 队列：现在第几条，后面是什么，完整清单收着 */
+#strip{padding:calc(env(safe-area-inset-top) + .7rem) 0 0;background:var(--hall);color:var(--h2)}
+#strip .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.95rem}#strip b{color:var(--h1);font-weight:600}
+#steps{display:flex;gap:4px;max-width:62rem;margin:.1rem auto 0;padding:0 max(1.1rem,env(safe-area-inset-right)) 0 max(1.1rem,env(safe-area-inset-left))}
+#steps i{flex:1;height:4px;border-radius:2px;background:var(--hl)}#steps i.d{background:var(--h2)}#steps i.c{background:var(--go)}
+body:not(.deep) #strip:not([hidden])~section .hall{padding-top:1.4rem}
+#hero .wrap,#strip.ear .wrap,#strip.ear #steps,#done .wrap{max-width:40rem}
+#after{margin:0;padding:1.1rem 0;color:var(--ink2)}#after b{color:var(--ink);font-weight:600}
+.item{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.8rem;align-items:center;border-top:1px solid var(--line)}
+.item>button:nth-child(2){padding:.7rem 0}.item b{display:block;font-weight:600;line-height:1.4}.item small{color:var(--ink2);font-size:.85rem}
+.item svg{width:1.3rem;height:1.3rem;color:var(--ink2)}.item.on b,.item.on svg{color:var(--on)}.item.done b{color:var(--ink2);font-weight:500}
+.item .text{color:var(--ink2);font-weight:500;font-size:.85rem}
+.deep #strip,.deep #listen,.deep #more,.deep #done{display:none!important}.deep #watch{display:block!important}
+/* 底部：不在眼前但还在响的那条 */
 #foot{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);box-shadow:0 -1px 0 var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #mini{display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--line);position:relative}
 #mini::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:var(--p,0%);background:var(--on)}
 #mini button:first-child{flex:1;min-height:3.25rem;font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini button:last-child{width:3rem;height:3rem;color:var(--on)}#mini svg{width:1.7rem;height:1.7rem;display:block;margin:auto}
-#tabs{display:grid;grid-template-columns:1fr 1fr}
-#tabs button{min-height:3.3rem;display:flex;align-items:center;justify-content:center;gap:.5rem;color:var(--ink2);font-weight:600}
-#tabs svg{width:1.45rem;height:1.45rem}
-#tabs button[aria-selected=true]{color:var(--on)}
-.deep #foot{display:none}.deep{padding-bottom:2rem}
+.deep #foot{display:none}.deep{padding-bottom:max(2rem,env(safe-area-inset-bottom))}
 #toast{position:fixed;left:50%;bottom:calc(var(--foot,4rem) + .8rem);transform:translateX(-50%);z-index:4;background:#2a2057;color:#f5f2ff;border-radius:.9rem;padding:.2rem .6rem .2rem 1.1rem;display:flex;align-items:center;gap:.6rem;width:max-content;max-width:calc(100vw - 2rem);box-shadow:0 0 0 1px #5d5090}
 #toast span{padding:.6rem .5rem .6rem 0}#toast button{color:#d3c9ff;font-weight:700;padding:0 .4rem;white-space:nowrap}
 .deep #toast{bottom:max(1.1rem,env(safe-area-inset-bottom))}
 @media(max-width:700px){
  .lead{grid-template-columns:minmax(0,1fr);gap:1.1rem}
- #watch:not(.deep-in) .hall:not(:has(.plain,.end)){padding-top:env(safe-area-inset-top)}
- .lead .pic{border-radius:0;margin:0 -1.1rem;width:calc(100% + 2.2rem)}
  .lead .go{flex:1 1 100%}
- .row{grid-template-columns:6.2rem minmax(0,1fr)}.row .acts{grid-column:2}
  .watching .stage{border-radius:0;margin:.2rem -1.1rem 0;width:calc(100% + 2.2rem)}
 }
 </style>
 </head>
 <body>
-<section id="listen">
+<div id="strip"><div class="wrap"><span id="where"></span><button class="text" id="turn">换主题</button></div><div id="steps" aria-hidden="true"></div></div>
+<section id="listen" hidden>
  <header class="hall" id="hero"><div class="wrap">
   <h1 id="name">正在取节目…</h1><p class="sub" id="what"></p>
   <div class="sl"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="进度"><span id="dots"></span></div>
   <div class="time"><span id="cur">0:00</span><span id="rem"></span></div>
   <div class="ctl"><button id="back">退 15 秒</button><button id="play" aria-label="播放"></button><button id="rate" aria-label="速度">1×</button></div>
-  <div class="acts"><button class="chip" data-go="quiz" id="ask" hidden></button><button class="chip" data-go="text">文稿</button></div>
+  <div class="acts"><button class="chip" data-go="quiz" id="ask" hidden></button><button class="chip" data-go="text">文稿</button><button class="text" data-skip>先跳过</button></div>
   <button id="undo" hidden></button>
  </div></header>
- <div class="wrap" id="list"></div>
 </section>
 <section id="watch" hidden></section>
+<header class="hall" id="done" hidden><div class="wrap"><h1 id="done-t">全部过完了</h1><p class="sub" id="done-s">想重听或重看，从下面的全部清单里点一条就行。</p></div></header>
+<div class="wrap" id="more">
+ <p id="after"></p>
+ <p class="msg" id="fail" hidden>播客没取到，检查网络。 <button id="retry">重试</button></p>
+ <details id="all"><summary>全部清单</summary><div><button class="todo" id="todo" hidden></button><div id="list"></div></div></details>
+ <details id="tools"><summary>加视频和设置</summary><div id="toolbox"></div></details>
+</div>
 <div id="page" hidden><button id="close">‹ 返回</button><div id="body"></div></div>
 <div id="foot">
  <div class="wrap" id="mini" hidden><button id="mname" aria-label="回到正在听的这集"></button><button id="mplay" aria-label="播放"></button></div>
- <div id="tabs" role="tablist">
-  <button role="tab" data-tab="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="3.2" y="14" width="4.3" height="6.3" rx="1.8"/><rect x="16.5" y="14" width="4.3" height="6.3" rx="1.8"/></svg>听</button>
-  <button role="tab" data-tab="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="M10.2 9.2v5.6l4.6-2.8z"/></svg>看</button>
- </div>
 </div>
 <div id="toast" role="status" hidden></div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script src="shell.js"></script>
-<script src="listen.js"></script>
-<script src="watch.js"></script>
+<script defer src="shell.js?r=2.1"></script>
+<script defer src="listen.js?r=2.1"></script>
+<script defer src="watch.js?r=2.1"></script>
+<script defer src="queue.js?r=2.1"></script>
+<script>
+(function(){
+  var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
+  var qs=q?'?'+q:'',FS=['shell.js','listen.js','watch.js','queue.js'];
+  var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&'cur' in App};
+  var show=function(m){var t=document.getElementById('done-t'),s=document.getElementById('done-s'),d=document.getElementById('done');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
+  setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
+  var tries=0,busy=false;
+  function loadSeq(i){
+    if(ok()||i>=FS.length){busy=false;return}
+    var f=FS[i];
+    if((f==='shell.js'&&typeof App==='object')||(f==='listen.js'&&typeof App==='object'&&App.ep)||(f==='watch.js'&&typeof App==='object'&&App.vid)||(f==='queue.js'&&ok()))return loadSeq(i+1);
+    var sc=document.createElement('script');sc.src=f+qs;
+    sc.onload=function(){loadSeq(i+1)};
+    sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
+    document.body.appendChild(sc);
+  }
+  function retry(){if(ok()||busy)return;busy=true;loadSeq(0)}
+  addEventListener('DOMContentLoaded',function(){
+    if(ok())return;
+    show('网络不太稳，新文件到齐后会自动打开。');
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
+    setTimeout(retry,1000);
+  });
+  addEventListener('online',function(){tries=0;retry()});
+})();
+</script>
 </body>
 </html>

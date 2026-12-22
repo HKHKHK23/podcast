@@ -1,9 +1,10 @@
 /* 看：只播自己放进来的和 picks.json 里挑好的视频，没有推荐，播完就停。逻辑来自 ../watch/app.js */
 (() => {
 'use strict';
+if (typeof App === 'undefined') return;
 const KEY = 'app-watch', OLD = 'hk-watch-v1';
 const PAUSE_SECONDS = 10;              // 超过每日预算后，开播前停几秒
-const app = document.getElementById('watch'), toastBox = document.getElementById('toast');
+const app = document.getElementById('watch'), toast = App.toast;
 
 /* ---------- 数据 ---------- */
 const fresh = () => ({ items: [], days: {}, budget: 60, got: {}, cap: 'zh' });
@@ -75,8 +76,6 @@ function save() {
   try { const raw = JSON.stringify(state); localStorage.setItem(KEY, raw); lastRaw = raw; canSave = true; }
   catch (e) { if (canSave) toast('这台设备存不下新内容了，请先备份'); canSave = false; }
 }
-const queue = () => state.items.filter(i => !i.done);
-const seen = () => state.items.filter(i => i.done).sort((a, b) => b.done - a.done);
 const find = id => state.items.find(i => idOf(i) === id);
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const todaySec = () => state.days[dayKey()] || 0;
@@ -196,16 +195,18 @@ function fromOld() {
 async function fromPicks() {
   try {
     const r = await fetch('picks.json', { cache: 'no-store' }); if (!r.ok) return;
-    let n = 0; pull();
-    for (const p of (await r.json()).items) {
+    const data = await r.json(); if (!data || !Array.isArray(data.items)) return;
+    pull();
+    for (const p of data.items) {
+      if (!p || typeof p.url !== 'string') continue;
       const f = parseLinks(p.url).found[0]; if (!f) continue;
       const id = idOf(f), k = 'pick|' + id; let it = find(id);
-      if (!it && !state.got[k]) { it = blank(f); state.items.push(it); n++; }
+      if (!it && !state.got[k]) { it = blank(f); state.items.push(it); }
       state.got[k] = '1'; if (!it) continue;
       for (const a of ['title', 'by', 'topic', 'lang', 'sub', 'gain']) if (p[a]) it[a] = str(p[a], 300);
       it.ear = !!p.ear; it.dur = it.dur || num(p.dur);
     }
-    save(); if (view.name === 'home' && !(document.activeElement || {}).matches?.('#watch input,#watch textarea')) home();
+    save(); if (view.name === 'home' && !(document.activeElement || {}).matches?.('#toolbox input,#toolbox textarea')) home();
   } catch (e) { /* 没网就用已经存下的 */ }
 }
 async function fillTitle(it) {
@@ -233,7 +234,7 @@ function h(tag, props, ...kids) {
   return e;
 }
 const btn = (label, cls, fn, more) => h('button', { type: 'button', class: cls, onclick: fn, ...more }, label);
-const out = (label, url) => h('a', { href: url, target: '_blank', rel: 'noopener' }, label);
+const out = (label, url) => h('a', { class: 'out', href: url, target: '_blank', rel: 'noopener' }, label);
 function pic(it, tag, more) {
   const box = h(tag || 'div', { class: 'pic', ...more }, it.dur ? long(it.dur) : siteName(it));   // 没有封面图的，写时长
   if (it.site === 'yt') {
@@ -241,13 +242,6 @@ function pic(it, tag, more) {
     box.append(img);
   }
   return box;
-}
-let toastTimer;
-function toast(text, label, fn) {
-  clearTimeout(toastTimer);
-  toastBox.replaceChildren(h('span', null, text), label ? btn(label, '', () => { toastBox.hidden = true; fn(); }) : '');
-  toastBox.hidden = false;
-  toastTimer = setTimeout(() => { toastBox.hidden = true; }, label ? 8000 : 4000);
 }
 async function copy(text, ok) {
   try { await navigator.clipboard.writeText(text); toast(ok); return true; }
@@ -260,11 +254,13 @@ async function copy(text, ok) {
 }
 function show(name, ...nodes) {
   document.body.className = name === 'home' ? '' : 'deep' + (name === 'watch' ? ' watching' : '');
-  app.className = name === 'home' ? '' : 'deep-in';
   app.replaceChildren(...nodes); if (view.name !== name) scrollTo(0, 0);
 }
-const enter = () => App.nav.enter(() => { stopPlayer(); home(); });
-const leave = () => { stopPlayer(); home(); App.nav.leave(); };
+/* 横屏：不靠手机转方向，页面自己把播放器转 90 度铺满，方向锁定开着也行。返回键先退出横屏 */
+const isWide = () => document.documentElement.classList.contains('wide');
+const wide = on => { document.documentElement.classList.toggle('wide', on); if (!on) scrollTo(0, 0); };
+const enter = () => App.nav.enter(() => { if (isWide()) { wide(false); return enter(); } stopPlayer(); home(); });
+const leave = () => { wide(false); stopPlayer(); home(); App.nav.leave(); };
 function dayLine() {
   const over = state.budget && todaySec() >= state.budget * 60;
   return h('p', { class: 'sub', id: 'day' }, '今天看了' + (todaySec() > 0 && todaySec() < 60 ? '' : ' ') + mins(todaySec()) + (state.budget ? (over ? '，已到上限 ' : '，上限 ') + state.budget + ' 分钟' : ''));
@@ -274,59 +270,53 @@ const progress = it => [it.ear && '只听就够', it.dur && long(it.dur), it.lan
 
 /* ---------- 首页 ---------- */
 let draft = '', said = null, openBox = {};
+const toolbox = document.getElementById('toolbox');
+const cur = () => { const k = App.cur || ''; return k.startsWith('vid:') ? find(k.slice(4)) : null; };
+function hero(it) {
+  const cover = it.site === 'yt';
+  const open = () => { if (it.done) { again(it, 0); save(); } start(it); };
+  return h('header', { class: 'hall' }, h('div', { class: 'wrap' }, h('div', { class: 'lead' + (cover ? '' : ' plain') },
+    cover && pic(it, 'button', { type: 'button', onclick: open, 'aria-label': '播放 ' + nameOf(it) }),
+    h('div', null, h('h1', null, nameOf(it)), h('p', { class: 'sub' }, progress(it)), it.gain && h('p', { class: 'gain' }, it.gain),
+      h('div', { class: 'acts' }, btn(it.done ? '再看一遍' : it.pos > 5 ? '接着看' : '开始看', 'go', open),
+        it.done ? (it.notes.length > 0 && btn('笔记', 'text', () => notesView(it))) : btn('先跳过', 'text', () => App.skip(), { 'data-skip': true }))))));
+}
+/* 只画现在这一条；加链接和设置收在下面，正在打字时不重画 */
 function home() {
-  const q = queue(), first = q[0], old = seen(), typing = document.activeElement && document.activeElement.id === 'paste';
+  const it = cur(), typing = document.activeElement && document.activeElement.id === 'paste';
+  show('home', ...(it ? [hero(it)] : [])); view = { name: 'home' };
+  App.changed();
+  if (/^(budget|import)$/.test((document.activeElement || {}).id)) return;
   const input = h('textarea', { id: 'paste', rows: 1, 'aria-label': '视频链接', placeholder: '粘贴视频链接，哪个网站都行', oninput: e => { draft = e.target.value; },
     onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); add(); } } });
   input.value = draft;
-  const add = () => {
-    if (!draft.trim()) { input.focus(); return; }
-    const r = addText(draft); draft = r.left; said = r; home();
-  };
-  const hero = h('header', { class: 'hall' }, h('div', { class: 'wrap' }, first ? h('div', { class: 'lead' + (first.site === 'yt' ? '' : ' plain') },
-      first.site === 'yt' && pic(first, 'button', { type: 'button', onclick: () => start(first), 'aria-label': '播放 ' + nameOf(first) }),
-      h('div', null, h('h1', null, nameOf(first)), h('p', { class: 'sub' }, progress(first)), first.gain && h('p', { class: 'gain' }, first.gain),
-        h('div', { class: 'acts' }, btn(first.pos > 5 ? '接着看' : '开始看', 'go', () => start(first)),
-          q.length > 1 && btn('换一条', 'text', () => { state.items = state.items.filter(i => i !== first).concat(first); save(); home(); }),
-          btn('移出', 'text', () => removeItem(first)))))
-      : h('div', { class: 'end' }, h('h1', null, '没有要看的了'), h('p', { class: 'sub' }, '想看什么，把链接贴在下面。'))));
-  const rest = q.slice(1), topics = [...new Set(rest.map(i => i.topic))].sort((a, b) => !a - !b);
-
+  const add = () => { if (!draft.trim()) { input.focus(); return; } const r = addText(draft); draft = r.left; said = r; home(); };
   const sayBox = said && (said.text || said.short) ? h('p', { class: 'say', role: 'status' }, said.text,
     said.short && ' 这是短链接，只能点开去原网站看。想在这里播，请点开后复制地址栏里的完整链接。') : null;
-  const body = h('main', { class: 'wrap' },
-    topics.map(t => h('section', null, h('h2', { class: 'grp' }, t || '自己加的', h('span', null, rest.filter(i => i.topic === t).length + ' 条')), h('ul', null, rest.filter(i => i.topic === t).map(row)))),
-    h('section', { class: 'sec' }, h('div', { class: 'add' }, input, btn('加入', 'solid', add)), sayBox),
+  toolbox.replaceChildren(h('div', { class: 'add' }, input, btn('加入', 'solid', add)), sayBox || '',
     h('div', { class: 'sec' },
-      old.length > 0 && box('old', '看过的 ' + old.length + ' 条', h('ul', null, old.slice(0, view.all ? undefined : 30).map(oldRow)),
-        old.length > 30 && !view.all && btn('显示全部', 'text', () => { view.all = true; home(); })),
       box('set', '今天看了多少，每天的上限', dayLine(), h('p', null, '到了上限不会锁住，只是开播前先停 ' + PAUSE_SECONDS + ' 秒，让你再想一下。填 0 就不提醒。'), budgetRow()),
       box('move', '搬到另一台设备', h('p', null, '记录只存在这个浏览器里。在这边复制，到另一台设备的这个页面粘贴，两边会合在一起。旧的「只看片单」里复制的内容也能贴进来。'), moveRow()),
       box('mark', '电脑上一键加入', h('p', null, '把下面这个按钮拖到浏览器的书签栏。看到想看的视频时点一下它，就会加进来，标题也会带上。'), markRow())));
-  show('home', hero, body);
-  view = { name: 'home', all: view.all };
   if (typing) { input.focus(); input.setSelectionRange(draft.length, draft.length); }
 }
 function box(id, title, ...kids) {
   return h('details', { open: openBox[id], ontoggle: e => { openBox[id] = e.target.open; } }, h('summary', null, title), ...kids);
 }
-function row(it) {
-  return h('li', { class: 'row' }, pic(it, 'button', { type: 'button', onclick: () => start(it), 'aria-label': '播放 ' + nameOf(it) }),
-    btn([h('strong', null, nameOf(it)), h('small', null, progress(it))], 'name', () => start(it)),
-    h('div', { class: 'acts' }, btn('排到最前', 'text', () => { state.items = [it, ...state.items.filter(i => i !== it)]; save(); home(); scrollTo(0, 0); }),
-      btn('移出', 'text', () => removeItem(it))));
-}
-function oldRow(it) {
-  const d = new Date(it.done);
-  return h('li', { class: 'row' }, pic(it, 'button', { type: 'button', onclick: () => notesView(it), 'aria-label': '看笔记 ' + nameOf(it) }),
-    btn([h('strong', null, nameOf(it)), h('small', null, (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日看完' + (it.notes.length ? ' · ' + it.notes.length + ' 条笔记' : '') + (it.sum ? ' · ' + it.sum.slice(0, 60) : ''))], 'name', () => notesView(it)),
-    h('div', { class: 'acts' }, btn('再看', 'text', () => { again(it, 0); state.items = [it, ...state.items.filter(i => i !== it)]; save(); home(); scrollTo(0, 0); }),
-      btn('删除', 'text', () => removeItem(it))));
-}
+App.vid = {
+  list: () => [...state.items].map((it, i) => ({ it, i })).sort((a, b) => !a.it.topic - !b.it.topic || a.i - b.i).map(({ it }) => ({ key: 'vid:' + idOf(it), topic: it.topic || '自己加的', title: nameOf(it), done: !!it.done, ear: it.ear,
+    note: [it.ear ? '听' : '看', it.dur && long(it.dur), it.lang, it.sub, it.pos > 5 && !it.done && '看到 ' + clock(it.pos), it.notes.length && it.notes.length + ' 条笔记'].filter(Boolean).join(' · ') })),
+  show() { if (view.name === 'home') home(); },
+  remove(id) { const it = find(id); if (it) removeItem(it); } };
 function removeItem(it) {
-  const at = state.items.indexOf(it);
-  state.items.splice(at, 1); save(); home();
-  toast('已移出「' + nameOf(it).slice(0, 16) + '」', '撤销', () => { if (!find(idOf(it))) state.items.splice(at, 0, it); save(); if (view.name === 'home') home(); });
+  const at = state.items.indexOf(it), k = 'vid:' + idOf(it), topic = it.topic || '自己加的', wasCur = App.isCur(k);
+  state.items.splice(at, 1); save(); if (!App.onRemoved(k, topic)) home();
+  toast('已移出「' + nameOf(it).slice(0, 16) + '」', '撤销', () => {
+    if (!find(idOf(it))) state.items.splice(Math.min(at, state.items.length), 0, it);
+    save();
+    if (wasCur) App.pick(k);
+    else if (view.name === 'home') home();
+  });
 }
 function budgetRow() {
   const i = h('input', { type: 'number', min: 0, max: 1440, inputmode: 'numeric', 'aria-label': '每天最多看几分钟', id: 'budget' }); i.value = state.budget;
@@ -394,6 +384,7 @@ function loadYT() {
   }));
 }
 function stopPlayer() {
+  wide(false);
   clearInterval(meter); meter = null;
   if (player) { try { if (player.destroy) player.destroy(); } catch (e) { /* 已经关掉了 */ } }
   player = null; clearInterval(cueTimer); save();
@@ -403,15 +394,17 @@ const ytTime = it => { try { return player.getPlayerState() > 0 ? player.getCurr
 const ytPlaying = () => { try { return !!player && player.getPlayerState && player.getPlayerState() === 1; } catch (e) { return false; } };
 
 function watch(it) {
-  stopPlayer(); App.pauseAudio(); enter();
+  stopPlayer(); App.pauseAudio(); wide(false); enter();
   const here = find(idOf(it)); if (here) it = here; else state.items.unshift(it);      // 停在别的页面时，另一个标签页可能已经把它移出
   const token = {}; view = { name: 'opening' };
   const yt = it.site === 'yt';
   const stage = h('div', { class: 'stage' });
   const title = h('h1', null, nameOf(it));
   const list = h('ul');
-  const finish = () => { if (view.token !== token) return; stopPlayer(); it.done = Date.now(); save(); ended(it); };
-  const fail = msg => { stage.replaceChildren(h('div', { class: 'card' }, h('div', null, msg), out('去 ' + siteName(it) + ' 看', pageUrl(it, it.pos)))); };
+  const finish = () => { if (view.token !== token) return; stopPlayer(); it.done = Date.now(); save(); leave(); App.advance('vid:' + idOf(it));
+    toast('看完了', '撤销', () => { again(it, it.pos); save(); App.pick('vid:' + idOf(it)); }); };
+  const wideBtn = it.site !== 'web' && btn('横屏', 'chip', () => wide(true));
+  const fail = msg => { wide(false); if (wideBtn) wideBtn.hidden = true; stage.replaceChildren(h('div', { class: 'card' }, h('div', null, msg), out('去 ' + siteName(it) + ' 看', pageUrl(it, it.pos)))); };
 
   /* 记笔记：点进输入框就记住当时的时间并暂停，记完接着放 */
   let at = null, resume = false;
@@ -459,7 +452,9 @@ function watch(it) {
     capSay.textContent = say;
   }
 
-  show('watch', h('header', { class: 'hall' }, h('div', { class: 'wrap' }, btn('‹ 返回', 'text', leave), stage, cueBox,
+  const unwideBtn = h('button', { type: 'button', class: 'unwide', 'aria-label': '退出横屏', onclick: () => wide(false) }, ...[...'退出横屏'].map(c => h('span', null, c)));
+  show('watch', h('header', { class: 'hall' }, h('div', { class: 'wrap' }, h('div', { class: 'bar' }, btn('‹ 返回', 'text', leave), wideBtn),
+    h('div', { class: 'frame' }, stage, cueBox, unwideBtn),
     h('div', { class: 'now' }, title, btn('看完了', 'chip', finish)), h('p', { class: 'sub' }, progress(it)))),
     h('main', { class: 'wrap' }, caps,
       h('section', { class: 'write sec' }, biliRow, text,
@@ -478,6 +473,10 @@ function watch(it) {
     if (++n % 5 === 0) { save(); const d = document.getElementById('day'); if (d) d.replaceWith(dayLine()); }
   }, 1000);
 
+  if (!navigator.onLine) {
+    fail('现在没有联网，视频要联网才能看。');
+    return;
+  }
   if (it.site === 'web') {
     stage.replaceChildren(h('div', { class: 'card' }, h('div', null, siteName(it) + ' 不能放在这里播，点开去原网站看，看完回来点「看完了」。'), h('a', { class: 'go', href: it.vid, target: '_blank', rel: 'noopener' }, '去看')));
     return;
@@ -564,15 +563,7 @@ function askText(it) {
     '\n如果你打不开视频或读不到字幕，直接告诉我，不要猜内容。'].join('\n');
 }
 
-/* ---------- 看完 / 笔记页 ---------- */
-function ended(it) {
-  const t = h('textarea', { id: 'sum', placeholder: '用一句话说：这条讲了什么？可以不写', 'aria-label': '一句话总结', oninput: () => { it.sum = t.value.trim().slice(0, 4000); save(); } }); t.value = it.sum;
-  show('ended', h('header', { class: 'hall' }, h('div', { class: 'wrap' },
-    h('div', { class: 'end' }, h('h1', null, '这条看完了'), h('p', { class: 'sub' }, nameOf(it)), t,
-      h('div', { class: 'acts' }, btn('返回', 'go', leave), it.notes.length > 0 && btn('复制去问 AI', 'chip', () => copy(askText(it), '已复制，粘贴到 Gemini 或 Claude 就能问')),
-        btn('还没看完', 'text', () => { again(it, it.pos); save(); leave(); }))))));
-  view = { name: 'ended', it };
-}
+/* ---------- 看过的那条：笔记 ---------- */
 function notesView(it) {
   enter();
   const list = h('ul'), draw = () => list.replaceChildren(...it.notes.map(n => noteRow(it, n, draw, null)));
@@ -580,7 +571,7 @@ function notesView(it) {
   show('notes', h('header', { class: 'hall' }, h('div', { class: 'wrap' }, btn('‹ 返回', 'text', leave),
     h('h1', null, nameOf(it)), h('p', { class: 'sub' }, it.sum || '没有写总结'))),
     h('main', { class: 'wrap' }, h('section', null, it.notes.length ? list : h('p', { class: 'say' }, '这条没有笔记。')),
-      h('div', { class: 'sec pos' }, it.notes.length > 0 && btn('复制去问 AI', 'chip', () => copy(askText(it), '已复制，粘贴到 Gemini 或 Claude 就能问')), out('在 ' + siteName(it) + ' 打开', pageUrl(it)))));
+      h('div', { class: 'sec pos' }, btn('再看一遍', 'solid', () => { again(it, 0); save(); leave(); App.pick('vid:' + idOf(it)); }), it.notes.length > 0 && btn('复制去问 AI', 'chip', () => copy(askText(it), '已复制，粘贴到 Gemini 或 Claude 就能问')), out('在 ' + siteName(it) + ' 打开', pageUrl(it)))));
   view = { name: 'notes', draw };
 }
 
@@ -589,7 +580,7 @@ function fromHash() {
   if (!location.hash.startsWith('#add=')) return false;
   let t = ''; try { t = decodeURIComponent(location.hash.slice(5)); } catch (e) { /* 坏链接当作空 */ }
   history.replaceState(null, '', location.pathname);
-  if (t) { App.go('watch'); said = addText(t); if (view.name === 'home') home(); else toast(said.text || '没认出链接'); }
+  if (t) { said = addText(t); if (view.name === 'home') home(); toast(said.text || '没认出链接'); }
   return true;
 }
 addEventListener('hashchange', fromHash);
@@ -601,9 +592,8 @@ function sync() {
 addEventListener('storage', e => { if (e.key === KEY) sync(); });
 /* 播客一响，视频就停；哔哩哔哩这类内嵌的停不了，要手动 */
 addEventListener('app-listening', () => { if (ytPlaying()) player.pauseVideo(); });
-App.onTab.push(n => { if (n === 'watch' && view.name === 'home') home(); });
 addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); else sync(); });
-state = load(); fromOld(); save(); home(); App.start(); fromHash(); fromPicks();
+state = load(); fromOld(); save(); App.bootVid = () => { home(); fromHash(); fromPicks(); };
 state.items.filter(i => i.site === 'yt' && !i.title).slice(0, 10).forEach(fillTitle);
 })();
