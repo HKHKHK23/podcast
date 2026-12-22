@@ -108,6 +108,24 @@
     273.23,
     394.9
    ]
+  },
+  {
+   "id": "ai-07-thinking",
+   "rev": "74bee74b53",
+   "json": "episodes/ai-07-thinking.json",
+   "audio": "episodes/ai-07-thinking.mp3",
+   "mime": "audio/mpeg",
+   "size": 5655725,
+   "show": "AI 基础",
+   "n": 7,
+   "title": "会先想一想的 AI，贵在哪",
+   "date": "2026-12-22",
+   "duration": 471.23,
+   "marks": [
+    77.35,
+    171.77,
+    331.42
+   ]
   }
  ]
 }
