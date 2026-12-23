@@ -471,14 +471,16 @@
   const inApp = () => { try { return localStorage.getItem(APP_KEY) === '1'; } catch (e) { return false; } };
   const setInApp = on => { try { if (on) localStorage.setItem(APP_KEY, '1'); else localStorage.removeItem(APP_KEY); } catch (e) {} };
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let missTimer = null;
   function goYouTube(it) {
+    clearTimeout(missTimer);
     const url = pageUrl(it, startOf(it));
     if (!isIOS) { window.open(url, '_blank', 'noopener'); return; }
     let left = false;
     const gone = () => { left = true; };
     addEventListener('blur', gone, { once: true }); addEventListener('pagehide', gone, { once: true });
     location.href = url.replace(/^https:/, 'youtube:');
-    setTimeout(() => {
+    missTimer = setTimeout(() => {
       removeEventListener('blur', gone); removeEventListener('pagehide', gone);
       if (!left && document.visibilityState === 'visible') toast('没跳过去？', '用网页打开', () => window.open(url, '_blank', 'noopener'));
     }, 2500);
@@ -503,6 +505,7 @@
 
   function stopPlayer() {
     if (blurHandler) { removeEventListener('blur', blurHandler); blurHandler = null; }
+    clearTimeout(missTimer);
     clearInterval(meter); meter = null;
     if (session) {
       session = null; placeWide = null; placeTube();
@@ -697,7 +700,7 @@
     const outLink = yt
       ? !away && btn('去 YouTube 看，没广告', 'tx', () => {
         const t = ytTime(it); if (t > 0) it.pos = t;
-        setInApp(true); goYouTube(it); watch(it, { ...opts, replaceNav: true, quiet: true });
+        setInApp(true); watch(it, { ...opts, replaceNav: true });
       }, { 'data-a': 'app' })
       : it.site !== 'web' && out('去' + siteLinkName(it) + '看', pageUrl(it, resumeAt));
     const unwideBtn = h('button', { type: 'button', class: 'unwide', 'aria-label': '退出横屏', onclick: () => exitWide(true) },
@@ -802,7 +805,7 @@
         h('div', null, '在 YouTube 里看，看完回来点「' + (following() ? '看完了，下一条' : '看完了') + '」。'),
         h('div', { class: 'two' }, btn('打开 YouTube', 'tx', () => goYouTube(it)),
           btn('在这里放', 'tx', () => { setInApp(false); watch(it, { ...opts, replaceNav: true }); }))));
-      if (!opts.quiet) goYouTube(it);
+      goYouTube(it);
       return;
     }
 
@@ -836,7 +839,8 @@
         } else if (v === 0 && me.began) finish();
       },
       error(code) {
-        if (view.token !== token) return;
+        const d = tube.getVideoData ? tube.getVideoData() : null;
+        if (view.token !== token || (d && d.video_id && d.video_id !== it.vid)) return;
         fail(code === 100 ? '这条视频已被删除，或设成了私享。' : code === 101 || code === 150 ? '作者不允许在别的网页里播放这条。' : 'YouTube 没能播放这条（代码 ' + code + '）。');
         stopPlayer();
       },

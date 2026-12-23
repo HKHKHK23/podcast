@@ -185,7 +185,7 @@ ul{list-style:none;margin:0;padding:0}
 .card .two{gap:24px}
 .card .tx{color:#fff;font-weight:600}
 .vacts{margin-top:8px;justify-content:space-between;gap:8px}
-.vacts .tx{color:var(--ink)}
+.vacts .tx{color:var(--ink);white-space:nowrap}
 .watch-full .ft{display:flex;justify-content:center}
 .wd{display:flex;align-items:center;justify-content:center;min-width:200px;min-height:44px;border-radius:22px;background:var(--sf);color:var(--ink);font-weight:600;font-size:16px}
 .cue{min-height:2.8em;padding:8px 20px 0;text-align:center;font-size:17px;line-height:1.45;white-space:pre-line}
@@ -212,7 +212,8 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 .wide .unwide i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;width:44px;height:200px;max-height:92%;border-radius:22px;background:#2a2a2e;color:#f4f4f6;font-weight:600;font-size:16px;font-style:normal}
 .wide .toast{display:none}
 .wide .unwide span{display:block;line-height:1.2;white-space:nowrap}
-.wide #tube.on{z-index:4;opacity:1;background:none;pointer-events:none}
+.wide #tube.on{z-index:4;opacity:1;background:none;pointer-events:none;overflow:visible}
+@media(orientation:landscape){.wide #tube.on{width:auto;height:auto}}
 .wide #tube.on .cell{pointer-events:auto}
 
 /* 文稿与题目 */
@@ -256,6 +257,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 
 /* 窄屏（320px）保护 */
 @media(max-width:350px){
+  .vacts .tx{font-size:14.5px}
   .bar{padding-left:14px;padding-right:14px}
   .bar h3{font-size:22px}
   .pg{padding-left:14px;padding-right:14px}
@@ -290,7 +292,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 /* 手机真横过来（高度小于 480） */
 @media(max-height:479px){
   .tps{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
-  .tps .tp{width:calc(50% - 5px)}
+  .tps .tp{flex:none;height:118px;width:calc(50% - 5px)}
   .full.ear-full{background:var(--bg)}
   .bar{min-height:calc(44px + env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top))}
   .tabs{padding:2px max(0px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}

@@ -104,7 +104,8 @@ const srv = http.createServer((q, r) => {
       cdp.on('Page.frameRequestedNavigation', e => seen.push(e.url)); cdp.on('Page.frameScheduledNavigation', e => seen.push(e.url));
       await wait(p, () => window.P); await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1); await p.tap('[data-a=app]'); await p.waitForTimeout(400);
       ok(seen.some(u => /^youtube:\/\/www\.youtube\.com\/watch\?v=aaaaaaaaaa1/.test(u)), 'iPhone 用 youtube:// 直接叫 App：' + seen);
-      ok(await wait(p, () => /没跳过去/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden), '没跳过去时给「用网页打开」'); await c.close();
+      ok(await wait(p, () => /没跳过去/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden), '没跳过去时给「用网页打开」');
+      await p.tap('button:has-text("打开 YouTube")'); await p.tap('button:has-text("在这里放")'); await p.waitForTimeout(3000); ok(await p.evaluate(() => P.s === 1 && document.getElementById('toast').hidden), '换回这里放以后不再弹「没跳过去」'); await c.close();
     }
     { /* 失效条目：没笔记撤掉，有笔记留着 */
       const mk = (vid, notes) => ({ site: 'bili', vid, page: 1, title: '旧条' + vid, by: '', dur: 1, pos: 5, done: 0, re: 0, added: 1, sum: '', topic: '审美', notes });
@@ -116,6 +117,16 @@ const srv = http.createServer((q, r) => {
       const { p, c } = await open({ w, h }); await wait(p, () => window.P); await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1);
       const r = await p.evaluate(() => { const b = document.querySelector('.body'), w = document.querySelector('.wd').getBoundingClientRect(); return [b.scrollHeight - b.clientHeight, w.bottom <= innerHeight, document.documentElement.scrollWidth <= innerWidth]; });
       ok(r[0] <= 1 && r[1] && r[2], `${w}×${h} 播放页一屏放下（${r}）`); await p.screenshot({ path: path.join(OUT, `播放页_${w}.png`) }); await c.close();
+    }
+    { /* 手机真横过来 */
+      const { p, c } = await open({ w: 844, h: 390 }); await wait(p, () => window.P);
+      ok(await p.evaluate(() => [...document.querySelectorAll('.tp')].every(e => e.offsetWidth > 300 && e.offsetHeight === 118)), '真横屏首页主题不缩成小方块'); await p.screenshot({ path: path.join(OUT, '真横_首页.png') });
+      await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1); await p.tap('.wd'); await p.waitForTimeout(150);
+      const same = () => p.evaluate(() => { const a = document.querySelector('#tube iframe').getBoundingClientRect(), s = document.querySelector('#full .stage').getBoundingClientRect(); return s.width > 300 && ['x', 'y', 'width', 'height'].every(k => Math.abs(a[k] - s[k]) < 1); });
+      ok(await same(), '真横屏时播放器铺满画面区'); await p.screenshot({ path: path.join(OUT, '真横_横屏.png') });
+      await p.setViewportSize({ width: 390, height: 664 }); await p.waitForTimeout(150); ok(await same(), '横着转回竖着，仍铺满');
+      await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(150); ok(await same(), '竖着转成横着，仍铺满');
+      await p.tap('.unwide'); await p.waitForTimeout(100); ok(await same(), '退出横屏后对齐'); await c.close();
     }
   } catch (e) { ok(false, '中断：' + e.message.split('\n').slice(0, 4).join(' ')); }
   console.log(`共 ${total} 项，失败 ${bad} 项`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
