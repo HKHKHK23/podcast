@@ -216,6 +216,24 @@
     310.69,
     515.95
    ]
+  },
+  {
+   "id": "ai-13-ai-in-biology",
+   "rev": "bd8184a2cf",
+   "json": "episodes/ai-13-ai-in-biology.json",
+   "audio": "episodes/ai-13-ai-in-biology.mp3",
+   "mime": "audio/mpeg",
+   "size": 7032187,
+   "show": "AI 基础",
+   "n": 13,
+   "title": "AI 进了生物学，哪些能信，哪些还不能",
+   "date": "2026-12-23",
+   "duration": 585.93,
+   "marks": [
+    240.71,
+    373.04,
+    502.74
+   ]
   }
  ]
 }
