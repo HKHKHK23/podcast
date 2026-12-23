@@ -144,6 +144,24 @@
     237.47,
     424.52
    ]
+  },
+  {
+   "id": "ai-09-done",
+   "rev": "87eb762195",
+   "json": "episodes/ai-09-done.json",
+   "audio": "episodes/ai-09-done.mp3",
+   "mime": "audio/mpeg",
+   "size": 5991773,
+   "show": "AI 基础",
+   "n": 9,
+   "title": "它说做完了，为什么其实没做完",
+   "date": "2026-12-22",
+   "duration": 499.24,
+   "marks": [
+    105.91,
+    420.71,
+    420.71
+   ]
   }
  ]
 }

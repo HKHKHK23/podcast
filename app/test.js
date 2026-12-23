@@ -280,7 +280,7 @@ function findV30AppDir() {
       // 进「AI 基础」主题页截图
       await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
       await p.waitForSelector('#pg .nx, #pg .cur');
-      ok(await p.evaluate(() => !document.body.textContent.includes('黑泽明') && [...document.querySelectorAll('#pg .ls .r em')].map(e => e.textContent).join('') === '12345678' && document.querySelectorAll('#pg .cur').length === 1), '播客主题页只列播客，1 到 8 集按顺序不缺号，只标出 1 条正在听的');
+      ok(await p.evaluate(want => !document.body.textContent.includes('黑泽明') && [...document.querySelectorAll('#pg .ls .r em')].map(e => e.textContent).join() === want && document.querySelectorAll('#pg .cur').length === 1, epsData.map(e => e.n).sort((x, y) => x - y).join()), '播客主题页只列播客，各集按顺序不缺号，只标出 1 条正在听的');
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, 'n_播客主题.png') });
 
