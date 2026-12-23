@@ -1,7 +1,7 @@
 /* 断网能打开：网页文件先问网上，3 秒没回就用上次存的；播客从 app-audio 里取，按 Range 切给播放器。
    只管 app/ 这一层，不碰上一层的 ../sw.js 和它的缓存。发新版时与 index.html 同步改 VER；
    同版本号返修时改 REV 让浏览器识别 sw.js 字节变化，触发重新 install 并绕过 HTTP 缓存整套原子刷新 app-shell。 */
-const VER = '4.9', REV = '4.9-r1';
+const VER = '4.9', REV = '4.9-r2';
 const SHELL = 'app-shell', AUDIO = 'app-audio';
 const JS = ['shell-49.js', 'listen-49.js', 'watch-49.js', 'queue-49.js'].map(f => `${f}?r=${VER}`);
 const FILES = ['./', ...JS, 'picks2.json', '../icon-180.png'];
