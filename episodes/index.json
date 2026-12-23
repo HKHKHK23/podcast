@@ -3,110 +3,110 @@
  "episodes": [
   {
    "id": "ai-01-next-token",
-   "rev": "889ea60003",
+   "rev": "ee11f7d621",
    "json": "episodes/ai-01-next-token.json",
    "audio": "episodes/ai-01-next-token.mp3",
    "mime": "audio/mpeg",
-   "size": 6524041,
+   "size": 7216182,
    "show": "AI 基础",
    "n": 1,
    "title": "你按下回车之后，AI 在做什么",
    "date": "2026-12-22",
-   "duration": 543.59,
+   "duration": 601.26,
    "marks": [
-    181.62,
-    268.02,
-    381.11
+    190.16,
+    280.07,
+    398.87
    ]
   },
   {
    "id": "ai-02-ai-map",
-   "rev": "b1550e9ed1",
+   "rev": "f5027f3672",
    "json": "episodes/ai-02-ai-map.json",
    "audio": "episodes/ai-02-ai-map.mp3",
    "mime": "audio/mpeg",
-   "size": 7861647,
+   "size": 8355048,
    "show": "AI 基础",
    "n": 2,
    "title": "一张地图：AI、机器学习、深度学习、大模型谁包着谁",
    "date": "2026-12-22",
-   "duration": 655.06,
+   "duration": 696.17,
    "marks": [
-    134.25,
-    323.15,
-    524.97
+    128.98,
+    327.11,
+    543.01
    ]
   },
   {
    "id": "ai-03-neural-net",
-   "rev": "1af65fce38",
+   "rev": "47c3c10aa8",
    "json": "episodes/ai-03-neural-net.json",
    "audio": "episodes/ai-03-neural-net.mp3",
    "mime": "audio/mpeg",
-   "size": 6220911,
+   "size": 6669172,
    "show": "AI 基础",
    "n": 3,
    "title": "神经网络到底学会了什么",
    "date": "2026-12-22",
-   "duration": 518.34,
+   "duration": 555.69,
    "marks": [
-    230.26,
-    354.84,
-    427.7
+    227.91,
+    358.62,
+    432.67
    ]
   },
   {
    "id": "ai-04-attention",
-   "rev": "59dfc80240",
+   "rev": "c5eb902253",
    "json": "episodes/ai-04-attention.json",
    "audio": "episodes/ai-04-attention.mp3",
    "mime": "audio/mpeg",
-   "size": 5151995,
+   "size": 5569536,
    "show": "AI 基础",
    "n": 4,
    "title": "注意力：它怎么知道“它”说的是谁",
    "date": "2026-12-22",
-   "duration": 429.25,
+   "duration": 464.05,
    "marks": [
-    151.91,
-    221.74,
-    379.54
+    153.03,
+    221.98,
+    383.66
    ]
   },
   {
    "id": "ai-05-where-knowledge",
-   "rev": "93e9b8ef09",
+   "rev": "54e404f634",
    "json": "episodes/ai-05-where-knowledge.json",
    "audio": "episodes/ai-05-where-knowledge.mp3",
    "mime": "audio/mpeg",
-   "size": 5141030,
+   "size": 5467978,
    "show": "AI 基础",
    "n": 5,
    "title": "它的知识从哪来，为什么不知道昨天的事",
    "date": "2026-12-22",
-   "duration": 428.33,
+   "duration": 455.6,
    "marks": [
-    92.93,
-    219.98,
-    379.32
+    92.24,
+    218.81,
+    381.7
    ]
   },
   {
    "id": "ai-06-hallucination",
-   "rev": "427bed7e00",
+   "rev": "e3bc153797",
    "json": "episodes/ai-06-hallucination.json",
    "audio": "episodes/ai-06-hallucination.mp3",
    "mime": "audio/mpeg",
-   "size": 5360437,
+   "size": 5698671,
    "show": "AI 基础",
    "n": 6,
    "title": "它为什么会一本正经地编",
    "date": "2026-12-22",
-   "duration": 446.64,
+   "duration": 474.82,
    "marks": [
-    94.59,
-    273.23,
-    394.9
+    99.16,
+    281.3,
+    402.34
    ]
   },
   {

@@ -15,7 +15,7 @@ pip install edge-tts numpy          # 还需要 ffmpeg
 python tools/make_episode.py scripts/节目.md --publish
 ```
 
-推送到 main 后手机上就有。AI 基础这一档用本机 CosyVoice3 录好（文稿里一行 `A:` 一个文件，可以是一整段），再用 `--engine files --lines 录音目录 --asr SenseVoice模型目录` 排停顿和上架；网页上自动按句分行。默认引擎是微软 Edge，声音偏机械，只用来试稿；其他引擎见脚本开头。
+推送到 main 后手机上就有。AI 基础这一档用本机 IndexTTS-2.5 录好（文稿里一行 `A:` 一个文件，可以是一整段），再用 `--engine files --lines 录音目录 --asr SenseVoice模型目录` 排停顿和上架；网页上自动按句分行。默认引擎是微软 Edge，声音偏机械，只用来试稿；其他引擎见脚本开头。
 
 ## 文稿格式
 

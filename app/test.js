@@ -266,7 +266,10 @@ function findV30AppDir() {
 
       // 切到听播客首页截图 + 能点数 <= 6 + 隔离
       await p.tap('#tab-p');
-      ok(await wait(p, () => !!document.querySelector('#mini .ct') && /4:05/.test(document.querySelector('#mini .ct').textContent)), '第 2 步：播客首页出现「接着听，从 4:05」卡');
+      // 存的是旧配音里的 245 秒 / 655.06 秒，重新配音后要按现在的总长换算
+      const now2 = JSON.parse(fs.readFileSync(path.join(__dirname, '../episodes/index.json'), 'utf8')).episodes.find(e => e.id === 'ai-02-ai-map').duration;
+      const at2 = Math.floor(245 / 655.06 * now2), from2 = Math.floor(at2 / 60) + ':' + String(at2 % 60).padStart(2, '0');
+      ok(await wait(p, t => !!document.querySelector('#mini .ct') && document.querySelector('#mini .ct').textContent.includes(t), from2), `第 2 步：播客首页出现「接着听，从 ${from2}」卡`);
       const pHomeClicks = await countClickable(p);
       ok(pHomeClicks.length === 7, `播客首页常驻能点 7 处（含细条上的播放）（实测 ${pHomeClicks.length}：${pHomeClicks.join('、')}）`);
       ok(await p.evaluate(() => !document.body.textContent.includes('黑泽明') && !document.body.textContent.includes('审美')), '播客首页搜不到视频条目');
@@ -799,7 +802,10 @@ function findV30AppDir() {
       await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
       await p.locator('#pg .ls .r', { hasText: '你按下回车之后' }).tap();
       await wait(p, () => document.getElementById('au').currentTime > 0.2);
-      await p.evaluate(() => { document.getElementById('au').currentTime = 181; });
+      await p.evaluate(async () => { // 跳到第一题前半秒；重新配音后题目的时刻会变，不写死
+        const l = (await (await fetch('../episodes/index.json')).json()).episodes;
+        document.getElementById('au').currentTime = l.find(e => e.id === 'ai-01-next-token').marks[0] - 0.6;
+      });
       ok(await wait(p, () => document.getElementById('docbtn').textContent === '待答 1 题'), '播到题目静默记进待答，「文稿」变「待答 1 题」');
       await p.tap('#docbtn');
       await p.waitForSelector('#reader-body .q .o');
