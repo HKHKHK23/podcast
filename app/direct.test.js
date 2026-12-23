@@ -53,7 +53,7 @@ const SEED = { items: [it('oooooooooo1', { done: 5, pos: 300 }), it('oooooooooo2
       ok(await p.locator('.cue').textContent() === '第一句中文字幕', '画面下面有中文字幕'); ok(await p.locator('text=来源').getAttribute('href') === 'https://film.test/one' && !await p.locator('text=去 YouTube').count(), '只有一个「来源」链接'); await shot(p, '播放');
       await p.evaluate(() => { document.querySelector('.stage video').currentTime = 25; }); await p.waitForFunction(() => document.querySelector('.cue').textContent === '第二句中文字幕'); ok(true, '拖到后面，字幕跟着换');
       const A = await p.locator('.wd').boundingBox(); await p.tap('.wd'); await p.waitForTimeout(300); const r = await p.locator('.stage video').boundingBox(), vp = p.viewportSize(), q = await p.locator('.unwide').boundingBox(); await shot(p, '横屏');
-      ok(r.height > vp.height * .8 && r.width > vp.width * .7 && (await vid(p)).on, `横屏铺满、不断（${Math.round(r.width)}×${Math.round(r.height)}）`); ok(await p.locator('.cue').isVisible(), '横屏里也有字幕');
+      ok(r.height > vp.height * .8 && r.width > vp.width * .7 && (await vid(p)).on, `横屏铺满、不断（${Math.round(r.width)}×${Math.round(r.height)}）`); ok(await p.locator('.cue').isVisible(), '横屏里也有字幕'); const cu = await p.locator('.cue').evaluate(e => parseFloat(getComputedStyle(e).bottom)); ok(cu >= 72, `横屏字幕离底 ${cu} 像素，不压播放器的进度条`);
       const x = A.x + A.width / 2, y = A.y + A.height / 2; ok(x > q.x && x < q.x + q.width && y > q.y && y < q.y + q.height, '退出横屏在同一处'); await p.tap('.unwide i'); await p.waitForTimeout(200);
       await p.fill('#note', '记到这里'); await p.tap('text=记下'); const s = await st(p); ok(Math.abs(s.items.find(i => /one/.test(i.vid)).notes[0].t - 26) < 3, '笔记带时间');
       await p.waitForTimeout(1200); await p.tap('.hd button:has-text("返回")'); const s1 = (await st(p)).items.find(i => /one/.test(i.vid)); ok(s1.pos > 25 && s1.cc, `记住看到 ${Math.round(s1.pos)} 秒`); ok(!await p.locator('.stage video').count(), '返回后停掉');
@@ -75,6 +75,9 @@ const SEED = { items: [it('oooooooooo1', { done: 5, pos: 300 }), it('oooooooooo2
       const dump = await p.evaluate(() => { let t = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async x => { t = x; } } }); App.vid.openMoveSheet(); document.querySelector('#sheet .go').click(); return t; }); const two = await open(); await two.p.evaluate(t => { App.vid.openMoveSheet(); document.getElementById('import').value = t; document.querySelectorAll('#sheet .go')[1].click(); }, dump); await two.p.waitForTimeout(400);
       const M = await two.p.evaluate(() => [JSON.parse(localStorage.getItem('app-moved'))['sv101-e265'], JSON.parse(localStorage.getItem('app-pos'))['sv101-e265']]); ok(M[0].notes.length === 1 && M[0].notes[0].t === 659 && Math.abs(M[1].t - t0) < 2, '搬到另一台：挪过来的笔记和位置都在，不重复换算'); await two.c.close();
       await p.goto(U + '#add=' + encodeURIComponent('https://www.youtube.com/watch?v=mh9vt-T2h9I')); await p.reload(); await p.waitForTimeout(900); ok((await st(p)).items.some(i => i.vid === 'mh9vt-T2h9I'), '自己再加回来的不会又被撤掉'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
+    { const { p, c } = await open(); await p.waitForTimeout(600);
+      for (const v of ['mh9vt-T2h9I', 'oooooooooo3']) { await p.goto('about:blank'); await p.goto(U + '#add=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v)); await p.waitForTimeout(700); await p.reload(); await p.waitForTimeout(900); ok((await st(p)).items.some(i => i.vid === v), '新设备上第一次自己贴 ' + v + ' 就留得住'); }
+      await c.close(); }
   } catch (e) { ok(false, '中断：' + e.message.split('\n').slice(0, 4).join(' ')); }
   console.log(`共 ${total} 项，失败 ${bad} 项`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

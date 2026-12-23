@@ -218,16 +218,16 @@
       /* 挪到「听播客」的：进度和笔记交给那边，这边撤掉 */
       const M = App.store.get('moved', {});
       for (const [id, ep] of Object.entries(data.moved || {})) {
-        const x = find(id); if (!x || busy(id) || state.got['moved:' + id]) continue;
-        state.got['moved:' + id] = '1';
+        if (busy(id) || state.got['moved:' + id]) continue;
+        state.got['moved:' + id] = '1'; const x = find(id); if (!x) continue;
         if (!M[ep] && touched(x)) M[ep] = { pos: x.pos, done: !!x.done, at: hist.get('vid:' + id), notes: x.notes };
         state.items = state.items.filter(i => i !== x);
       }
       App.store.set('moved', M); App.ep.adopt();
       /* 换下来的旧片单：看过的留在「历史」里，没点开过的撤掉 */
       for (const id of Array.isArray(data.old) ? data.old : []) {
-        const x = find(id); if (!x || busy(id) || state.got['old:' + id]) continue;
-        state.got['old:' + id] = '1';
+        if (busy(id) || state.got['old:' + id]) continue;
+        state.got['old:' + id] = '1'; const x = find(id); if (!x) continue;
         if (touched(x)) x.old = true; else state.items = state.items.filter(i => i !== x);
       }
       for (const p of data.items) {
