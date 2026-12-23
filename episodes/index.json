@@ -162,6 +162,24 @@
     420.71,
     420.71
    ]
+  },
+  {
+   "id": "ai-10-risk",
+   "rev": "7551366cf3",
+   "json": "episodes/ai-10-risk.json",
+   "audio": "episodes/ai-10-risk.mp3",
+   "mime": "audio/mpeg",
+   "size": 6165432,
+   "show": "AI 基础",
+   "n": 10,
+   "title": "把邮箱网盘接给 AI，风险在哪",
+   "date": "2026-12-22",
+   "duration": 513.7,
+   "marks": [
+    123.0,
+    328.36,
+    458.69
+   ]
   }
  ]
 }

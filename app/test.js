@@ -392,13 +392,15 @@ function findV30AppDir() {
 
       await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
       await p.waitForSelector('#pg .nx, #pg .cur');
-      const pt = await checkNoScroll(p, small ? '' : '#pg .ls');
-      if (small) {
+      // 第 10 集起小屏一屏放不下：外层不滚，只有清单自己滚
+      const long = small || N > 9;
+      const pt = await checkNoScroll(p, long ? '' : '#pg .ls');
+      if (long) {
         const onlyLs = await p.evaluate(() => {
           const pg = document.getElementById('pg'), ls = document.querySelector('#pg .ls'), nx = document.querySelector('#pg .nx');
           return pg.scrollHeight <= pg.clientHeight + 1 && (!nx || nx.scrollHeight <= nx.clientHeight + 1) && ls.getBoundingClientRect().bottom <= pg.getBoundingClientRect().bottom + 1;
         });
-        ok(pt.ok && onlyLs, '375×553 播客主题页外层不滚、大卡完整、清单不越界');
+        ok(pt.ok && onlyLs, `${w}×${h} 播客主题页外层不滚、大卡完整、清单不越界`);
       } else {
         ok(pt.ok, `${w}×${h} 播客主题页不用滚（outer=${pt.r0.sh}/${pt.r0.ch} ls=${pt.r0.ish}/${pt.r0.ich}）`);
       }
