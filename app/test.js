@@ -1,7 +1,7 @@
 // 用法：node app/test.js   （截图放 SHOTS 环境变量指定目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const queueMod = require('./queue-41.js');
+const queueMod = require('./queue-42.js');
 const ROOT = path.join(__dirname, '..'), out = process.env.SHOTS || path.join(os.tmpdir(), 'appshots');
 fs.mkdirSync(out, { recursive: true });
 let bad = 0, total = 0;
@@ -167,9 +167,6 @@ function findV30AppDir() {
   };
   const openSet = async p => {
     await openMore(p);
-    await p.locator('#sheet button', { hasText: '设置' }).tap();
-    await p.waitForSelector('#sheet #max');
-    await p.waitForTimeout(100);
   };
 
   const epsData = JSON.parse(fs.readFileSync(path.join(ROOT, 'episodes', 'index.json'), 'utf8')).episodes;
@@ -181,10 +178,10 @@ function findV30AppDir() {
   const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
   const swVer = (swSrc.match(/const\s+VER\s*=\s*'([^']+)'/) || [])[1] || '';
-  const scriptVers = ['shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
-  ok(swVer === '4.1' && scriptVers.every(v => v === '4.1'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 4.0`);
+  const scriptVers = ['shell-42.js', 'listen-42.js', 'watch-42.js', 'queue-42.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
+  ok(swVer === '4.2' && scriptVers.every(v => v === '4.2'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 4.0`);
 
-  const allAppSrc = ['index.html', 'sw.js', 'shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const allAppSrc = ['index.html', 'sw.js', 'shell-42.js', 'listen-42.js', 'watch-42.js', 'queue-42.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   ok(!/scroll-snap|scrollLock|\bdeck\b|ArrowRight|ArrowLeft|全部视频|全部播客/.test(allAppSrc), '第 11 步：源码中无 scroll-snap、deck、scrollLock、键盘左右换条与「全部」弹层残留');
   ok(typeof queueMod.continueItem === 'function' && typeof queueMod.nextOfTopic === 'function' && typeof queueMod.historyItems === 'function', 'queue.js 导出 4.0 纯函数');
 
@@ -238,22 +235,19 @@ function findV30AppDir() {
       await openMore(p);
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, 'n_更多.png') });
-      await p.locator('#sheet button', { hasText: '设置' }).tap();
-      await p.waitForSelector('#sheet #max');
-      await p.waitForTimeout(150);
-      await p.screenshot({ path: path.join(out, '设置.png') });
+      ok(await p.locator('#sheet #max').isVisible(), '视频「更多」一层就能改每天上限');
       await p.tap('#veil', { position: { x: 10, y: 10 } });
       await p.waitForTimeout(120);
 
       // 进「审美」主题页截图
       await p.locator('#pg .tp', { hasText: '审美' }).tap();
-      await p.waitForSelector('#pg .nx');
-      ok(await p.evaluate(() => !document.body.textContent.includes('AI 基础') && document.querySelectorAll('#pg .ls .r').length === 4), '视频主题页只列视频、1 大卡 + 4 清单行');
+      await p.waitForSelector('#pg .nx, #pg .cur');
+      ok(await p.evaluate(() => !document.body.textContent.includes('AI 基础') && document.querySelectorAll('#pg .ls .r').length === 5 && !document.querySelector('#pg .nx')), '视频主题页只列视频，5 条都在清单里，细条里有一条时不再另放大卡');
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, 'n_进一个主题.png') });
 
       // 点大卡进视频播放页截图 + 横屏截图
-      await p.tap('#pg .nx');
+      await p.tap('#pg .nx, #pg .cur');
       await p.waitForSelector('#full .stage iframe');
       await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(out, 'n_正在看.png') });
@@ -276,8 +270,8 @@ function findV30AppDir() {
 
       // 进「AI 基础」主题页截图
       await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
-      await p.waitForSelector('#pg .nx');
-      ok(await p.evaluate(() => !document.body.textContent.includes('黑泽明') && document.querySelectorAll('#pg .ls .r').length === 7), '播客主题页只列播客、1 大卡 + 7 清单行');
+      await p.waitForSelector('#pg .nx, #pg .cur');
+      ok(await p.evaluate(() => !document.body.textContent.includes('黑泽明') && [...document.querySelectorAll('#pg .ls .r em')].map(e => e.textContent).join('') === '12345678' && document.querySelectorAll('#pg .cur').length === 1), '播客主题页只列播客，1 到 8 集按顺序不缺号，只标出 1 条正在听的');
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, 'n_播客主题.png') });
 
@@ -317,8 +311,8 @@ function findV30AppDir() {
 
       // 进「审美」点黑泽明（pos=0）验证视频播放页常驻能点 === 5 处
       await p.locator('#pg .tp', { hasText: '审美' }).tap();
-      await p.waitForSelector('#pg .nx');
-      await p.tap('#pg .nx');
+      await p.waitForSelector('#pg .nx, #pg .cur');
+      await p.tap('#pg .nx, #pg .cur');
       await p.waitForSelector('#full .stage iframe');
       const vPlayClicks = await countClickable(p);
       ok(vPlayClicks.length === 5, `视频播放页常驻能点 5 处（实测 ${vPlayClicks.length}：${vPlayClicks.join('、')}）`);
@@ -357,13 +351,13 @@ function findV30AppDir() {
 
       // 进视频主题页
       await p.locator('#pg .tp', { hasText: '审美' }).tap();
-      await p.waitForSelector('#pg .nx');
+      await p.waitForSelector('#pg .nx, #pg .cur');
       const vt = await checkNoScroll(p, small ? '' : '#pg .ls');
       ok(vt.ok, `${w}×${h} 视频主题页${small ? '外层不用滚' : '完全不用滚'}（outer=${vt.r0.sh}/${vt.r0.ch} ls=${vt.r0.ish}/${vt.r0.ich}）`);
       ok(await p.evaluate(() => document.getElementById('pg').scrollWidth <= document.getElementById('pg').clientWidth + 1), `${w}×${h} 视频主题页不能左右滑`);
 
       // 进视频播放页 + 横屏不溢出
-      await p.tap('#pg .nx');
+      await p.tap('#pg .nx, #pg .cur');
       await p.waitForSelector('#full .stage iframe');
       const vw = await checkNoScroll(p, '#full .body');
       ok(vw.ok, `${w}×${h} 视频播放页不用滚（outer=${vw.r0.sh}/${vw.r0.ch} body=${vw.r0.ish}/${vw.r0.ich}）`);
@@ -388,19 +382,19 @@ function findV30AppDir() {
       ok(ph.ok, `${w}×${h} 播客首页不用滚（outer=${ph.r0.sh}/${ph.r0.ch} tps=${ph.r0.ish}/${ph.r0.ich}）`);
 
       await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
-      await p.waitForSelector('#pg .nx');
+      await p.waitForSelector('#pg .nx, #pg .cur');
       const pt = await checkNoScroll(p, small ? '' : '#pg .ls');
       if (small) {
         const onlyLs = await p.evaluate(() => {
           const pg = document.getElementById('pg'), ls = document.querySelector('#pg .ls'), nx = document.querySelector('#pg .nx');
-          return pg.scrollHeight <= pg.clientHeight + 1 && nx.scrollHeight <= nx.clientHeight + 1 && ls.getBoundingClientRect().bottom <= pg.getBoundingClientRect().bottom + 1;
+          return pg.scrollHeight <= pg.clientHeight + 1 && (!nx || nx.scrollHeight <= nx.clientHeight + 1) && ls.getBoundingClientRect().bottom <= pg.getBoundingClientRect().bottom + 1;
         });
         ok(pt.ok && onlyLs, '375×553 播客主题页外层不滚、大卡完整、清单不越界');
       } else {
         ok(pt.ok, `${w}×${h} 播客主题页不用滚（outer=${pt.r0.sh}/${pt.r0.ch} ls=${pt.r0.ish}/${pt.r0.ich}）`);
       }
 
-      await p.tap('#pg .nx');
+      await p.tap('#pg .nx, #pg .cur');
       await p.waitForSelector('#full #play');
       const pe = await checkNoScroll(p, '');
       ok(pe.ok && await p.evaluate(() => document.getElementById('full').scrollWidth <= document.getElementById('full').clientWidth + 1), `${w}×${h} 播客播放页不用上下滚也不能左右滑`);
@@ -420,8 +414,8 @@ function findV30AppDir() {
       await p.screenshot({ path: path.join(out, '看视频_电脑.png') });
 
       await p.locator('#pg .tp', { hasText: '审美' }).click();
-      await p.waitForSelector('#pg .nx');
-      await p.click('#pg .nx');
+      await p.waitForSelector('#pg .nx, #pg .cur');
+      await p.click('#pg .nx, #pg .cur');
       await p.waitForSelector('#full .stage iframe');
       const stageW = await p.evaluate(() => document.querySelector('#full .stage').getBoundingClientRect().width);
       ok(stageW <= 960.5 && stageW > 480, `第 15 步 电脑 1280×800 播放页视频最宽 960px（实测 ${Math.round(stageW)}px）`);
@@ -565,8 +559,8 @@ function findV30AppDir() {
 
       // --- 第 5 步：哔哩哔哩位置估算 + 「改位置」只对不报进度网站出现 + 「看完了，下一条」与撤销（进度/完成/历史/大卡全恢复） ---
       await p.locator('#pg .tp', { hasText: '审美' }).tap();
-      await p.waitForSelector('#pg .nx');
-      await p.tap('#pg .nx'); // 黑泽明 BV17W411H77B?p=17
+      await p.waitForSelector('#pg .nx, #pg .cur');
+      await p.tap('#pg .nx, #pg .cur'); // 黑泽明 BV17W411H77B?p=17
       await p.waitForSelector('#full .stage iframe');
       ok(/bvid=BV17W411H77B&p=17/.test(await p.getAttribute('.stage iframe', 'src')), '哔哩哔哩第 17 P 地址对');
       ok(await p.evaluate(() => document.querySelector('#full a.out').getBoundingClientRect().height >= 44), '播放页外链高 >= 44px');
@@ -616,7 +610,7 @@ function findV30AppDir() {
       });
       await p.tap('#full [data-a=fin]');
       await p.waitForTimeout(200);
-      ok(await p.locator('#full').isHidden() && /审美/.test(await p.textContent('#bar')) && !/黑泽明/.test(await p.textContent('#pg .nx')) && /看完了，下一条排在最上面/.test(await p.textContent('#toast')),
+      ok(await p.locator('#full').isHidden() && /审美/.test(await p.textContent('#bar')) && !/黑泽明/.test(await p.textContent('#pg .nx')) && /看完了/.test(await p.textContent('#toast')),
         '第 5 步：点「看完了，下一条」标看完、回主题页、下一条排上大卡、不自动播');
       const tFin = await checkToastNotCoveringButtons(p);
       ok(tFin.ok, `提示条不盖住主题页任何按钮（${tFin.blocked.join(',')}）`);
@@ -653,22 +647,18 @@ function findV30AppDir() {
 
       // --- 第 9 步：更多 -> 返回键逐层退回 + 加视频（YT/TED/Vimeo/web）后自动进入「自己加的」主题页 ---
       await openMore(p);
-      await p.locator('#sheet button', { hasText: '设置' }).tap();
       await p.waitForSelector('#sheet #max');
       await p.locator('#sheet button', { hasText: '搬到另一台设备' }).tap();
       await p.waitForSelector('#sheet #import');
       await p.goBack();
       await p.waitForTimeout(150);
-      ok(await p.locator('#sheet #max').isVisible(), '第 12 步：返回键第 1 层退回「设置」');
+      ok(await p.locator('#sheet #max').isVisible(), '第 12 步：返回键第 1 层退回「更多」');
       await p.goBack();
       await p.waitForTimeout(150);
-      ok(await p.locator('#sheet b', { hasText: '更多' }).isVisible(), '第 12 步：返回键第 2 层退回「更多」');
-      await p.goBack();
-      await p.waitForTimeout(150);
-      ok(await p.locator('#veil').isHidden() && p.url().startsWith(BASE), '第 12 步：返回键第 3 层退回首页不离开网页');
+      ok(await p.locator('#veil').isHidden() && p.url().startsWith(BASE), '第 12 步：返回键第 2 层退回首页不离开网页');
 
       await openMore(p);
-      await p.locator('#sheet button', { hasText: '加视频' }).tap();
+      await p.locator('#sheet button', { hasText: /^加视频/ }).tap();
       await p.fill('#sheet #paste', 'https://youtu.be/mQZB0l-rhxE\nhttps://www.ted.com/talks/julian_treasure_how_to_speak\nhttps://vimeo.com/76979871\n看看这个 https://example.com/v/1');
       await p.tap('#sheet button:has-text("加入")');
       await p.waitForTimeout(350);
@@ -739,7 +729,7 @@ function findV30AppDir() {
       ok(await p.evaluate(() => !document.documentElement.classList.contains('wide') && document.getElementById('full').hidden && /自己加的/.test(document.getElementById('bar').textContent)), '第 5 步：YouTube 播完自动退横屏、回主题页不自动开播');
       await p.locator('#toast button', { hasText: '撤销' }).tap();
       await p.waitForTimeout(150);
-      ok(/网上取到的片名/.test(await p.textContent('#pg .nx')), 'YouTube 播完可撤销回到大卡');
+      ok(/网上取到的片名/.test(await p.textContent('#pg .nx, #pg .cur')), 'YouTube 播完可撤销，这条又回到「接着看」');
 
       // web 外链（「去看」->「再打开」，pos 保持 0）& TED 中文地址
       await p.locator('#pg .ls .r', { hasText: '看看这个' }).tap();
@@ -766,7 +756,7 @@ function findV30AppDir() {
       await p.waitForTimeout(150);
       ok(await p.locator('#pg .ls .r', { hasText: 'YC 设计点评' }).count() === 1, '第 10 步：整理移出可撤销');
       await p.tap('#bar [data-a=tidy]'); // 点「好了」结束整理
-      ok(await p.locator('#pg .nx').isVisible(), '第 10 步：点「好了」结束整理恢复大卡');
+      ok(await p.locator('#pg [data-a=out]').count() === 0, '第 10 步：点「好了」结束整理');
 
       // 移出后验证历史中不显示，撤销后回到原来位置
       await p.tap('#bar [data-a=up]');
@@ -927,7 +917,6 @@ function findV30AppDir() {
       await p.tap('#bar [data-a=up]');
       await openMore(p);
       ok(/攒下没答的题\s*1 题/.test(await p.textContent('#sheet')), '第 9 步：有待答题时播客「更多」显示「攒下没答的题 1 题」');
-      await p.locator('#sheet button', { hasText: '设置' }).tap();
       ok(await p.getAttribute('#sheet .seg button:has-text("1.25×")', 'aria-pressed') === 'true', '旧数据：语速 1.25× 保留在设置里');
 
       // 第 13 步：搬到另一台设备（导出含 app-hist、导入取较新时间、兼容旧版无 app-hist 备份）
@@ -970,7 +959,7 @@ function findV30AppDir() {
       await p.tap('#tab-p');
       await wait(p, () => document.querySelectorAll('#pg .tp').length === 1);
       await p.locator('#pg .tp').first().tap();
-      await p.waitForSelector('#pg .nx');
+      await p.waitForSelector('#pg .nx, #pg .cur');
       ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '320 宽不溢出（播客主题页）');
       ok(!p.errs.length, '320 窄屏无报错 ' + p.errs);
       await c.close();
@@ -1055,7 +1044,7 @@ function findV30AppDir() {
 
       // 断网开视频说明要联网
       await p.locator('#pg .tp', { hasText: '审美' }).tap();
-      await p.tap('#pg .nx');
+      await p.tap('#pg .nx, #pg .cur');
       await p.waitForTimeout(200);
       ok(await p.evaluate(() => /联网/.test(document.querySelector('.stage')?.textContent || '') && document.querySelectorAll('.stage iframe').length === 0), '断网时视频点开说明要联网，不是一片黑');
       await p.tap('#full .hd button:has-text("返回")');
@@ -1063,7 +1052,7 @@ function findV30AppDir() {
       // 断网听播客：已存第 1 集能播，未存第 3 集给提示
       await p.tap('#tab-p');
       await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
-      await p.tap('#pg .nx');
+      await p.tap('#pg .nx, #pg .cur');
       const playedOffline = await wait(p, () => document.getElementById('au').currentTime > 0.3);
       ok(playedOffline, '断网后已存过的播客能播');
       if (playedOffline) await p.tap('#play');
@@ -1088,7 +1077,7 @@ function findV30AppDir() {
         ok(false, '从 3.0 升级：未找到 材料/起点/podcast/app（按要求打印 FAIL 不跳过）');
       } else {
         const norm = s => s.replace(/\r/g, '');
-        const NEW_JS = Object.fromEntries(['shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
+        const NEW_JS = Object.fromEntries(['shell-42.js', 'listen-42.js', 'watch-42.js', 'queue-42.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
         const V30_JS = Object.fromEntries(['shell.js', 'listen.js', 'watch.js', 'queue.js'].map(f => [f, norm(fs.readFileSync(path.join(V30_APP, f), 'utf8'))]));
 
         let upMode = 'v3.0', killRe = null;
@@ -1098,15 +1087,15 @@ function findV30AppDir() {
           if (killRe && killRe.test(urlPath)) return q.socket.destroy();
           const h = { 'cache-control': 'public, max-age=600' };
 
-          if (upMode === 'v4.1-broken') {
-            if (urlPath === '/podcast/app/queue-41.js' && qs === '?r=4.2') { r.writeHead(500); return r.end('broken'); }
+          if (upMode === 'v4.2-broken') {
+            if (urlPath === '/podcast/app/queue-42.js' && qs === '?r=4.3') { r.writeHead(500); return r.end('broken'); }
             if (urlPath === '/podcast/app/' || urlPath === '/podcast/app/index.html') {
               r.writeHead(200, { ...h, 'content-type': 'text/html; charset=utf-8' });
-              return r.end(htmlSrc.replaceAll('?r=4.1', '?r=4.2'));
+              return r.end(htmlSrc.replaceAll('?r=4.2', '?r=4.3'));
             }
             if (urlPath === '/podcast/app/sw.js') {
               r.writeHead(200, { ...h, 'content-type': 'text/javascript; charset=utf-8' });
-              return r.end(swSrc.replace("const VER = '4.1'", "const VER = '4.2'"));
+              return r.end(swSrc.replace("const VER = '4.2'", "const VER = '4.3'"));
             }
           }
 
@@ -1132,7 +1121,7 @@ function findV30AppDir() {
         await cdp.send('Debugger.enable');
         let ran = {}, pending = [];
         cdp.on('Debugger.scriptParsed', e => {
-          if (!/\/app\/(?:shell|listen|watch|queue)(?:-41)?\.js/.test(e.url)) return;
+          if (!/\/app\/(?:shell|listen|watch|queue)(?:-42)?\.js/.test(e.url)) return;
           const n = new URL(e.url).pathname.split('/').pop();
           pending.push(cdp.send('Debugger.getScriptSource', { scriptId: e.scriptId }).then(r => { ran[n] = norm(r.scriptSource); }).catch(() => {}));
         });
@@ -1208,7 +1197,7 @@ function findV30AppDir() {
 
           // 检查升级补进来的历史排在有时间的后面且写「更早」
           await p.locator('#pg .tp', { hasText: 'AI 前沿' }).tap();
-          await p.tap('#pg .nx'); // 刚在 4.0 打开一条有时间戳的
+          await p.tap('#pg .nx, #pg .cur'); // 刚在 4.0 打开一条有时间戳的
           await p.waitForSelector('#full .stage iframe');
           await p.tap('#full .hd button:has-text("返回")');
           await p.tap('#bar [data-a=up]');
@@ -1223,7 +1212,7 @@ function findV30AppDir() {
           // 等 4.0 SW 激活并删掉旧 3.0 缓存
           ok(await waitAsync(p, async () => {
             const urls = (await (await caches.open('app-shell')).keys()).map(k => k.url);
-            return ['shell-41.js', 'listen-41.js', 'watch-41.js', 'queue-41.js'].every(f => urls.some(u => u.endsWith(`${f}?r=4.1`))) &&
+            return ['shell-42.js', 'listen-42.js', 'watch-42.js', 'queue-42.js'].every(f => urls.some(u => u.endsWith(`${f}?r=4.2`))) &&
               !urls.some(u => u.includes('?r=3.0'));
           }, null, 12000), '从 3.0 升级：4.0 全套存好后，旧 3.0 JS 已从 app-shell 清掉');
 
@@ -1240,9 +1229,9 @@ function findV30AppDir() {
           const c3 = await classify(), d3 = await checkUserData();
           ok(c3.v4.length === 4 && c3.v30.length === 0 && !p.errs.length && Object.values(d3).every(Boolean), '从 3.0 升级（断网刷新）：4 个 JS 全 4.0、数据无损、0 报错 ' + p.errs);
 
-          // 5. 模拟发 4.1 存到一半失败 -> 断网仍完整保留 4.0
+          // 5. 模拟发 4.2 存到一半失败 -> 断网仍完整保留 4.0
           await c.setOffline(false);
-          upMode = 'v4.1-broken';
+          upMode = 'v4.2-broken';
           await p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); });
           await p.waitForTimeout(500);
           await c.setOffline(true);
@@ -1267,7 +1256,7 @@ function findV30AppDir() {
 
           p2.errs.length = 0;
           upMode = 'v4.0';
-          killRe = /\/app\/(?:watch|queue)-41\.js$/;
+          killRe = /\/app\/(?:watch|queue)-42\.js$/;
           await p2.reload({ timeout: 15000 });
           ok(await wait(p2, () => !document.getElementById('boot')?.hidden && /正在更新/.test(document.getElementById('boot')?.textContent || '')), '从 3.0 升级（中途断网）：恢复脚本提示「正在更新，请稍等」不白屏');
           killRe = null;

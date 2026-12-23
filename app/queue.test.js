@@ -4,7 +4,7 @@ const assert = require('assert');
 const {
   kindOf, topicsOf, laneItems, pickNext, migrateState,
   continueItem, nextOfTopic, historyItems, histDateLabel, mergeHist, nextPodcast
-} = require('./queue-41.js');
+} = require('./queue-42.js');
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -91,9 +91,7 @@ test('5. 第 6 步 播客听完自动推下一集：本主题下一集 -> 本主
   ];
   assert.strictEqual(nextPodcast(items, 'ep:2').key, 'ep:3');
   items[2].done = true;
-  assert.strictEqual(nextPodcast(items, 'ep:3').key, 'ep:1');
-  items[0].done = true;
-  assert.strictEqual(nextPodcast(items, 'ep:1').key, 'ep:4');
+  assert.strictEqual(nextPodcast(items, 'ep:3').key, 'ep:4'); // 第 1 集没听也不绕回去
   items[3].done = true;
   assert.strictEqual(nextPodcast(items, 'ep:4'), null);
 });
