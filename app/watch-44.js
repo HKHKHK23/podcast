@@ -216,9 +216,13 @@
         const id = idOf(f), k = 'pick|' + id; let it = find(id);
         if (!it && !state.got[k]) { it = blank(f); state.items.push(it); }
         state.got[k] = '1'; if (!it) continue;
-        for (const a of ['title', 'by', 'topic', 'lang', 'sub', 'gain']) if (p[a]) it[a] = str(p[a], 300);
-        it.ear = !!p.ear; it.dur = it.dur || num(p.dur);
+        for (const a of ['title', 'by', 'topic', 'lang', 'sub', 'gain']) if (p[a] || a === 'sub') it[a] = str(p[a], 300);
+        it.ear = !!p.ear; it.dur = num(p.dur) || it.dur;
       }
+      /* 片单里的按片单的次序排，自己加的排在后面 */
+      const order = new Map(data.items.map((p, i) => [parseLinks(String(p && p.url)).found[0], i]).filter(([f]) => f).map(([f, i]) => [idOf(f), i]));
+      const rank = x => order.has(idOf(x)) ? order.get(idOf(x)) : 1e6;
+      state.items.sort((a, b) => rank(a) - rank(b));
       save();
     } catch (e) {}
     finally { picksReady = true; App.changed(); }

@@ -1,10 +1,23 @@
-{"v":1,"items":[
-{"url":"https://www.bilibili.com/video/BV17W411H77B?p=17","title":"黑泽明：在电影中构造运动","by":"Every Frame a Painting","dur":504,"topic":"审美","lang":"英文","sub":"带中文字幕","gain":"看出平淡的镜头差在哪。"},
-{"url":"https://www.bilibili.com/video/BV1Db411T7Et","title":"运动镜头详解","by":"拉片实验室","dur":434,"topic":"审美","lang":"中文","gain":"认清推、拉、摇、移、跟、甩各有什么用。"},
-{"url":"https://www.bilibili.com/video/BV1zMHizuEri","title":"拆解苹果发布会的排版","by":"旁门左道PPT","dur":322,"topic":"审美","lang":"中文","gain":"同样是白底黑字，为什么有的显得高级。"},
-{"url":"https://www.bilibili.com/video/BV1698dzUEHt","title":"YC 设计点评：怎么做出高品质品牌","by":"Y Combinator","dur":2624,"topic":"审美","lang":"英文","sub":"中英字幕","gain":"看设计师当场点评真实网站。"},
+{"v":1,"gone":["bili:BV17W411H77B:17", "bili:BV1Db411T7Et:1", "bili:BV1zMHizuEri:1", "bili:BV1698dzUEHt:1", "bili:BV1JfWD6TELN:1", "bili:BV19qUwzvEiV:1"],
+"items":[
+{"url":"https://www.youtube.com/watch?v=doaQC-S8de8","title":"黑泽明：用运动构图","by":"Every Frame a Painting","dur":504,"topic":"审美","lang":"英文","sub":"中文字幕","gain":"平淡的镜头差在哪：风、人群、机位怎么一起动。"},
+{"url":"https://www.youtube.com/watch?v=wa1O3nqW5hQ","title":"镜头该放在哪里？","by":"Every Frame a Painting","dur":443,"topic":"审美","lang":"英文","sub":"机器翻译中文","gain":"同一场戏，换个机位意思就变了。"},
+{"url":"https://www.youtube.com/watch?v=QPAloq5MCUA","title":"大卫·芬奇：另一种拍法就是错的","by":"Every Frame a Painting","dur":448,"topic":"审美","lang":"英文","sub":"中文字幕","gain":"他为什么很少用手持和特写。"},
+{"url":"https://www.youtube.com/watch?v=RBTiTcHm_ac","title":"好标志好在哪里","by":"Vox","dur":284,"topic":"审美","lang":"英文","sub":"中文字幕","gain":"设计师 Michael Bierut 讲好标志的标准。"},
+{"url":"https://www.youtube.com/watch?v=RjkoCg0Yd4w","title":"莎士比亚怎么操纵观众","by":"Nerdwriter1","dur":706,"topic":"审美","lang":"英文","sub":"机器翻译中文","gain":"一段演讲怎样一步步让人群倒戈。"},
+{"url":"https://www.youtube.com/watch?v=DBhSfROq3wU","title":"YC 设计点评：AI 时代的界面","by":"Y Combinator","dur":2188,"topic":"审美","lang":"英文","sub":"机器翻译中文","gain":"看设计师当场点评真实的 AI 产品界面。"},
 {"url":"https://www.youtube.com/watch?v=dNUBswMcOmM","title":"陈丹青《局部》第三季第 1 集","by":"优酷纪实人文","dur":1691,"topic":"审美","lang":"中文","gain":"跟着画家看文艺复兴壁画。"},
-{"url":"https://www.bilibili.com/video/BV1JfWD6TELN","title":"这几种提示词该删了","by":"Fankoai范式","dur":1077,"topic":"AI 前沿","lang":"中文","gain":"哪些旧提示词写法反而让 AI 变差。"},
-{"url":"https://www.bilibili.com/video/BV19qUwzvEiV","title":"OpenAI Skydive 发布会","by":"OpenAI","dur":1379,"topic":"AI 前沿","lang":"英文","sub":"中英字幕","gain":"看 AI 实时操作电脑到了什么程度。"},
-{"url":"https://www.youtube.com/watch?v=mh9vt-T2h9I","title":"硅谷101 E265：AI 十倍速的一周","by":"硅谷101播客","dur":5460,"topic":"AI 前沿","lang":"中文","ear":true,"gain":"这个月的 AI 大事一次听懂。"}
+{"url":"https://www.youtube.com/watch?v=l3FJZzTTXl0","title":"回看 2026 年的 AI","by":"Google DeepMind","dur":1784,"topic":"AI 前沿","lang":"英文","sub":"机器翻译中文","gain":"Hannah Fry 主持，半小时看完这一年的大进展。"},
+{"url":"https://www.youtube.com/watch?v=OcKl98ZQbMQ","title":"AI 巨头们之间的资本混战","by":"小Lin说","dur":1168,"topic":"AI 前沿","lang":"中文","gain":"钱在几家 AI 公司之间怎么转。"},
+{"url":"https://www.youtube.com/watch?v=zqzk43bSdDI","title":"如果 AI 证明了黎曼猜想","by":"3Blue1Brown","dur":818,"topic":"AI 前沿","lang":"英文","sub":"机器翻译中文","gain":"陶哲轩等多位数学家谈这件事意味着什么。"},
+{"url":"https://www.youtube.com/watch?v=2rcJdFuNbZQ","title":"解剖小龙虾：AI Agent 怎么运作","by":"李宏毅","dur":4997,"topic":"AI 前沿","lang":"中文","gain":"以 OpenClaw 为例，讲清 AI 怎么自己干活。"},
+{"url":"https://www.youtube.com/watch?v=d95J8yzvjbQ","title":"纪录片：The Thinking Game","by":"Google DeepMind","dur":5047,"topic":"AI 前沿","lang":"英文","sub":"中文字幕","gain":"跟拍 DeepMind，看 AlphaFold 怎么做出来。"},
+{"url":"https://www.youtube.com/watch?v=mh9vt-T2h9I","title":"硅谷101 E265：AI 十倍速的一周","by":"硅谷101播客","dur":5398,"topic":"AI 前沿","lang":"中文","ear":true,"gain":"这个月的 AI 大事一次听懂。"},
+{"url":"https://www.youtube.com/watch?v=rStL7niR7gs","title":"统治者的规则","by":"CGP Grey","dur":1092,"topic":"看懂世界","lang":"英文","sub":"中文字幕","gain":"权力靠谁撑着，为什么换了人还是老样子。"},
+{"url":"https://www.youtube.com/watch?v=mScpHTIi-kM","title":"懂了博弈论，就懂了世界","by":"Veritasium","dur":1638,"topic":"看懂世界","lang":"英文","sub":"机器翻译中文","gain":"反复打交道时，什么策略最后赢。"},
+{"url":"https://www.youtube.com/watch?v=wu0zS1AuI_E","title":"史上最大现金收购案","by":"小Lin说","dur":833,"topic":"看懂世界","lang":"中文","gain":"派拉蒙和华纳这场收购里，各方在算什么。"},
+{"url":"https://www.youtube.com/watch?v=p5bC9gIP3hQ","title":"全球怎么同时陷入国债危机","by":"小Lin说","dur":1328,"topic":"看懂世界","lang":"中文","gain":"各国的债为什么一起出问题。"},
+{"url":"https://www.youtube.com/watch?v=h_eoe--f5Jk","title":"地球上最可怕的病毒","by":"Kurzgesagt","dur":958,"topic":"看懂世界","lang":"英文","sub":"机器翻译中文","gain":"动画讲清一种逆转录病毒怎么借你自己的细胞扩散。"},
+{"url":"https://www.youtube.com/watch?v=uXuQF_PPg5U","title":"随机是个谎言","by":"Veritasium","dur":2327,"topic":"看懂世界","lang":"英文","sub":"机器翻译中文","gain":"从老虎机讲起，重新想什么叫随机。"},
+{"url":"https://www.youtube.com/watch?v=A_5xGnBny0k","title":"隐身技术比想象的更怪","by":"Veritasium","dur":2247,"topic":"看懂世界","lang":"英文","sub":"机器翻译中文","gain":"飞机怎么从雷达上消失。"}
 ]}
