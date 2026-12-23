@@ -223,6 +223,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 .line.now{font-weight:700}
 .jump{background:var(--act);color:var(--on);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;margin:2px 0 8px}
 .reader ol{padding-left:20px;margin:8px 0 16px}
+.reader .cred{margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--mute)}
 .reader li{margin:8px 0;font-size:14px;word-break:break-word;line-height:1.5}
 .reader li a{text-decoration:underline;display:inline-flex;align-items:center;min-height:44px}
 .reader li small{color:var(--mute);display:block}
@@ -321,14 +322,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-44.js?r=4.4"></script>
-<script defer src="listen-44.js?r=4.4"></script>
-<script defer src="watch-44.js?r=4.4"></script>
-<script defer src="queue-44.js?r=4.4"></script>
+<script defer src="shell-45.js?r=4.5"></script>
+<script defer src="listen-45.js?r=4.5"></script>
+<script defer src="watch-45.js?r=4.5"></script>
+<script defer src="queue-45.js?r=4.5"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-44.js','listen-44.js','watch-44.js','queue-44.js'];
+  var qs=q?'?'+q:'',FS=['shell-45.js','listen-45.js','watch-45.js','queue-45.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -336,7 +337,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-44.js'&&typeof App==='object')||(f==='listen-44.js'&&typeof App==='object'&&App.ep)||(f==='watch-44.js'&&typeof App==='object'&&App.vid)||(f==='queue-44.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-45.js'&&typeof App==='object')||(f==='listen-45.js'&&typeof App==='object'&&App.ep)||(f==='watch-45.js'&&typeof App==='object'&&App.vid)||(f==='queue-45.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
