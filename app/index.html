@@ -322,14 +322,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-46.js?r=4.6"></script>
-<script defer src="listen-46.js?r=4.6"></script>
-<script defer src="watch-46.js?r=4.6"></script>
-<script defer src="queue-46.js?r=4.6"></script>
+<script defer src="shell-47.js?r=4.7"></script>
+<script defer src="listen-47.js?r=4.7"></script>
+<script defer src="watch-47.js?r=4.7"></script>
+<script defer src="queue-47.js?r=4.7"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-46.js','listen-46.js','watch-46.js','queue-46.js'];
+  var qs=q?'?'+q:'',FS=['shell-47.js','listen-47.js','watch-47.js','queue-47.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -337,7 +337,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-46.js'&&typeof App==='object')||(f==='listen-46.js'&&typeof App==='object'&&App.ep)||(f==='watch-46.js'&&typeof App==='object'&&App.vid)||(f==='queue-46.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-47.js'&&typeof App==='object')||(f==='listen-47.js'&&typeof App==='object'&&App.ep)||(f==='watch-47.js'&&typeof App==='object'&&App.vid)||(f==='queue-47.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

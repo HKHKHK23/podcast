@@ -4,7 +4,7 @@ const assert = require('assert');
 const {
   kindOf, topicsOf, laneItems, pickNext, migrateState,
   continueItem, nextOfTopic, historyItems, histDateLabel, mergeHist, nextPodcast
-} = require('./queue-46.js');
+} = require('./queue-47.js');
 
 let passed = 0, failed = 0;
 function test(name, fn) {

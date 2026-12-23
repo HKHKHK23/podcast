@@ -2,12 +2,13 @@
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const NEW = path.join(__dirname, '..'), OLD = process.env.OLD;
-let bad = 0, total = 0, eps = OLD, delay = 0, hits = [];
+let bad = 0, total = 0, eps = OLD, delay = 0, stall = '', hits = [];
 const ok = (c, m) => { total++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png' };
 const srv = http.createServer(async (q, r) => {
   const u = q.url.split('?')[0].replace(/^\/podcast/, ''); let f = path.join(/^\/episodes/.test(u) ? eps : NEW, u); if (/[\\/]$/.test(f)) f += 'index.html';
   hits.push(q.url); if (/episodes\/index\.json/.test(u) && delay) await new Promise(z => setTimeout(z, delay));
+  if (stall && eps === NEW && /ai-01.*mp3/.test(u)) { if (stall === 'hang') return; r.writeHead(404); return r.end(); }
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   const b = fs.readFileSync(f), h = { 'content-type': T[path.extname(f)] || 'text/plain', 'accept-ranges': 'bytes', 'cache-control': 'no-store' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
   if (!m) { r.writeHead(200, h); return r.end(b); }
@@ -54,6 +55,17 @@ const idx = root => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root
       let a = await au(p); ok(a.on && a.src.includes(o.rev), '没网重开：先放手机里存的旧声音 '); await c.setOffline(false); ok(await isNew(p), '网一回来就取新目录、换成新声音'); await p.waitForTimeout(600); a = await au(p); ok(a.on && near(a.t, 120 * n.duration / o.duration, 8), '位置接得上 ' + a.t.toFixed(1)); await c.close(); }
     { const { p, c } = await open(); await p.evaluate(() => { const f = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const e = new DOMException('x', 'NotAllowedError'); this.pause(); return Promise.reject(e); }; window.fix = () => { HTMLMediaElement.prototype.play = f; }; });
       eps = NEW; await seenAgain(p); ok(await isNew(p), '系统不让自己出声时：也已换成新声音'); await p.waitForTimeout(500); let a = await au(p); ok(!a.on && near(a.t, 120 * n.duration / o.duration), '停在折算后的位置 ' + a.t.toFixed(1)); ok(await p.getAttribute('#play', 'aria-label') === '播放', '按钮显示「播放」'); await p.evaluate(() => fix()); await p.tap('#play'); await p.waitForTimeout(500); a = await au(p); ok(a.on && near(a.t, 120 * n.duration / o.duration, 8), '点播放接着放'); await c.close(); }
+    for (const how of ['404', 'hang']) {
+      const { p, c } = await open(); stall = how; eps = NEW; await reader(p, 'text'); await p.waitForSelector('.line'); await seenAgain(p); await p.waitForTimeout(2500); let a = await au(p); const w = how === '404' ? '取不到（404）' : '一直不回';
+      ok(a.on && a.src.includes(o.rev) && near(a.t, 123, 5), `新声音${w}：旧声音照常放，不断（${a.t.toFixed(1)} 秒）`); ok(!await p.locator('.cred').count(), '文稿也还是和声音配套的旧稿');
+      ok(await p.evaluate(async rev => (await (await caches.open('app-audio')).keys()).some(k => /ai-01.*mp3/.test(k.url) && k.url.includes(rev)), o.rev), '旧存档还留着');
+      await p.evaluate(() => document.getElementById('au').pause()); await p.waitForTimeout(400); await p.evaluate(() => App.ep.toggle()); await p.waitForTimeout(500); a = await au(p); ok(a.on && a.src.includes(o.rev), '暂停再播也照常');
+      stall = ''; await seenAgain(p); ok(await isNew(p), '网好了：换成新声音'); await p.waitForTimeout(1200); a = await au(p); ok(a.on && near(a.t, 124 * n.duration / o.duration, 8) && await p.locator('.cred').count() === 1, `位置接得上，文稿也换了（${a.t.toFixed(1)} 秒）`);
+      ok(!await p.evaluate(async rev => (await (await caches.open('app-audio')).keys()).some(k => k.url.includes(rev)), o.rev), '旧存档清掉了'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
+    }
+    { const { p, c } = await open(); await reader(p, 'text'); await p.waitForSelector('.line'); await p.evaluate(() => { const a = document.getElementById('au'); a.currentTime = a.duration - .5; }); await p.waitForFunction(() => document.getElementById('au').ended); await p.waitForTimeout(300);
+      eps = NEW; await seenAgain(p); await p.waitForTimeout(2500); await p.tap('#reader-mini .pp'); await p.waitForTimeout(1200); const a = await au(p); ok(a.on && /ai-02/.test(a.src) && a.src.includes(N['ai-02-ai-map'].rev), '听完停住后换了版：点播放仍接第 2 集，用的是新声音 ' + a.src.slice(-40));
+      ok(await p.evaluate(rev => JSON.parse(localStorage['app-eps']).find(e => /ai-01/.test(e.id)).rev === rev, n.rev), '第 1 集也已是新版'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
     { const { p, c } = await open(); hits = []; await seenAgain(p); await p.waitForTimeout(800); const a = await au(p); ok(a.on && a.src.includes(o.rev) && near(a.t, 122, 4), '没换新版时：照常放，不重新装载'); await c.close(); }
   } catch (e) { ok(false, '中断：' + e.message.split('\n').slice(0, 4).join(' ')); }
   console.log(`共 ${total} 项，失败 ${bad} 项`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
