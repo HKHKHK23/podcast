@@ -17,6 +17,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.jso
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, q.url.split('?')[0].replace(/^\/podcast/, '')); if (/[\\/]$/.test(f)) f += 'index.html';
   if (/picks2\.json$/.test(f)) { r.writeHead(200, { 'content-type': T['.json'] }); return r.end(JSON.stringify(PICKS)); }
+  if (/app\/today\.json$/.test(f)) f += '.none';
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': T[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f));
 });

@@ -131,10 +131,31 @@ ul{list-style:none;margin:0;padding:0}
 .ctl .pl svg{width:28px;height:28px}
 .ctl .due{color:var(--due)}
 
-/* 底部两条路 */
-.tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair);padding:4px max(0px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
+/* 底部入口 */
+.tabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--hair);padding:4px max(0px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;color:var(--mute);font-size:17px}
 .tabs [aria-current=true]{color:var(--ink);font-weight:700}
+
+/* 「今天」：像通知一样一张张排着，点对勾就消失 */
+.day{color:var(--mute);font-size:16px;white-space:nowrap}
+#home[data-tab=t].has-toast .pg{padding-top:8px;padding-bottom:66px}
+.td{flex:1;display:flex;flex-direction:column;gap:10px}
+.nt1{flex:none;position:relative;border-radius:20px;overflow:hidden;background:var(--sf);border-left:5px solid var(--c)}
+.nt1.on{background:var(--c);color:var(--t)}
+.nt1 .tt{display:block;width:100%;padding:12px 60px 14px 15px}
+.nt1 small{display:block;font-size:14px;line-height:1.4;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt1.on small{color:inherit}
+.nt1 b{display:block;margin-top:2px;font-size:18px;line-height:1.35}
+.nt1.on b{font-size:22px;line-height:1.3;letter-spacing:-.01em}
+.nt1 .ok1{position:absolute;right:4px;top:4px;width:52px;height:52px;display:grid;place-items:center;color:var(--mute)}
+.nt1.on .ok1{color:inherit}
+.nt1 p{margin:0;padding:0 20px 4px 15px;font-size:16px;line-height:1.5}
+.nt1 .ta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 6px 15px;font-size:17px;font-weight:700;text-decoration:none}
+.nt1 .ta svg{width:20px;height:20px}
+.fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.fin b{font-size:26px}
+.fin span{color:var(--mute);font-size:15px}
+a.r{text-decoration:none}
 
 /* 弹层：顶部留出安全空间给提示条，绝不盖弹层内按钮 */
 .veil{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
@@ -310,6 +331,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
     <div class="pg" id="pg"></div>
     <div class="mini" id="mini" hidden></div>
     <nav class="tabs" id="tabs" aria-label="切换分类">
+      <button type="button" id="tab-t" data-tab="t" aria-current="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"/></svg><span>今天</span></button>
       <button type="button" id="tab-v" data-tab="v" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM10.5 9.5v5l4-2.5z"/></svg><span>看视频</span></button>
       <button type="button" id="tab-p" data-tab="p" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v6H4zM17 14h3v6h-3z"/></svg><span>听播客</span></button>
     </nav>
@@ -322,14 +344,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-49.js?r=4.9"></script>
-<script defer src="listen-49.js?r=4.9"></script>
-<script defer src="watch-49.js?r=4.9"></script>
-<script defer src="queue-49.js?r=4.9"></script>
+<script defer src="shell-50.js?r=5.0"></script>
+<script defer src="listen-50.js?r=5.0"></script>
+<script defer src="watch-50.js?r=5.0"></script>
+<script defer src="queue-50.js?r=5.0"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-49.js','listen-49.js','watch-49.js','queue-49.js'];
+  var qs=q?'?'+q:'',FS=['shell-50.js','listen-50.js','watch-50.js','queue-50.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -337,7 +359,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-49.js'&&typeof App==='object')||(f==='listen-49.js'&&typeof App==='object'&&App.ep)||(f==='watch-49.js'&&typeof App==='object'&&App.vid)||(f==='queue-49.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-50.js'&&typeof App==='object')||(f==='listen-50.js'&&typeof App==='object'&&App.ep)||(f==='watch-50.js'&&typeof App==='object'&&App.vid)||(f==='queue-50.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

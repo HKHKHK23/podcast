@@ -9,6 +9,7 @@ const srv = http.createServer(async (q, r) => {
   const u = q.url.split('?')[0].replace(/^\/podcast/, ''); let f = path.join(/^\/episodes/.test(u) ? eps : NEW, u); if (/[\\/]$/.test(f)) f += 'index.html';
   hits.push(q.url); if (/episodes\/index\.json/.test(u) && delay) await new Promise(z => setTimeout(z, delay));
   if (stall && eps === NEW && /ai-01.*mp3/.test(u)) { if (stall === 'hang') return; r.writeHead(404); return r.end(); }
+  if (/app\/today\.json$/.test(f)) f += '.none';
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   const b = fs.readFileSync(f), h = { 'content-type': T[path.extname(f)] || 'text/plain', 'accept-ranges': 'bytes', 'cache-control': 'no-store' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
   if (!m) { r.writeHead(200, h); return r.end(b); }

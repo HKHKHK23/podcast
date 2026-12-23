@@ -1,0 +1,5 @@
+{"v":1,"date":"2026-12-23","items":[
+{"id":"yt-6YIsxfqqMiU","type":"看","topic":"看懂世界","title":"全球陷入国债危机，各国政府怎么救？","by":"小Lin说","text":["几国政府都欠了很多债，这一期讲他们打算怎么办。"],"url":"https://www.youtube.com/watch?v=6YIsxfqqMiU","act":"去 YouTube 看"},
+{"id":"claude-reset-1224","type":"做","topic":"AI 前沿","title":"领 Claude 送的一次额度重置","by":"Claude 帮助中心","until":"2026-12-25T07:59:00Z","text":["会清掉 5 小时和每周的已用量，过期作废。快用完时再点最划算。","帮助中心写明，原来的重置时间不变。"],"url":"https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion","act":"看官方说明"},
+{"id":"claude-conjectures","type":"读","topic":"生物","title":"AI 提了几百个生物学猜想，有一个讲 RNA 剪接","by":"Anthropic","lang":"原文是英文","text":["它猜细胞感染病毒后，会把切碎的 RNA 重新接起来造蛋白。","多数还没做实验证实。有生物学家说很酷，也有人说琐碎。"],"url":"https://www.anthropic.com/conjectures","act":"看原文"}
+]}
