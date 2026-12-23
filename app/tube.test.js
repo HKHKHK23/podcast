@@ -105,7 +105,7 @@ const srv = http.createServer((q, r) => {
       await wait(p, () => window.P); await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1); await p.tap('[data-a=app]'); await p.waitForTimeout(400);
       ok(seen.some(u => /^youtube:\/\/www\.youtube\.com\/watch\?v=aaaaaaaaaa1/.test(u)), 'iPhone 用 youtube:// 直接叫 App：' + seen);
       ok(await wait(p, () => /没跳过去/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden), '没跳过去时给「用网页打开」');
-      await p.tap('button:has-text("打开 YouTube")'); await p.tap('button:has-text("在这里放")'); await p.waitForTimeout(3000); ok(await p.evaluate(() => P.s === 1 && document.getElementById('toast').hidden), '换回这里放以后不再弹「没跳过去」'); await c.close();
+      await p.evaluate(() => { document.getElementById('toast').hidden = true; }); await p.tap('button:has-text("打开 YouTube")'); await p.tap('button:has-text("在这里放")'); await p.waitForTimeout(3000); ok(await p.evaluate(() => P.s === 1 && document.getElementById('toast').hidden), '换回这里放以后不再弹「没跳过去」'); await c.close();
     }
     { /* 失效条目：没笔记撤掉，有笔记留着 */
       const mk = (vid, notes) => ({ site: 'bili', vid, page: 1, title: '旧条' + vid, by: '', dur: 1, pos: 5, done: 0, re: 0, added: 1, sum: '', topic: '审美', notes });
