@@ -1,7 +1,7 @@
 // 用法：node app/test.js   （截图放 SHOTS 环境变量指定目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const queueMod = require('./queue-43.js');
+const queueMod = require('./queue-44.js');
 const ROOT = path.join(__dirname, '..'), out = process.env.SHOTS || path.join(os.tmpdir(), 'appshots');
 fs.mkdirSync(out, { recursive: true });
 let bad = 0, total = 0;
@@ -11,6 +11,7 @@ let serverVer = 'v1';
 
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/^\/podcast/, ''));
+  if (/app[\\/]picks\.json$/.test(f)) f = path.join(__dirname, 'test-picks.json');
   if (/[\\/]$/.test(f)) f += 'index.html';
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -28,9 +29,13 @@ const srv = http.createServer((q, r) => {
 });
 
 // 假的 YouTube 播放器：不依赖外网
-const YT = `window.YT={Player:class{constructor(el,o){this.o=o;this.t=o.playerVars.start||0;this.s=1;this.sets=[];window.P=this;const f=document.createElement('iframe');el.replaceWith(f);this.f=f;
- this.iv=setInterval(()=>{if(this.s===1)this.t+=.1},100);setTimeout(()=>{o.events.onReady({target:this});o.events.onStateChange({data:1,target:this});o.events.onApiChange({target:this})},50)}
- getPlayerState(){return this.s}getCurrentTime(){return this.t}getDuration(){return 300}getVideoData(){return{title:'网上取到的片名'}}seekTo(t){this.t=t}playVideo(){this.s=1}pauseVideo(){this.s=2}destroy(){clearInterval(this.iv);this.f.remove()}
+const YT = `window.YT={Player:class{constructor(el,o){this.o=o;this.id=o.videoId;this.t=o.playerVars.start||0;this.s=5;this.sets=[];this.log=[];window.P=this;window.MADE=(window.MADE||0)+1;const f=document.createElement('iframe');el.replaceWith(f);this.f=f;
+ this.iv=setInterval(()=>{if(this.s===1)this.t+=.1},100);setTimeout(()=>{o.events.onReady({target:this});if(o.playerVars.autoplay)this.go()},50)}
+ go(){this.s=1;const id=this.id;setTimeout(()=>{if(this.id!==id||this.s!==1)return;if(window.BAD===id){this.s=-1;return this.o.events.onError({data:100})}this.o.events.onStateChange({data:1,target:this});this.o.events.onApiChange({target:this})},30)}
+ act(){return navigator.userActivation?navigator.userActivation.isActive:null}
+ loadVideoById(v){this.log.push(['load',v.videoId,this.act()]);this.id=v.videoId;this.t=v.startSeconds||0;this.go()}cueVideoById(v){this.log.push(['cue',v.videoId]);this.id=v.videoId;this.t=v.startSeconds||0;this.s=5}
+ stopVideo(){this.log.push(['stop']);this.s=-1}getIframe(){return this.f}
+ getPlayerState(){return this.s}getCurrentTime(){return this.t}getDuration(){return 300}getVideoData(){return{title:'网上取到的片名',video_id:this.id}}seekTo(t){this.t=t}playVideo(){this.log.push(['play',this.id,this.act()]);this.go()}pauseVideo(){this.s=2}destroy(){clearInterval(this.iv);this.f.remove()}
  getOption(m,k){return window.TRACKS||[{languageCode:'en'}]}setOption(m,k,v){this.sets.push(v)}}};onYouTubeIframeAPIReady();`;
 
 const BILI_HTML = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#157;color:#fff;font:28px sans-serif">播放器画面<button style="position:absolute;bottom:0;right:0;font-size:28px" onclick="document.title='clicked';this.textContent='点到了'">全屏</button></body>`;
@@ -171,17 +176,17 @@ function findV30AppDir() {
 
   const epsData = JSON.parse(fs.readFileSync(path.join(ROOT, 'episodes', 'index.json'), 'utf8')).episodes;
   const N = epsData.length;
-  const picksData = JSON.parse(fs.readFileSync(path.join(__dirname, 'picks.json'), 'utf8')).items;
+  const picksData = JSON.parse(fs.readFileSync(path.join(__dirname, 'test-picks.json'), 'utf8')).items;
   const K = picksData.length;
 
   // 静态校验：版本号 4.0 + 第 11 步删除旧代码无残留 + queue.js 纯函数导出
   const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
   const swVer = (swSrc.match(/const\s+VER\s*=\s*'([^']+)'/) || [])[1] || '';
-  const scriptVers = ['shell-43.js', 'listen-43.js', 'watch-43.js', 'queue-43.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
-  ok(swVer === '4.3' && scriptVers.every(v => v === '4.3'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 4.0`);
+  const scriptVers = ['shell-44.js', 'listen-44.js', 'watch-44.js', 'queue-44.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
+  ok(swVer === '4.4' && scriptVers.every(v => v === '4.4'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 4.0`);
 
-  const allAppSrc = ['index.html', 'sw.js', 'shell-43.js', 'listen-43.js', 'watch-43.js', 'queue-43.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const allAppSrc = ['index.html', 'sw.js', 'shell-44.js', 'listen-44.js', 'watch-44.js', 'queue-44.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   ok(!/scroll-snap|scrollLock|\bdeck\b|ArrowRight|ArrowLeft|全部视频|全部播客/.test(allAppSrc), '第 11 步：源码中无 scroll-snap、deck、scrollLock、键盘左右换条与「全部」弹层残留');
   ok(typeof queueMod.continueItem === 'function' && typeof queueMod.nextOfTopic === 'function' && typeof queueMod.historyItems === 'function', 'queue.js 导出 4.0 纯函数');
 
@@ -251,7 +256,7 @@ function findV30AppDir() {
       await p.waitForSelector('#full .stage iframe');
       await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(out, 'n_正在看.png') });
-      await p.tap('#full .hd button:has-text("横屏")');
+      await p.tap('#full .wd');
       await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(out, '横屏.png') });
       await p.tap('.unwide');
@@ -361,7 +366,7 @@ function findV30AppDir() {
       await p.waitForSelector('#full .stage iframe');
       const vw = await checkNoScroll(p, '#full .body');
       ok(vw.ok, `${w}×${h} 视频播放页不用滚（outer=${vw.r0.sh}/${vw.r0.ch} body=${vw.r0.ish}/${vw.r0.ich}）`);
-      await p.tap('#full .hd button:has-text("横屏")');
+      await p.tap('#full .wd');
       await p.waitForTimeout(180);
       const fits = await p.evaluate(() => {
         const fr = document.querySelector('.frame').getBoundingClientRect();
@@ -579,7 +584,7 @@ function findV30AppDir() {
       await p.evaluate(() => { window._ifr = document.querySelector('.stage iframe'); });
       const biliFrame = p.frames().find(f => /bilibili/.test(f.url()));
       await biliFrame.evaluate(() => { window._alive = 99; });
-      await p.tap('#full .hd button:has-text("横屏")');
+      await p.tap('#full .wd');
       await p.waitForTimeout(200);
       const wideCheck = await p.evaluate(() => {
         const stRect = document.querySelector('.stage').getBoundingClientRect();
@@ -686,7 +691,7 @@ function findV30AppDir() {
       await p.waitForTimeout(150);
       ok(await p.locator('#veil').isHidden() && await p.locator('#full .stage').isVisible(), '播放页返回键先关字幕弹层');
 
-      await p.tap('#full .hd button:has-text("横屏")');
+      await p.tap('#full .wd');
       await p.waitForTimeout(180);
       ok(await p.evaluate(() => {
         const c = document.querySelector('.cue'), s = document.querySelector('.stage');
@@ -711,7 +716,7 @@ function findV30AppDir() {
       await p.locator('#toast button', { hasText: '撤销' }).tap();
 
       // 出错退横屏
-      await p.tap('#full .hd button:has-text("横屏")');
+      await p.tap('#full .wd');
       await p.waitForTimeout(150);
       await p.evaluate(() => P.o.events.onError({ data: 100 }));
       await p.waitForTimeout(180);
@@ -721,7 +726,7 @@ function findV30AppDir() {
       // 重开 YouTube 横屏播完 -> 退横屏回主题页、下一条上大卡、可撤销
       await p.locator('#pg .nx, #pg .ls .r', { hasText: '网上取到的片名' }).first().tap();
       await wait(p, () => window.P && P.sets.length);
-      await p.tap('#full .hd button:has-text("横屏")');
+      await p.tap('#full .wd');
       await p.waitForTimeout(150);
       await p.evaluate(() => P.o.events.onStateChange({ data: 0 }));
       await p.waitForTimeout(220);
@@ -979,7 +984,7 @@ function findV30AppDir() {
       await lp.tap('#mini .ct');
       await lp.waitForSelector('#full .stage iframe');
       // 真横屏铺满不旋转
-      await lp.tap('#full .hd button:has-text("横屏")');
+      await lp.tap('#full .wd');
       await lp.waitForTimeout(180);
       const realLand = await lp.evaluate(() => {
         const el = document.querySelector('.frame'), r = el.getBoundingClientRect();
@@ -1076,7 +1081,7 @@ function findV30AppDir() {
         ok(false, '从 3.0 升级：未找到 材料/起点/podcast/app（按要求打印 FAIL 不跳过）');
       } else {
         const norm = s => s.replace(/\r/g, '');
-        const NEW_JS = Object.fromEntries(['shell-43.js', 'listen-43.js', 'watch-43.js', 'queue-43.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
+        const NEW_JS = Object.fromEntries(['shell-44.js', 'listen-44.js', 'watch-44.js', 'queue-44.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
         const V30_JS = Object.fromEntries(['shell.js', 'listen.js', 'watch.js', 'queue.js'].map(f => [f, norm(fs.readFileSync(path.join(V30_APP, f), 'utf8'))]));
 
         let upMode = 'v3.0', killRe = null;
@@ -1086,15 +1091,15 @@ function findV30AppDir() {
           if (killRe && killRe.test(urlPath)) return q.socket.destroy();
           const h = { 'cache-control': 'public, max-age=600' };
 
-          if (upMode === 'v4.3-broken') {
-            if (urlPath === '/podcast/app/queue-43.js' && qs === '?r=4.4') { r.writeHead(500); return r.end('broken'); }
+          if (upMode === 'v4.4-broken') {
+            if (urlPath === '/podcast/app/queue-44.js' && qs === '?r=4.5') { r.writeHead(500); return r.end('broken'); }
             if (urlPath === '/podcast/app/' || urlPath === '/podcast/app/index.html') {
               r.writeHead(200, { ...h, 'content-type': 'text/html; charset=utf-8' });
-              return r.end(htmlSrc.replaceAll('?r=4.3', '?r=4.4'));
+              return r.end(htmlSrc.replaceAll('?r=4.4', '?r=4.5'));
             }
             if (urlPath === '/podcast/app/sw.js') {
               r.writeHead(200, { ...h, 'content-type': 'text/javascript; charset=utf-8' });
-              return r.end(swSrc.replace("const VER = '4.3'", "const VER = '4.4'"));
+              return r.end(swSrc.replace("const VER = '4.4'", "const VER = '4.5'"));
             }
           }
 
@@ -1104,6 +1109,7 @@ function findV30AppDir() {
             f = path.join(V30_APP, rel);
           } else {
             f = path.join(ROOT, urlPath.replace(/^\/podcast/, ''));
+            if (/app[\\/]picks\.json$/.test(f)) f = path.join(__dirname, 'test-picks.json');
             if (/[\\/]$/.test(f)) f += 'index.html';
             if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
           }
@@ -1120,7 +1126,7 @@ function findV30AppDir() {
         await cdp.send('Debugger.enable');
         let ran = {}, pending = [];
         cdp.on('Debugger.scriptParsed', e => {
-          if (!/\/app\/(?:shell|listen|watch|queue)(?:-43)?\.js/.test(e.url)) return;
+          if (!/\/app\/(?:shell|listen|watch|queue)(?:-44)?\.js/.test(e.url)) return;
           const n = new URL(e.url).pathname.split('/').pop();
           pending.push(cdp.send('Debugger.getScriptSource', { scriptId: e.scriptId }).then(r => { ran[n] = norm(r.scriptSource); }).catch(() => {}));
         });
@@ -1211,7 +1217,7 @@ function findV30AppDir() {
           // 等 4.0 SW 激活并删掉旧 3.0 缓存
           ok(await waitAsync(p, async () => {
             const urls = (await (await caches.open('app-shell')).keys()).map(k => k.url);
-            return ['shell-43.js', 'listen-43.js', 'watch-43.js', 'queue-43.js'].every(f => urls.some(u => u.endsWith(`${f}?r=4.3`))) &&
+            return ['shell-44.js', 'listen-44.js', 'watch-44.js', 'queue-44.js'].every(f => urls.some(u => u.endsWith(`${f}?r=4.4`))) &&
               !urls.some(u => u.includes('?r=3.0'));
           }, null, 12000), '从 3.0 升级：4.0 全套存好后，旧 3.0 JS 已从 app-shell 清掉');
 
@@ -1228,9 +1234,9 @@ function findV30AppDir() {
           const c3 = await classify(), d3 = await checkUserData();
           ok(c3.v4.length === 4 && c3.v30.length === 0 && !p.errs.length && Object.values(d3).every(Boolean), '从 3.0 升级（断网刷新）：4 个 JS 全 4.0、数据无损、0 报错 ' + p.errs);
 
-          // 5. 模拟发 4.3 存到一半失败 -> 断网仍完整保留 4.0
+          // 5. 模拟发 4.4 存到一半失败 -> 断网仍完整保留 4.0
           await c.setOffline(false);
-          upMode = 'v4.3-broken';
+          upMode = 'v4.4-broken';
           await p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); });
           await p.waitForTimeout(500);
           await c.setOffline(true);
@@ -1255,7 +1261,7 @@ function findV30AppDir() {
 
           p2.errs.length = 0;
           upMode = 'v4.0';
-          killRe = /\/app\/(?:watch|queue)-43\.js$/;
+          killRe = /\/app\/(?:watch|queue)-44\.js$/;
           await p2.reload({ timeout: 15000 });
           ok(await wait(p2, () => !document.getElementById('boot')?.hidden && /正在更新/.test(document.getElementById('boot')?.textContent || '')), '从 3.0 升级（中途断网）：恢复脚本提示「正在更新，请稍等」不白屏');
           killRe = null;

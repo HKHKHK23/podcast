@@ -70,7 +70,7 @@ ul{list-style:none;margin:0;padding:0}
 /* 主题块区：主题多到放不下时只有主题区能滚 */
 .tps{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tps::-webkit-scrollbar{display:none}
-.tp{flex:none;height:118px;border-radius:22px;background:var(--c);color:var(--t);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;width:100%}
+.tp{flex:0 1 118px;min-height:92px;border-radius:22px;background:var(--c);color:var(--t);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;width:100%}
 .tp b{font-size:26px;line-height:1.15;letter-spacing:-.01em;position:relative}
 .tp p{margin:0;font-size:16px;position:relative}
 .tp em{position:absolute;right:-4px;bottom:-.2em;font:800 120px/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-.06em;opacity:.14;pointer-events:none;user-select:none}
@@ -179,6 +179,14 @@ ul{list-style:none;margin:0;padding:0}
 .card{display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;color:#fff;gap:14px;background:#000}
 .card a{color:#fff;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
 .card a.go{text-decoration:none;background:#f4f4f6;color:#111113;width:auto;padding:0 28px;min-height:48px;border-radius:14px}
+#tube{position:fixed;z-index:-1;left:var(--x,0);top:var(--y,0);width:var(--w,320px);height:var(--h,180px);opacity:0;pointer-events:none;overflow:hidden}
+#tube.on{z-index:4;opacity:1;pointer-events:auto}
+#tube iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.card .two{gap:24px}
+.card .tx{color:#fff;font-weight:600}
+.vacts{margin-top:8px;justify-content:space-between;gap:8px}
+.watch-full .ft{display:flex;justify-content:center}
+.wd{display:flex;align-items:center;justify-content:center;min-width:200px;min-height:44px;border-radius:22px;background:var(--sf);color:var(--ink);font-weight:600;font-size:16px}
 .cue{min-height:2.8em;padding:8px 20px 0;text-align:center;font-size:17px;line-height:1.45;white-space:pre-line}
 .unwide{display:none}
 .vt{font-size:19px;line-height:1.35;margin:14px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -195,12 +203,16 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 
 /* 横屏：只转样式，不移动、不重建 iframe */
 .wide,.wide body{overflow:hidden;overscroll-behavior:none}
-.wide .frame{position:fixed;z-index:20;background:#000;touch-action:none;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);--uw:max(44px,3.4rem);inset:0;color:#fff;max-width:none!important}
-@media(orientation:portrait){.wide .frame{inset:auto;top:0;left:100%;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--t:env(safe-area-inset-right);--b:env(safe-area-inset-left)}}
-.wide .frame .stage{position:absolute;inset:var(--t) calc(var(--r) + var(--uw)) var(--b) var(--l);width:calc(100% - var(--l) - var(--r) - var(--uw));height:calc(100% - var(--t) - var(--b));max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
+.wide .frame,.wide #tube.on{position:fixed;z-index:20;background:#000;touch-action:none;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);--uw:max(44px,3.4rem);inset:0;color:#fff;max-width:none!important}
+@media(orientation:portrait){.wide .frame,.wide #tube.on{inset:auto;top:0;left:100%;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--t:env(safe-area-inset-right);--b:env(safe-area-inset-left)}}
+.wide .frame .stage,.wide #tube.on .cell{position:absolute;inset:var(--t) calc(var(--r) + var(--uw)) var(--b) var(--l);width:calc(100% - var(--l) - var(--r) - var(--uw));height:calc(100% - var(--t) - var(--b));max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
 .wide .cue{position:absolute;left:var(--l);right:calc(var(--r) + var(--uw));bottom:calc(var(--b) + 10px);z-index:2;min-height:0;padding:4px 10px;pointer-events:none;font-size:19px;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000}
-.wide .unwide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;position:absolute;right:var(--r);top:var(--t);bottom:var(--b);width:var(--uw);padding:0;line-height:1.2;white-space:nowrap;color:#f4f4f6;font-weight:600;font-size:15px;text-align:center;background:#000}
+.wide .unwide{display:flex;align-items:center;justify-content:center;position:absolute;right:var(--r);top:var(--t);bottom:var(--b);width:var(--uw);padding:0;background:#000}
+.wide .unwide i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;width:44px;height:200px;max-height:92%;border-radius:22px;background:#2a2a2e;color:#f4f4f6;font-weight:600;font-size:16px;font-style:normal}
+.wide .toast{display:none}
 .wide .unwide span{display:block;line-height:1.2;white-space:nowrap}
+.wide #tube.on{z-index:4;opacity:1;background:none;pointer-events:none}
+.wide #tube.on .cell{pointer-events:auto}
 
 /* 文稿与题目 */
 .reader h2{font-size:21px;margin:14px 0 6px;line-height:1.3}
@@ -263,7 +275,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   .full.ear-full .full-in{max-width:480px}
   .full.reader-full .full-in{max-width:480px}
   .full.watch-full .full-in{max-width:960px}
-  .full.watch-full .stage{border-radius:16px}
+  .full.watch-full .stage,html:not(.wide) #tube{border-radius:16px}
 }
 
 /* 矮屏：视频页去掉介绍那行，不用滚 */
@@ -299,20 +311,21 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
     </nav>
   </div>
   <div id="full" class="full" hidden></div>
+  <div id="tube" inert><div class="cell"></div></div>
   <div id="veil" class="veil" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
   <div id="toast" class="toast" role="status" hidden></div>
   <div id="boot" class="boot" hidden><article class="post solo boot-card"><p></p><div class="title-box"><h2 id="boot-t">正在更新，请稍等</h2></div><div class="why-box"><p class="why" id="boot-s"></p></div></article></div>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-43.js?r=4.3"></script>
-<script defer src="listen-43.js?r=4.3"></script>
-<script defer src="watch-43.js?r=4.3"></script>
-<script defer src="queue-43.js?r=4.3"></script>
+<script defer src="shell-44.js?r=4.4"></script>
+<script defer src="listen-44.js?r=4.4"></script>
+<script defer src="watch-44.js?r=4.4"></script>
+<script defer src="queue-44.js?r=4.4"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-43.js','listen-43.js','watch-43.js','queue-43.js'];
+  var qs=q?'?'+q:'',FS=['shell-44.js','listen-44.js','watch-44.js','queue-44.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -320,7 +333,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-43.js'&&typeof App==='object')||(f==='listen-43.js'&&typeof App==='object'&&App.ep)||(f==='watch-43.js'&&typeof App==='object'&&App.vid)||(f==='queue-43.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-44.js'&&typeof App==='object')||(f==='listen-44.js'&&typeof App==='object'&&App.ep)||(f==='watch-44.js'&&typeof App==='object'&&App.vid)||(f==='queue-44.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
