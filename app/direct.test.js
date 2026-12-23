@@ -1,0 +1,77 @@
+// 用法：NODE_PATH=$(npm root -g) node app/direct.test.js   （没广告的直接播放、别人节目的公开音频、从视频挪到听、旧片单进历史；要有 ffmpeg）
+'use strict';
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
+const ROOT = path.join(__dirname, '..'), OUT = process.env.SHOTS || path.join(os.tmpdir(), 'directshots');
+fs.mkdirSync(OUT, { recursive: true });
+let bad = 0, total = 0;
+const ok = (c, m) => { total++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
+const make = (n, a) => { const f = path.join(OUT, n); if (!fs.existsSync(f)) cp.execFileSync('ffmpeg', ['-v', 'error', '-y', ...a, f]); return fs.readFileSync(f); };
+/* 测试用浏览器不带 H.264，片子用 VP9 装进 mp4 */
+const MP4 = make('v.mp4', ['-f', 'lavfi', '-i', 'testsrc=s=640x360:r=10:d=60', '-f', 'lavfi', '-i', 'sine=d=60', '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '200k', '-c:a', 'libopus', '-movflags', '+faststart']);
+const MP3 = make('a.mp3', ['-f', 'lavfi', '-i', 'sine=d=5457', '-ac', '1', '-ar', '8000', '-b:a', '8k']);
+const VTT = 'WEBVTT\n\n00:00:00.000 --> 00:00:20.000\n第一句中文字幕\n\n00:00:20.000 --> 00:00:59.000\n第二句中文字幕\n';
+const V = n => `https://film.test/${n}.mp4`;
+const PICKS = { v: 1, gone: [], old: ['yt:oooooooooo1:1', 'yt:oooooooooo2:1', 'yt:oooooooooo3:1'], moved: { 'yt:mh9vt-T2h9I:1': 'sv101-e265' }, items: [
+  { url: V('one'), title: '第一部', by: '甲工作室', dur: 60, topic: '审美', lang: '英文', sub: '中文字幕', gain: '看点一', cc: 'cc-test.vtt', src: 'https://film.test/one' },
+  { url: V('two'), title: '第二部', by: '乙', dur: 60, topic: '审美', gain: '看点二' },
+  { url: V('none'), title: '取不到的', by: '丙', dur: 60, topic: '看懂世界', gain: '看点三', src: 'https://film.test/none' }] };
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const srv = http.createServer((q, r) => {
+  let f = path.join(ROOT, q.url.split('?')[0].replace(/^\/podcast/, '')); if (/[\\/]$/.test(f)) f += 'index.html';
+  if (/picks2\.json$/.test(f)) { r.writeHead(200, { 'content-type': T['.json'] }); return r.end(JSON.stringify(PICKS)); }
+  if (/cc-test\.vtt$/.test(f)) { r.writeHead(200, { 'content-type': 'text/vtt' }); return r.end(VTT); }
+  if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': T[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f));
+});
+const serve = (buf, type) => r => {
+  const m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range || ''), h = { 'content-type': type, 'accept-ranges': 'bytes' };
+  if (!m) return r.fulfill({ status: 200, headers: h, body: buf });
+  const a = +m[1], z = Math.min(m[2] ? +m[2] : buf.length - 1, a + 4e6, buf.length - 1);
+  return r.fulfill({ status: 206, headers: { ...h, 'content-range': `bytes ${a}-${z}/${buf.length}` }, body: buf.subarray(a, z + 1) });
+};
+const it = (vid, o) => ({ site: 'yt', vid, page: 1, title: '旧片 ' + vid, by: '', dur: 300, pos: 0, done: 0, topic: '审美', notes: [], added: 1, ...o });
+const SEED = { items: [it('oooooooooo1', { done: 5, pos: 300 }), it('oooooooooo2', { pos: 80, notes: [{ t: 9, text: '记一句', ask: false, at: 3 }] }), it('oooooooooo3', {}),
+  it('mh9vt-T2h9I', { topic: 'AI 前沿', dur: 5398, pos: 757, ear: true, notes: [{ t: 600, text: '这里没听懂', ask: true, at: 4 }] })], days: {}, budget: 600, got: {}, cap: 'zh' };
+(async () => {
+  await new Promise(z => srv.listen(0, z)); const U = `http://127.0.0.1:${srv.address().port}/podcast/app/`;
+  const b = await chromium.launch();
+  const open = async (seed, o = {}) => {
+    const c = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 664 }, hasTouch: true, isMobile: true, colorScheme: 'dark', deviceScaleFactor: 2, serviceWorkers: 'block' });
+    await c.route(/youtube|google/, r => r.abort()); await c.route(/film\.test/, r => /none/.test(r.request().url()) ? r.fulfill({ status: 404 }) : serve(MP4, 'video/mp4')(r));
+    await c.route(/aphid\.fireside/, serve(MP3, 'audio/mpeg'));
+    if (seed) await c.addInitScript(s => { if (!localStorage.getItem('app-watch')) { localStorage.setItem('app-watch', JSON.stringify(s)); localStorage.setItem('app-hist', JSON.stringify({ 'vid:yt:mh9vt-T2h9I:1': Date.now() - 6e4, 'vid:yt:oooooooooo1:1': Date.now() - 9e4 })); } }, seed);
+    const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(8000);
+    await p.goto(U); await p.waitForSelector('.tp'); await p.waitForTimeout(500); return { p, c };
+  };
+  const vid = p => p.evaluate(() => { const v = document.querySelector('.stage video'); return v && { on: !v.paused, t: v.currentTime, d: v.duration, muted: v.muted }; });
+  const st = p => p.evaluate(() => JSON.parse(localStorage.getItem('app-watch')));
+  const shot = (p, n) => p.screenshot({ path: path.join(OUT, n + '.png') });
+  try {
+    { const { p, c } = await open();
+      await p.tap('.tp[data-t="审美"]'); await shot(p, '清单'); await p.tap('.nx'); await p.waitForFunction(() => document.querySelector('.stage video')?.currentTime > .3);
+      let v = await vid(p); ok(v.on && !v.muted, '点一次就放，带声音'); ok(!await p.locator('iframe').count(), '没有嵌别家的播放器');
+      ok(await p.locator('.cue').textContent() === '第一句中文字幕', '画面下面有中文字幕'); ok(await p.locator('text=来源').getAttribute('href') === 'https://film.test/one' && !await p.locator('text=去 YouTube').count(), '只有一个「来源」链接'); await shot(p, '播放');
+      await p.evaluate(() => { document.querySelector('.stage video').currentTime = 25; }); await p.waitForFunction(() => document.querySelector('.cue').textContent === '第二句中文字幕'); ok(true, '拖到后面，字幕跟着换');
+      const A = await p.locator('.wd').boundingBox(); await p.tap('.wd'); await p.waitForTimeout(300); const r = await p.locator('.stage video').boundingBox(), vp = p.viewportSize(), q = await p.locator('.unwide').boundingBox(); await shot(p, '横屏');
+      ok(r.height > vp.height * .8 && r.width > vp.width * .7 && (await vid(p)).on, `横屏铺满、不断（${Math.round(r.width)}×${Math.round(r.height)}）`); ok(await p.locator('.cue').isVisible(), '横屏里也有字幕');
+      const x = A.x + A.width / 2, y = A.y + A.height / 2; ok(x > q.x && x < q.x + q.width && y > q.y && y < q.y + q.height, '退出横屏在同一处'); await p.tap('.unwide i'); await p.waitForTimeout(200);
+      await p.fill('#note', '记到这里'); await p.tap('text=记下'); const s = await st(p); ok(Math.abs(s.items.find(i => /one/.test(i.vid)).notes[0].t - 26) < 3, '笔记带时间');
+      await p.waitForTimeout(1200); await p.tap('.hd button:has-text("返回")'); const s1 = (await st(p)).items.find(i => /one/.test(i.vid)); ok(s1.pos > 25 && s1.cc, `记住看到 ${Math.round(s1.pos)} 秒`); ok(!await p.locator('.stage video').count(), '返回后停掉');
+      await p.tap('#mini .ct'); await p.waitForFunction(() => document.querySelector('.stage video')?.currentTime > 25); ok((await vid(p)).on, '从上次的位置接着放');
+      await p.tap('[data-a=fin]'); await p.waitForFunction(() => /第二部/.test(document.querySelector('.vt').textContent) && document.querySelector('.stage video')?.currentTime > .2); ok((await vid(p)).on, '「看完了，下一条」接着放第二部');
+      ok(!await p.locator('.cue').isVisible(), '没字幕的不留空'); await p.evaluate(() => { const v = document.querySelector('.stage video'); v.currentTime = v.duration - .5; }); await p.waitForFunction(() => !document.querySelector('.stage')); ok((await st(p)).items.find(i => /two/.test(i.vid)).done > 0, '放完记成看完');
+      await p.tap('[data-a=up]'); await p.waitForTimeout(800); await p.tap('.tp[data-t="看懂世界"]'); await p.tap('.nx'); await p.waitForSelector('.stage .card'); ok(/没取到/.test(await p.textContent('.stage .card')), '取不到时说清楚：' + await p.textContent('.stage .card')); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
+    { const { p, c } = await open(SEED); const s = await st(p), ids = s.items.map(i => i.vid);
+      ok(!ids.includes('mh9vt-T2h9I'), '只能听的从视频里撤掉'); ok(ids.includes('oooooooooo1') && ids.includes('oooooooooo2') && !ids.includes('oooooooooo3'), '看过的旧片留着，没点开过的撤掉');
+      await p.tap('.tp[data-t="审美"]'); ok(!await p.locator('text=旧片').count(), '旧片不在清单里'); await p.tap('[data-a=up]'); await p.waitForTimeout(800);
+      await p.tap('[data-a=hist]'); ok(await p.locator('.hist-r:has-text("旧片")').count() === 2, '旧片都在「历史」里'); await shot(p, '历史'); await p.mouse.click(195, 20); await p.waitForTimeout(400);
+      await p.tap('#tab-p'); await p.waitForTimeout(300); ok(/12:37|13:36/.test(await p.textContent('#mini')) && /硅谷101/.test(await p.textContent('#mini')), '听播客的细条就是它：' + await p.textContent('#mini')); await shot(p, '听_首页');
+      await p.tap('.tp[data-t="科技访谈"]'); await shot(p, '听_清单'); await p.tap('#mini .ct'); await p.waitForFunction(() => { const a = document.getElementById('au'); return !a.paused && a.currentTime > 816.2; });
+      const a = await p.evaluate(() => { const a = document.getElementById('au'); return { t: a.currentTime, s: a.src }; }); ok(Math.abs(a.t - 816) < 3, `从 13:36 接着放（视频里的 12:37），现在 ${a.t.toFixed(1)}`); ok(/^https:\/\/aphid\.fireside\.fm\/.*\.mp3$/.test(a.s), '用的是节目公开的音频地址，不改它');
+      ok(await p.textContent('#docbtn') === '章节', '按钮叫「章节」'); await shot(p, '听_播放'); await p.tap('#docbtn'); await p.waitForSelector('.line'); await p.waitForTimeout(300); ok(!await p.locator('#reader-seg').isVisible(), '没有题目这一栏'); ok(/想问：这里没听懂/.test(await p.textContent('#reader-body')), '笔记带过来了'); await p.evaluate(() => { document.getElementById('reader-body').scrollTop = 0; }); await shot(p, '听_章节');
+      await p.locator('.line[data-t]').first().tap(); ok(/10:59/.test(await p.textContent('.jump')), '笔记的时间也换算了：' + await p.textContent('.jump')); await p.tap('.jump'); await p.waitForTimeout(500); ok(Math.abs(await p.evaluate(() => document.getElementById('au').currentTime) - 659) < 3, '点笔记跳到那一处');
+      await p.locator('.line[data-i="18"]').tap(); ok(/1:02:24/.test(await p.textContent('.jump')), '超过 1 小时的时间写成 ' + await p.textContent('.jump')); await p.waitForTimeout(300);
+      await p.evaluate(() => document.getElementById('au').pause()); await p.waitForTimeout(300); const t0 = await p.evaluate(() => document.getElementById('au').currentTime); await p.reload(); await p.waitForSelector('.tp,.r'); await p.waitForTimeout(600); const P = await p.evaluate(() => JSON.parse(localStorage.getItem('app-pos'))['sv101-e265']); ok(Math.abs(P.t - t0) < 2, `重开后位置还在，不会再换算一次（${P.t.toFixed(0)} 秒）`); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
+  } catch (e) { ok(false, '中断：' + e.message.split('\n').slice(0, 4).join(' ')); }
+  console.log(`共 ${total} 项，失败 ${bad} 项`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})();

@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "episodes": [
+  {
+   "id": "sv101-e265",
+   "ext": true,
+   "ord": 1,
+   "rev": "1",
+   "json": "episodes/ext/sv101-e265.json",
+   "audio": "https://aphid.fireside.fm/d/1437767933/f0f20376-8faf-4940-b920-84af6c734e2d/828bcc52-5523-4473-81b9-b35074967be7.mp3",
+   "show": "科技访谈",
+   "title": "硅谷101：AI 十倍速的一周",
+   "date": "2026-12-20",
+   "duration": 5456.9,
+   "from": {
+    "id": "yt:mh9vt-T2h9I:1",
+    "add": 59,
+    "after": 99
+   }
+  },
+  {
+   "id": "sv101-e262",
+   "ext": true,
+   "ord": 2,
+   "rev": "1",
+   "json": "episodes/ext/sv101-e262.json",
+   "audio": "https://aphid.fireside.fm/d/1437767933/f0f20376-8faf-4940-b920-84af6c734e2d/9bea3e0f-8ae1-4832-a35a-cf4fd14608e1.mp3",
+   "show": "科技访谈",
+   "title": "硅谷101：Claude 证明黎曼猜想背后",
+   "date": "2026-11-29",
+   "duration": 6532.4
+  },
+  {
+   "id": "sv101-e259",
+   "ext": true,
+   "ord": 3,
+   "rev": "1",
+   "json": "episodes/ext/sv101-e259.json",
+   "audio": "https://aphid.fireside.fm/d/1437767933/f0f20376-8faf-4940-b920-84af6c734e2d/bc105fa7-23de-4c70-a338-6d70daf9aed1.mp3",
+   "show": "科技访谈",
+   "title": "硅谷101：华尔街量化巨头的 AI 之路",
+   "date": "2026-11-22",
+   "duration": 9043.0
+  },
+  {
+   "id": "latepost-189",
+   "ext": true,
+   "ord": 4,
+   "rev": "1",
+   "json": "episodes/ext/latepost-189.json",
+   "audio": "https://aphid.fireside.fm/d/1437767933/19a49f52-28ee-4e25-b8e9-4f0ee70917e0/26f9d2a2-21ec-4404-bd78-0d7eb20e6ae5.mp3",
+   "show": "科技访谈",
+   "title": "晚点聊：用 scaling 改变 AI 制药",
+   "date": "2026-11-19",
+   "duration": 5762
+  },
+  {
+   "id": "bannatie-222",
+   "ext": true,
+   "ord": 5,
+   "rev": "1",
+   "json": "episodes/ext/bannatie-222.json",
+   "audio": "https://tk.wavpub.com/WPTK_YN5rx5YoSy4ryIh4.m4a",
+   "show": "历史与故事",
+   "title": "半拿铁：美第奇家族（上）",
+   "date": "2026-10-14",
+   "duration": 9512
+  },
+  {
+   "id": "bannatie-224",
+   "ext": true,
+   "ord": 6,
+   "rev": "1",
+   "json": "episodes/ext/bannatie-224.json",
+   "audio": "https://tk.wavpub.com/WPTK_yORO08REBVQQNOYi.m4a",
+   "show": "历史与故事",
+   "title": "半拿铁：美第奇家族（下）",
+   "date": "2026-10-28",
+   "duration": 9384
+  },
+  {
+   "id": "huzuohuyou-519",
+   "ext": true,
+   "ord": 7,
+   "rev": "1",
+   "json": "episodes/ext/huzuohuyou-519.json",
+   "audio": "https://jt.ximalaya.com//GKwRIRwO2xZmAq6BbgUAff-T.m4a?channel=rss&album_id=12817863&track_id=1035255433&uid=104088857&jt=https://podcast.xmcdn.com/storages/4532-audiofreehighqps/64/2B/GKwRIRwO2xZmAq6BbgUAff-T.m4a",
+   "show": "历史与故事",
+   "title": "忽左忽右：伊朗门",
+   "date": "2026-11-24",
+   "duration": 5557
+  },
+  {
+   "id": "gushifm-910",
+   "ext": true,
+   "ord": 8,
+   "rev": "1",
+   "json": "episodes/ext/gushifm-910.json",
+   "audio": "https://tk.wavpub.com/WPTK_SkGhvd0RXWSWi2ER.mp3",
+   "show": "历史与故事",
+   "title": "故事FM：我在菲律宾被关押的 41 天",
+   "date": "2026-09-17",
+   "duration": 3888
+  }
+ ]
+}

@@ -16,7 +16,7 @@ const PICKS = { v: 1, gone: ['bili:BV1Db411T7Et:1', 'bili:BV1zMHizuEri:1'], item
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, q.url.split('?')[0].replace(/^\/podcast/, '')); if (/[\\/]$/.test(f)) f += 'index.html';
-  if (/picks\.json$/.test(f)) { r.writeHead(200, { 'content-type': T['.json'] }); return r.end(JSON.stringify(PICKS)); }
+  if (/picks2\.json$/.test(f)) { r.writeHead(200, { 'content-type': T['.json'] }); return r.end(JSON.stringify(PICKS)); }
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': T[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f));
 });
