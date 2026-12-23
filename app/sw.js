@@ -1,9 +1,9 @@
 /* 断网能打开：网页文件先问网上，3 秒没回就用上次存的；播客从 app-audio 里取，按 Range 切给播放器。
    只管 app/ 这一层，不碰上一层的 ../sw.js 和它的缓存。发新版时与 index.html 同步改 VER；
    同版本号返修时改 REV 让浏览器识别 sw.js 字节变化，触发重新 install 并绕过 HTTP 缓存整套原子刷新 app-shell。 */
-const VER = '4.5', REV = '4.5-r1';
+const VER = '4.6', REV = '4.6-r1';
 const SHELL = 'app-shell', AUDIO = 'app-audio';
-const JS = ['shell-45.js', 'listen-45.js', 'watch-45.js', 'queue-45.js'].map(f => `${f}?r=${VER}`);
+const JS = ['shell-46.js', 'listen-46.js', 'watch-46.js', 'queue-46.js'].map(f => `${f}?r=${VER}`);
 const FILES = ['./', ...JS, 'picks.json', '../icon-180.png'];
 
 /* 先把新的一套全部拉下来再一起写进 app-shell；中途断网绝不覆盖旧的一套 */
@@ -46,7 +46,7 @@ async function shell(e, key, isHtml) {
     if (r.ok) {
       if (isHtml) {
         const txt = await r.clone().text();
-        if (txt.includes(`shell-45.js?r=${VER}`)) await c.put(key, r.clone());
+        if (txt.includes(`shell-46.js?r=${VER}`)) await c.put(key, r.clone());
       } else {
         await c.put(key, r.clone());
       }
