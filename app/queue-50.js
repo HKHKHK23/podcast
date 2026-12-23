@@ -507,7 +507,13 @@
     const here = epOf(x) || (x.url && App.vid.linkKind(x.url) !== 'out');
     return here || !x.url
       ? `<button type="button" ${attrs} data-id="${esc(x.id)}">${inner}</button>`
-      : `<a ${attrs} href="${esc(x.url)}" target="_blank" rel="noopener">${inner}</a>`;
+      : `<a ${attrs} data-id="${esc(x.id)}" href="${esc(x.url)}" target="_blank" rel="noopener">${inner}</a>`;
+  }
+  /* 哪条第一次点开是什么时候，只记在这台设备上：app-today-open，{ id: 毫秒 } */
+  const opened = () => Object.fromEntries(Object.entries(rd('today-open') || {}).filter(([, t]) => +t > 0).sort((a, b) => b[1] - a[1]).slice(0, 300));
+  function noteOpen(id) {
+    const o = opened();
+    if (id && !o[id]) wr('today-open', { ...o, [id]: Date.now() });
   }
   function openToday(x) {
     if (!x) return;
@@ -543,10 +549,13 @@
     }).join('')}</div>`, 't');
   }
   App.today = {
-    dump: () => ({ day: rd('today'), seen: seen() }),
+    dump: () => ({ day: rd('today'), seen: seen(), open: opened() }),
     merge(o) {
       if (!o || typeof o !== 'object') return;
       take(o.day);
+      const a = opened(), z = o.open && typeof o.open === 'object' ? o.open : {};
+      for (const [k, t] of Object.entries(z)) if (+t > 0 && !(a[k] <= +t)) a[k] = +t;
+      wr('today-open', a);
       const s = seen(), got = o.seen && typeof o.seen === 'object' ? o.seen : {};
       for (const [k, v] of Object.entries(got)) if (v && +v.at > 0 && (!s[k] || (s[k].lapsed && !v.lapsed))) s[k] = { ...v, id: k };
       keep(s);
@@ -593,7 +602,7 @@
     else if (a === 'retry') App.ep.retry();
     else if (a === 'td-open') { wide1 = b.getAttribute('aria-expanded') === 'true' ? '-' : b.dataset.id; draw(); }
     else if (a === 'td-ok') dismiss(b.dataset.id);
-    else if (a === 'td-go') openToday(live().find(x => x.id === b.dataset.id));
+    else if (a === 'td-go') { noteOpen(b.dataset.id); if (b.tagName !== 'A') openToday(live().find(x => x.id === b.dataset.id)); }
   });
 
   /* ---------- 底部入口 ---------- */
@@ -638,6 +647,7 @@
         const b = e.target.closest('[data-h]');
         if (!b) return;
         if (b.dataset.h === 'td') {
+          noteOpen(b.dataset.id);
           if (b.tagName === 'A') return;
           const x = seen()[b.dataset.id];
           sheet.closeAll();
