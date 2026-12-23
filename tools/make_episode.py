@@ -381,6 +381,18 @@ def main():
         sys.exit(f"录音 {len(eng.f)} 个，文稿 {len(ep['transcript'])} 句，对不上")
     chap_starts = {c["seg"] for c in ep["chapters"]}
     pieces, t, prev = [], 0.0, None
+    room, at_ = None, 0  # 录音目录里有 room.wav（房间底噪）时，补的停顿也铺上，免得一停就死寂
+    if args.engine == "files" and os.path.exists(os.path.join(args.lines, "room.wav")):
+        room = ffmpeg_decode(open(os.path.join(args.lines, "room.wav"), "rb").read())
+
+    def hush(sec):
+        """一段停顿：有底噪铺底噪，没有就是静音。"""
+        nonlocal at_
+        n = int(sec * SR)
+        if room is None or n <= 0:
+            return np.zeros(max(0, n), np.float32)
+        x = np.take(room, np.arange(at_, at_ + n), mode="wrap").astype(np.float32); at_ = (at_ + n) % len(room)
+        return x
 
     def add(text, sp, stops):
         """读一段，返回里面每一行 [(字, 开始, 时长)]。去掉首尾静音；段中的（停）拉长到 2 秒。"""
@@ -409,12 +421,12 @@ def main():
             if j < len(parts) - 1 and h is None and (len(line) < 18 or len(parts[j + 1][0]) < 6):
                 continue  # 太短的和下一句放一行
             piece = a[int(k * SR):int(m * SR)].copy(); f = min(len(piece), int(0.01 * SR))
-            if h is not None: piece[-f:] *= np.linspace(1, 0, f)
+            if h is not None and room is None: piece[-f:] *= np.linspace(1, 0, f)
             pieces.append(piece); t += len(piece) / SR; k = int(m * SR) / SR
             out.append((line.strip(), start if not out else out[-1][3], None, None))
             if j < len(parts) - 1:
                 if h is not None:
-                    add_ = max(0.0, 2.0 - (y - x)); pieces.append(np.zeros(int(add_ * SR), np.float32)); t += add_
+                    add_ = max(0.0, 2.0 - (y - x)); pieces.append(hush(add_)); t += add_
                     print(f"\n停在 {m:.2f} 秒：{p}｜{parts[j + 1][0]}")
                 nxt = t - base + (y - x) / 2 - 0.05
             else:
@@ -424,7 +436,7 @@ def main():
 
     def rest(sec):
         nonlocal t
-        pieces.append(np.zeros(int(sec * SR), np.float32)); t += sec
+        pieces.append(hush(sec)); t += sec
 
     n, think, lines, first = len(ep["transcript"]), False, [], []  # lines 是网页上的一行一行，first 是每段从第几行开始
     for i, s in enumerate(ep["transcript"]):
