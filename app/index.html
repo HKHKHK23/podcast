@@ -87,7 +87,7 @@ ul{list-style:none;margin:0;padding:0}
 .ls .r span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}
 .ls .r{padding:4px 0}
 .ls .cur span,.ls .cur small{font-weight:700;color:var(--ink)}
-.ls .cur em{background:var(--c);color:var(--t);border-radius:7px;width:24px;margin:0 -3px;line-height:24px;text-align:center;font-weight:700}
+.ls .cur em{background:var(--c);color:var(--t);border-radius:7px;width:24px;margin:0 -6px 0 0;line-height:24px;text-align:center;font-weight:700}
 .ls .nx{margin:8px 0}
 .ls .nx:first-child{margin-top:0}
 
@@ -181,7 +181,9 @@ ul{list-style:none;margin:0;padding:0}
 .card a.go{text-decoration:none;background:#f4f4f6;color:#111113;width:auto;padding:0 28px;min-height:48px;border-radius:14px}
 .cue{min-height:2.8em;padding:8px 20px 0;text-align:center;font-size:17px;line-height:1.45;white-space:pre-line}
 .unwide{display:none}
-.vmeta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 12px}
+.vt{font-size:19px;line-height:1.35;margin:14px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.vgain{margin:4px 0 0;font-size:15px;line-height:1.45}
+.vmeta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px}
 .vmeta-row.has-fix{margin:4px 0 4px}
 .vmeta{margin:0;color:var(--mute);font-size:15px;flex:1}
 .vmeta-row .tx{flex:none}
@@ -264,6 +266,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   .full.watch-full .stage{border-radius:16px}
 }
 
+/* 矮屏：视频页去掉介绍那行，不用滚 */
+@media(max-height:600px){
+  .vgain{display:none}
+  .vt{margin-top:8px;font-size:17px;-webkit-line-clamp:1}
+  .vmeta-row,.vmeta-row.has-fix{margin:0}
+  .full .body{padding-bottom:12px}
+}
+
 /* 手机真横过来（高度小于 480） */
 @media(max-height:479px){
   .tps{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
@@ -295,14 +305,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-42.js?r=4.2"></script>
-<script defer src="listen-42.js?r=4.2"></script>
-<script defer src="watch-42.js?r=4.2"></script>
-<script defer src="queue-42.js?r=4.2"></script>
+<script defer src="shell-43.js?r=4.3"></script>
+<script defer src="listen-43.js?r=4.3"></script>
+<script defer src="watch-43.js?r=4.3"></script>
+<script defer src="queue-43.js?r=4.3"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-42.js','listen-42.js','watch-42.js','queue-42.js'];
+  var qs=q?'?'+q:'',FS=['shell-43.js','listen-43.js','watch-43.js','queue-43.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -310,7 +320,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-42.js'&&typeof App==='object')||(f==='listen-42.js'&&typeof App==='object'&&App.ep)||(f==='watch-42.js'&&typeof App==='object'&&App.vid)||(f==='queue-42.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-43.js'&&typeof App==='object')||(f==='listen-43.js'&&typeof App==='object'&&App.ep)||(f==='watch-43.js'&&typeof App==='object'&&App.vid)||(f==='queue-43.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
