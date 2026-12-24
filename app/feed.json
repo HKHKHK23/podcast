@@ -1023,6 +1023,91 @@
    "ep": "sv101-e265"
   },
   {
+   "id": "ted-roger-hanlon-cephalopods",
+   "zone": "视频",
+   "topic": "生物",
+   "pub": "2019-05-31",
+   "add": "2026-12-24",
+   "title": "章鱼一瞬间隐身，靠的是会听神经指挥的皮肤",
+   "by": "Roger Hanlon · TED",
+   "lang": "中文字幕",
+   "dur": 800,
+   "text": [
+    "它的皮肤里有 2500 万个色素器官，还能鼓起小突起，全由神经控制。野外觅食 2 小时，要做 100 多次伪装决定。同一套皮肤也用来示警和求偶。",
+    "全长 13 分钟，英文，有中文字幕，就在 App 里看。最值得看 1:27 到 5:20。"
+   ],
+   "why": "看一种和人差别很大的聪明：不只靠大脑，身体各处也在处理信息。",
+   "url": "https://www.ted.com/talks/roger_hanlon_the_amazing_brains_and_morphing_skin_of_octopuses_and_other_cephalopods"
+  },
+  {
+   "id": "ted-roman-mars-city-flags",
+   "zone": "视频",
+   "topic": "审美",
+   "pub": "2015-05-14",
+   "add": "2026-12-24",
+   "title": "一面旗好不好看，五条原则就能判断",
+   "by": "Roman Mars · TED",
+   "lang": "中文字幕",
+   "dur": 1088,
+   "text": [
+    "简单到小孩能凭记忆画出来，图案有含义，只用两三种颜色，不放文字和徽章，和别人不一样。很多美国市旗难看，是把近看才清楚的市徽直接搬上了旗。",
+    "全长 18 分钟，英文，有中文字幕，就在 App 里看。最值得看 8:27 到 12:21，看几面反例。"
+   ],
+   "why": "做图标、封面时照用：先在很小的框里画，小了还认得出才算过关。",
+   "url": "https://www.ted.com/talks/roman_mars_why_city_flags_may_be_the_worst_designed_thing_you_ve_never_noticed"
+  },
+  {
+   "id": "ted-advait-sarkar-critical-thinking",
+   "zone": "视频",
+   "topic": "AI 前沿",
+   "pub": "2025-11-16",
+   "add": "2026-12-24",
+   "title": "用 AI 又不丢思考：让它质疑你，别只听话",
+   "by": "Advait Sarkar · TED",
+   "lang": "中文字幕",
+   "dur": 894,
+   "text": [
+    "他和同事调查用 AI 工作的人：越信 AI、越不信自己的人，说自己动脑越少。他演示了另一种用法：人先读材料、搭提纲，AI 在旁边提质疑，最后才照提纲写草稿。",
+    "全长 15 分钟，英文，有中文字幕，就在 App 里看。最值得看 6:12 到 11:20。演示的是研究原型，还不是产品。"
+   ],
+   "why": "下次让 AI 写东西前，先自己列提纲，再请它挑毛病。",
+   "url": "https://www.ted.com/talks/advait_sarkar_how_to_stop_ai_from_killing_your_critical_thinking"
+  },
+  {
+   "id": "ted-charles-duhigg-conversations",
+   "zone": "视频",
+   "topic": "看懂世界",
+   "pub": "2025",
+   "add": "2026-12-24",
+   "title": "聊不到一起，常常是因为谈的不是同一类事",
+   "by": "Charles Duhigg · TED",
+   "lang": "中文字幕",
+   "dur": 707,
+   "text": [
+    "他把谈话分成三类：事情怎么办、心里什么感受、我们是什么关系。一个人在讲感受，另一个人忙着给办法，两边都没错，却听不进去。先认出对方在谈哪一类，再跟上。",
+    "全长 12 分钟，英文，有中文字幕，就在 App 里看。最值得看 5:21 到 9:08，讲一位医生怎样改了开场的问法。"
+   ],
+   "why": "别人来诉苦时，先问一句：你想要办法，还是想有人听你说？",
+   "url": "https://www.ted.com/talks/charles_duhigg_the_science_behind_dramatically_better_conversations_oct_2025"
+  },
+  {
+   "id": "ted-penny-chisholm-prochlorococcus",
+   "zone": "视频",
+   "topic": "生物",
+   "pub": "2018-07-02",
+   "add": "2026-12-24",
+   "title": "地球上最多的光合细胞，曾被当成仪器噪音",
+   "by": "Penny Chisholm · TED",
+   "lang": "中文字幕",
+   "dur": 988,
+   "text": [
+    "原绿球藻比头发丝宽度的百分之一还小。讲者和同事 Rob Olson 看到它微弱的信号，当成电子噪音约一年，才发现是活细胞。她说，它们的光合作用总量和全部农作物差不多。",
+    "全长 16 分钟，英文，有中文字幕，就在 App 里看。最值得看 5:11 到 9:29，讲怎么发现它。"
+   ],
+   "why": "看一次真实的科学发现怎么发生：反复出现的「噪音」，值得多看一眼。",
+   "url": "https://www.ted.com/talks/penny_chisholm_the_tiny_creature_that_secretly_powers_the_planet"
+  },
+  {
    "id": "yt-h_eoe--f5Jk",
    "zone": "视频",
    "topic": "生物",
