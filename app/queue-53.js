@@ -280,7 +280,9 @@
     const ep = held && listOf('p', true).find(x => x.key === 'ep:' + playId);
     if (ep && (loud || !ep.done)) return ep;
     const fallbackKey = lane() === 'v' ? store.get('curv', '') : (App.ep.last() || store.get('curp', ''));
-    return continueItem(listOf(lane()), hist.dump(), { fallbackKey });
+    // 撤下的旧集不推，除非上次正听到它的一半；换下来的旧片只留在历史里
+    const all = listOf(lane(), true), recent = continueItem(all, hist.dump(), { fallbackKey });
+    return recent?.old && lane() === 'p' ? recent : continueItem(all.filter(x => !x.old), hist.dump(), { fallbackKey });
   }
   function drawMini() {
     const x = tidy ? null : miniItem();
@@ -889,7 +891,7 @@
   /* ---------- 左滑收走、右滑想看（5.2） ----------
      只认横着划：竖着滑照常滚；从屏幕两边 24 像素内起手的留给系统的返回。松手前底下写着会怎样。
      不方便划的：长按卡片，或用读屏、键盘走到「收走或想看」，出来的是同样几样。 */
-  let sw = null, noTap = 0;
+  let sw = null, noTap = 0, closing = null; // closing：上一张还在滑出去，新手指一按下就先收完它
   const EDGE = 24;
   function swipeEnd(go) {
     const s = sw; sw = null;
@@ -902,17 +904,18 @@
     card.style.transform = off ? `translateX(${s.dx < 0 ? -w : w}px)` : '';
     let done = false;
     const fin = () => {
-      if (done) return; done = true;
+      if (done) return; done = true; if (closing === fin) closing = null;
       card.style.transition = '';
       if (off && art.isConnected) dismiss(art.dataset.id, s.dx > 0);
       if (art.isConnected) { card.style.transform = ''; art.classList.remove('sw', 'yes', 'rdy'); }
     };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) fin(); else setTimeout(fin, 190);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) fin(); else { closing = off ? fin : null; setTimeout(fin, 190); }
   }
   if (FEED) {
     pgEl.addEventListener('pointerdown', e => {
       if (sw) { if (e.pointerId !== sw.id) swipeEnd(false); return; }
-      const card = e.target.closest?.('.fd .cd');
+      let card = e.target.closest?.('.fd .cd');
+      if (card && closing) { const id = card.parentNode.dataset.id; closing(); card = pgEl.querySelector(`.fd .nt1[data-id="${CSS.escape(id)}"] .cd`); }
       if (!card || !e.isPrimary || e.button > 0 || e.clientX < EDGE || e.clientX > innerWidth - EDGE || card.parentNode.classList.contains('sw')) return;
       const art = card.parentNode, x = cardsOn().find(i => i.id === art.dataset.id);
       if (!x) return;
