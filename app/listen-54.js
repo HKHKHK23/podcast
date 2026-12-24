@@ -840,7 +840,7 @@
     bodyEl.scrollTo({ top: bodyEl.scrollTop + r.top - b.top - (b.height - Math.min(r.height, b.height)) / 2, behavior: atOnce || calm.matches ? 'auto' : 'smooth' });
   }
   /* 自己翻开了就不跟，点「回到正在讲的地方」才接着跟；跳过一句后，能一步退回 */
-  let free = false, hopped = null;
+  let free = false, hopped = null, hopTimer;
   function floats() {
     const f = document.getElementById('reader-float');
     if (!f) return;
@@ -856,6 +856,7 @@
     free = false;
     jump(t, readerEp.id);
     hopped = same && Math.abs(t0 - t) > 1 ? { id: readerEp.id, t: hopped && Date.now() - hopped.at < 30000 && hopped.id === readerEp.id ? hopped.t : t0, at: Date.now() } : null;
+    clearTimeout(hopTimer); if (hopped) hopTimer = setTimeout(floats, 30050);
     au.play().catch(() => {});
     follow(true);
     floats();
