@@ -234,6 +234,24 @@
     373.04,
     502.74
    ]
+  },
+  {
+   "id": "ai-14-tell-it-back",
+   "rev": "b6854820a2",
+   "json": "episodes/ai-14-tell-it-back.json",
+   "audio": "episodes/ai-14-tell-it-back.mp3",
+   "mime": "audio/mpeg",
+   "size": 6124676,
+   "show": "AI 基础",
+   "n": 14,
+   "title": "不看稿，把 AI 从头讲一遍",
+   "date": "2026-12-23",
+   "duration": 510.32,
+   "marks": [
+    140.63,
+    400.47,
+    474.98
+   ]
   }
  ]
 }
