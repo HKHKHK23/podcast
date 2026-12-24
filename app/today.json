@@ -1,5 +1,51 @@
-{"v":1,"date":"2026-12-23","items":[
-{"id":"yt-6YIsxfqqMiU","type":"看","topic":"看懂世界","title":"全球陷入国债危机，各国政府怎么救？","by":"小Lin说","text":["几国政府都欠了很多债，这一期讲他们打算怎么办。"],"url":"https://www.youtube.com/watch?v=6YIsxfqqMiU","act":"去 YouTube 看"},
-{"id":"claude-reset-1224","type":"做","topic":"AI 前沿","title":"领 Claude 送的一次额度重置","by":"Claude 帮助中心","until":"2026-12-25T07:59:00Z","text":["会清掉 5 小时和每周的已用量，过期作废。快用完时再点最划算。","帮助中心写明，原来的重置时间不变。"],"url":"https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion","act":"看官方说明"},
-{"id":"claude-conjectures","type":"读","topic":"生物","title":"AI 提了几百个生物学猜想，有一个讲 RNA 剪接","by":"Anthropic","lang":"原文是英文","text":["它猜细胞感染病毒后，会把切碎的 RNA 重新接起来造蛋白。","多数还没做实验证实。有生物学家说，要是真的就很酷；也有些可能早有人知道。"],"url":"https://www.anthropic.com/conjectures","act":"看原文"}
-]}
+{
+ "v": 1,
+ "date": "2026-12-24",
+ "items": [
+  {
+   "id": "yt-mh9vt-T2h9I",
+   "type": "听",
+   "topic": "AI 前沿",
+   "title": "AI 操作电脑比人快，会改变什么",
+   "by": "硅谷101播客 E265",
+   "lang": "中文字幕",
+   "dur": 5399,
+   "text": [
+    "两位投资人说，现在能用说话让 AI 操作电脑，代价是把电脑权限让给它，微信还会挡住这类操作。他们的看法偏乐观。",
+    "全长 1 小时 30 分钟，中文。先听 0:00 到 21:27。"
+   ],
+   "url": "https://www.youtube.com/watch?v=mh9vt-T2h9I",
+   "act": "去 YouTube 听"
+  },
+  {
+   "id": "yt-h_eoe--f5Jk",
+   "type": "看",
+   "topic": "生物",
+   "title": "HIV 可怕在哪：它专门攻击免疫系统本身",
+   "by": "Kurzgesagt",
+   "lang": "英文",
+   "dur": 959,
+   "text": [
+    "它让免疫细胞把自己带进淋巴结，感染负责指挥的 T 细胞，再藏进 DNA 潜伏多年。现在多种药合用，感染者能活得接近常人，但还治不好。",
+    "全长 16 分钟，英文，没有中文字幕。最值得看 5:33 到 10:36，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=h_eoe--f5Jk&t=333s",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "yt-Ghu6Od2nCuA",
+   "type": "看",
+   "topic": "AI 前沿",
+   "title": "Claude Code 的负责人自己怎么用 Claude",
+   "by": "Lex Fridman 播客",
+   "lang": "英文",
+   "dur": 9229,
+   "text": [
+    "负责人 Boris Cherny 说，他不再先写详细计划，只给一句大范围的话，比如「让代码库保持健康」。他还常边走边用手机语音交代。",
+    "全长 2 小时 34 分钟，英文，没有中文字幕。只看 18:28 到 29:15，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=Ghu6Od2nCuA&t=1108s",
+   "act": "去 YouTube 看"
+  }
+ ]
+}
