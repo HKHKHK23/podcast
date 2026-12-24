@@ -52,8 +52,8 @@ const srv = http.createServer((q, r) => {
     { const { p, c } = await open(); await end(p); const a = await au(p); ok(a.src === 'ai-02' && a.on, '没开文稿和题目：照常连播第 2 集'); await c.close(); }
     { const { p, c } = await open(); await reader(p, 'text'); await p.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => true })); await end(p); const a = await au(p); ok(a.src === 'ai-02' && a.on, '开着文稿锁了屏：照常连播'); await c.close(); }
     { const { p, c } = await open(); await reader(p, 'text'); await p.waitForSelector('.line'); await end(p);
-      await p.evaluate(() => { document.querySelector('.line').scrollIntoView(); }); await p.locator('.line').nth(1).tap(); await p.tap('.jump'); await p.waitForTimeout(700); const a = await au(p);
-      ok(a.src === 'ai-01' && a.on, '播完后点「从这里听」：仍听第 1 集'); await p.tap('#reader-mini .pp'); await p.tap('#reader-mini .pp'); await p.waitForTimeout(300); ok((await au(p)).src === 'ai-01', '之后暂停再播也还是第 1 集'); await c.close(); }
+      await p.evaluate(() => { document.querySelector('.line').scrollIntoView(); }); await p.locator('.line').nth(1).locator('.sn').first().tap(); await p.waitForTimeout(700); const a = await au(p);
+      ok(a.src === 'ai-01' && a.on, '播完后点第 2 段：仍听第 1 集'); await p.tap('#reader-mini .pp'); await p.tap('#reader-mini .pp'); await p.waitForTimeout(300); ok((await au(p)).src === 'ai-01', '之后暂停再播也还是第 1 集'); await c.close(); }
   } catch (e) { ok(false, '中断：' + e.message.split('\n').slice(0, 4).join(' ')); }
   console.log(`共 ${total} 项，失败 ${bad} 项`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

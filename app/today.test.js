@@ -12,7 +12,7 @@ let today = null;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(ROOT, u);
   if (/today\.json$/.test(u)) { if (!today) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T['.json'] }); return r.end(typeof today === 'string' ? today : JSON.stringify(today)); }
-  if (/queue-52\.js$/.test(u)) { r.writeHead(200, { 'content-type': T['.js'], 'cache-control': 'no-store' }); return r.end(fs.readFileSync(f, 'utf8').replace('FEED = TODAY && true', 'FEED = false')); }
+  if (/queue-53\.js$/.test(u)) { r.writeHead(200, { 'content-type': T['.js'], 'cache-control': 'no-store' }); return r.end(fs.readFileSync(f, 'utf8').replace('FEED = TODAY && true', 'FEED = false')); }
   if (/picks2\.json$/.test(u)) f = path.join(__dirname, 'test-picks.json');
   if (/[\\/]$/.test(f)) f += 'index.html';
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }

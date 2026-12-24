@@ -1,7 +1,7 @@
 // 用法：node app/test.js   （截图放 SHOTS 环境变量指定目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const queueMod = require('./queue-52.js');
+const queueMod = require('./queue-53.js');
 const ROOT = path.join(__dirname, '..'), out = process.env.SHOTS || path.join(os.tmpdir(), 'appshots');
 fs.mkdirSync(out, { recursive: true });
 let bad = 0, total = 0;
@@ -143,7 +143,7 @@ function findV30AppDir() {
     await c.route(/youtube\.com\/oembed/, r => r.fulfill({ json: { title: '网上取到的片名', author_name: '作者' } }));
     await c.route(/bilibili/, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: BILI_HTML }));
     await c.route(/ted\.com|vimeo\.com/, r => r.fulfill({ contentType: 'text/html', body: '<body style="background:#123">' }));
-    await c.route(/ytimg/, r => r.fulfill({ path: path.join(ROOT, 'icon-522.png') }));
+    await c.route(/ytimg/, r => r.fulfill({ path: path.join(ROOT, 'icon-532.png') }));
     if (seed) await c.addInitScript(s => { if (!localStorage.seeded) { localStorage.seeded = 1; for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); } }, seed);
     const p = await c.newPage(); p.setDefaultTimeout(8000);
     p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
@@ -185,10 +185,10 @@ function findV30AppDir() {
   const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
   const swVer = (swSrc.match(/const\s+VER\s*=\s*'([^']+)'/) || [])[1] || '';
-  const scriptVers = ['shell-52.js', 'listen-52.js', 'watch-52.js', 'queue-52.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
-  ok(swVer === '5.2' && scriptVers.every(v => v === '5.2'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 5.2`);
+  const scriptVers = ['shell-53.js', 'listen-53.js', 'watch-53.js', 'queue-53.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
+  ok(swVer === '5.3' && scriptVers.every(v => v === '5.3'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 5.3`);
 
-  const allAppSrc = ['index.html', 'sw.js', 'shell-52.js', 'listen-52.js', 'watch-52.js', 'queue-52.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const allAppSrc = ['index.html', 'sw.js', 'shell-53.js', 'listen-53.js', 'watch-53.js', 'queue-53.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   ok(!/scroll-snap|scrollLock|\bdeck\b|ArrowRight|ArrowLeft|全部视频|全部播客/.test(allAppSrc), '第 11 步：源码中无 scroll-snap、deck、scrollLock、键盘左右换条与「全部」弹层残留');
   ok(typeof queueMod.continueItem === 'function' && typeof queueMod.nextOfTopic === 'function' && typeof queueMod.historyItems === 'function', 'queue.js 导出 4.0 纯函数');
 
@@ -293,8 +293,9 @@ function findV30AppDir() {
       await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(out, 'n_播一集播客.png') });
 
-      // 点「待答 1 题」进题目页截图 + 切文稿截图
+      // 「看文字」进文字页，切题目截图，再切回来
       await p.tap('#docbtn');
+      await p.tap('#reader-seg button[data-m=quiz]');
       await p.waitForSelector('#reader-body .q .o');
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, '题目.png') });
@@ -810,8 +811,11 @@ function findV30AppDir() {
         const l = (await (await fetch('../episodes/index.json')).json()).episodes;
         document.getElementById('au').currentTime = l.find(e => e.id === 'ai-01-next-token').marks[0] - 0.6;
       });
-      ok(await wait(p, () => document.getElementById('docbtn').textContent === '待答 1 题'), '播到题目静默记进待答，「文稿」变「待答 1 题」');
+      await p.waitForTimeout(1500);
+      ok(await p.textContent('#docbtn') === '看文字', '播到题目静默记进待答，入口一直叫「看文字」');
       await p.tap('#docbtn');
+      ok(await p.textContent('#reader-seg [data-m=quiz]') === '题目，1 道没答', '题目那栏写着「1 道没答」');
+      await p.tap('#reader-seg [data-m=quiz]');
       await p.waitForSelector('#reader-body .q .o');
       const a0 = await aud(p);
       await p.tap('#reader-body .q .o');
@@ -1093,7 +1097,7 @@ function findV30AppDir() {
         ok(false, '从 3.0 升级：未找到 材料/起点/podcast/app（按要求打印 FAIL 不跳过）');
       } else {
         const norm = s => s.replace(/\r/g, '');
-        const NEW_JS = Object.fromEntries(['shell-52.js', 'listen-52.js', 'watch-52.js', 'queue-52.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
+        const NEW_JS = Object.fromEntries(['shell-53.js', 'listen-53.js', 'watch-53.js', 'queue-53.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
         const V30_JS = Object.fromEntries(['shell.js', 'listen.js', 'watch.js', 'queue.js'].map(f => [f, norm(fs.readFileSync(path.join(V30_APP, f), 'utf8'))]));
 
         let upMode = 'v3.0', killRe = null;
@@ -1103,15 +1107,15 @@ function findV30AppDir() {
           if (killRe && killRe.test(urlPath)) return q.socket.destroy();
           const h = { 'cache-control': 'public, max-age=600' };
 
-          if (upMode === 'v5.2-broken') {
-            if (urlPath === '/podcast/app/queue-52.js' && qs === '?r=5.3') { r.writeHead(500); return r.end('broken'); }
+          if (upMode === 'v5.3-broken') {
+            if (urlPath === '/podcast/app/queue-53.js' && qs === '?r=5.4') { r.writeHead(500); return r.end('broken'); }
             if (urlPath === '/podcast/app/' || urlPath === '/podcast/app/index.html') {
               r.writeHead(200, { ...h, 'content-type': 'text/html; charset=utf-8' });
-              return r.end(htmlSrc.replaceAll('?r=5.2', '?r=5.3'));
+              return r.end(htmlSrc.replaceAll('?r=5.3', '?r=5.4'));
             }
             if (urlPath === '/podcast/app/sw.js') {
               r.writeHead(200, { ...h, 'content-type': 'text/javascript; charset=utf-8' });
-              return r.end(swSrc.replace("const VER = '5.2'", "const VER = '5.3'"));
+              return r.end(swSrc.replace("const VER = '5.3'", "const VER = '5.4'"));
             }
           }
 
@@ -1140,7 +1144,7 @@ function findV30AppDir() {
         await cdp.send('Debugger.enable');
         let ran = {}, pending = [];
         cdp.on('Debugger.scriptParsed', e => {
-          if (!/\/app\/(?:shell|listen|watch|queue)(?:-52)?\.js/.test(e.url)) return;
+          if (!/\/app\/(?:shell|listen|watch|queue)(?:-53)?\.js/.test(e.url)) return;
           const n = new URL(e.url).pathname.split('/').pop();
           pending.push(cdp.send('Debugger.getScriptSource', { scriptId: e.scriptId }).then(r => { ran[n] = norm(r.scriptSource); }).catch(() => {}));
         });
@@ -1231,7 +1235,7 @@ function findV30AppDir() {
           // 等 4.0 SW 激活并删掉旧 3.0 缓存
           ok(await waitAsync(p, async () => {
             const urls = (await (await caches.open('app-shell')).keys()).map(k => k.url);
-            return ['shell-52.js', 'listen-52.js', 'watch-52.js', 'queue-52.js'].every(f => urls.some(u => u.endsWith(`${f}?r=5.2`))) &&
+            return ['shell-53.js', 'listen-53.js', 'watch-53.js', 'queue-53.js'].every(f => urls.some(u => u.endsWith(`${f}?r=5.3`))) &&
               !urls.some(u => u.includes('?r=3.0'));
           }, null, 12000), '从 3.0 升级：4.0 全套存好后，旧 3.0 JS 已从 app-shell 清掉');
 
@@ -1248,9 +1252,9 @@ function findV30AppDir() {
           const c3 = await classify(), d3 = await checkUserData();
           ok(c3.v4.length === 4 && c3.v30.length === 0 && !p.errs.length && Object.values(d3).every(Boolean), '从 3.0 升级（断网刷新）：4 个 JS 全 4.0、数据无损、0 报错 ' + p.errs);
 
-          // 5. 模拟发 5.2 存到一半失败 -> 断网仍完整保留 4.0
+          // 5. 模拟发 5.3 存到一半失败 -> 断网仍完整保留 4.0
           await c.setOffline(false);
-          upMode = 'v5.2-broken';
+          upMode = 'v5.3-broken';
           await p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); });
           await p.waitForTimeout(500);
           await c.setOffline(true);
@@ -1275,7 +1279,7 @@ function findV30AppDir() {
 
           p2.errs.length = 0;
           upMode = 'v4.0';
-          killRe = /\/app\/(?:watch|queue)-52\.js$/;
+          killRe = /\/app\/(?:watch|queue)-53\.js$/;
           await p2.reload({ timeout: 15000 });
           ok(await wait(p2, () => !document.getElementById('boot')?.hidden && /正在更新/.test(document.getElementById('boot')?.textContent || '')), '从 3.0 升级（中途断网）：恢复脚本提示「正在更新，请稍等」不白屏');
           killRe = null;
