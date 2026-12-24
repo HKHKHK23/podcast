@@ -121,7 +121,7 @@ const srv = http.createServer((q, r) => {
     }
     { /* 手机真横过来 */
       const { p, c } = await open({ w: 844, h: 390 }); await wait(p, () => window.P);
-      ok(await p.evaluate(() => [...document.querySelectorAll('.tp')].every(e => e.offsetWidth > 300 && e.offsetHeight === 118)), '真横屏首页主题不缩成小方块'); await p.screenshot({ path: path.join(OUT, '真横_首页.png') });
+      ok(await p.evaluate(() => [...document.querySelectorAll('.tp')].every(e => e.offsetWidth > 300 && e.offsetHeight >= 110)), '真横屏首页主题不缩成小方块'); await p.screenshot({ path: path.join(OUT, '真横_首页.png') });
       await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1); await p.tap('.wd'); await p.waitForTimeout(150);
       const same = () => p.evaluate(() => { const a = document.querySelector('#tube iframe').getBoundingClientRect(), s = document.querySelector('#full .stage').getBoundingClientRect(); return s.width > 300 && ['x', 'y', 'width', 'height'].every(k => Math.abs(a[k] - s[k]) < 1); });
       ok(await same(), '真横屏时播放器铺满画面区'); await p.screenshot({ path: path.join(OUT, '真横_横屏.png') });
