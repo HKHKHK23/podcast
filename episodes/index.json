@@ -183,20 +183,20 @@
   },
   {
    "id": "ai-11-which-model",
-   "rev": "19892dff7d",
+   "rev": "14bf01b476",
    "json": "episodes/ai-11-which-model.json",
    "audio": "episodes/ai-11-which-model.mp3",
    "mime": "audio/mpeg",
-   "size": 6809935,
+   "size": 6810561,
    "show": "AI 基础",
    "n": 11,
    "title": "全世界第一的 AI，这个第一能信几成",
    "date": "2026-12-23",
-   "duration": 567.41,
+   "duration": 567.46,
    "marks": [
-    140.0,
-    338.35,
-    509.07
+    140.15,
+    338.4,
+    509.12
    ]
   },
   {
