@@ -1,0 +1,341 @@
+{
+ "v": 2,
+ "date": "2026-12-24",
+ "items": [
+  {
+   "id": "wp-machines-in-my-sleep",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-21",
+   "add": "2026-12-24",
+   "title": "睡一觉，AI 做完了几个项目",
+   "by": "One Useful Thing",
+   "lang": "英文",
+   "text": [
+    "沃顿商学院教授 Mollick 让 AI 通宵做游戏、短片和一篇论文。普通任务有 52% 能直接用，最难的只有 11%，而且是 AI 自己打的分，换别家模型打分更低。"
+   ],
+   "why": "挑一件你内行、判断得了好坏的事，整件交给 AI。",
+   "url": "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep"
+  },
+  {
+   "id": "sp-starship-16",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-22",
+   "add": "2026-12-24",
+   "title": "星舰两级第一次都接住了",
+   "by": "SpacePolicyOnline",
+   "lang": "英文",
+   "text": [
+    "助推器升空约 6 分半后被塔架接住，飞船绕地球 21 小时多后也接住了，还放出 24 颗星链卫星。"
+   ],
+   "why": "离载人登月还差关键一步：在太空里加注燃料，至今没演示过。",
+   "url": "https://spacepolicyonline.com/news/starship-demonstrates-full-reusability-on-flight-16/"
+  },
+  {
+   "id": "qt-alquraishi",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-12-14",
+   "add": "2026-12-24",
+   "title": "被 AlphaFold 超过的人，给同行的建议",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "AlQuraishi 研究蛋白质折叠多年，被 AlphaFold 超过。他说别跟变化较劲，去做它还做不到的，比如几十个蛋白组成的大复合体。"
+   ],
+   "why": "选课题时先问一句：AI 现在能不能做。",
+   "url": "https://www.quantamagazine.org/a-protein-folding-expert-would-like-a-word-with-mathematicians-20261214/"
+  },
+  {
+   "id": "eg-shellvetica",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2026-12-23",
+   "add": "2026-12-24",
+   "title": "一个装在字体里的操作系统",
+   "by": "eieio.games",
+   "lang": "英文",
+   "text": [
+    "装上这款字体，在文本编辑器里打 $ 加命令，字就会变成运行结果。全靠字体自带的排版规则，没有一行 JavaScript。"
+   ],
+   "why": "在电脑上装了就能玩，先打 help；Windows 上有些功能可能不行。",
+   "url": "https://eieio.games/shellvetica/"
+  },
+  {
+   "id": "as-cf",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-11-03",
+   "add": "2026-12-24",
+   "title": "他得了罕见的囊性纤维化，自己动手研究疗法",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "Jacob Witten 的突变让身体完全造不出 CFTR 蛋白，现有的药对他没用。他的实验室做能把 RNA 送进肺里的脂质颗粒，已在小鼠和雪貂气道里见效。"
+   ],
+   "why": "难点不在基因，在送药：黏液、免疫反应、干细胞藏得深。还没进人体试验。",
+   "url": "https://www.asimov.press/p/cystic-fibrosis"
+  },
+  {
+   "id": "qt-eth-disproof",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-21",
+   "add": "2026-12-24",
+   "title": "AI 动摇了计算机科学的地基",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "OpenAI 和 Anthropic 各自找到更快解 3SAT 难题的方法，「指数时间假设」被推翻，几百个建在它上面的结论要重看。P 是否等于 NP 仍没解决。"
+   ],
+   "why": "密码学家在担心。文中专家说，至少等一两年才看得清。",
+   "url": "https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/"
+  },
+  {
+   "id": "sm-claude-56",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-21",
+   "add": "2026-12-24",
+   "title": "Claude 5.6 更强了，也多了一条限制",
+   "by": "Simon Willison",
+   "lang": "英文",
+   "text": [
+    "他说能力是大升级，价格没变，Sonnet 5.6 免费就能用。但 Anthropic 开始拦大模型预训练方面的研究，他认为这像是「上了楼把梯子抽走」。"
+   ],
+   "why": "做 AI 训练研究的人，要留一个别家模型备用。",
+   "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/"
+  },
+  {
+   "id": "as-evolution-puppet",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-12-07",
+   "add": "2026-12-24",
+   "title": "为什么工程师常常输给进化",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "一种耐药酶要攒齐 5 个突变，120 种先后顺序里只有 18 种能一路变强。进化同时试很多条路，人一步一步设计，多半走进死胡同就放弃了。"
+   ],
+   "why": "设计实验时，多试几条路，往往比想清楚一条路管用。",
+   "url": "https://www.asimov.press/p/evolution-puppet"
+  },
+  {
+   "id": "ss-picgo-2026",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-22",
+   "add": "2026-12-24",
+   "title": "一个开源作者的 2026：收入刚够成本",
+   "by": "少数派",
+   "lang": "中文",
+   "text": [
+    "PicGo 作者离职后做付费云服务，上线第 10 天才有 3 单，现在月收入勉强盖住成本。他说 AI 写的代码已经多到没法逐行看，人的活变成拍板和验收。"
+   ],
+   "why": "免费工具想收费：客户端照旧免费，只收同步、相册这类服务的钱。",
+   "url": "https://sspai.com/post/121051"
+  },
+  {
+   "id": "qt-nature-rhyme",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-18",
+   "add": "2026-12-24",
+   "title": "为什么不相干的物理，公式长得一样",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "引力和电力都随距离的平方变弱，因为空间是三维的。超导体和希格斯机制相差一万亿倍，用的却是同一类方程。"
+   ],
+   "why": "这是巧合，还是我们建模的方式造成的？作者说还没有答案。",
+   "url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/"
+  },
+  {
+   "id": "nm-visuals",
+   "zone": "图文",
+   "topic": "审美",
+   "pub": "2026-05-16",
+   "add": "2026-12-24",
+   "title": "科学插图：好看不等于讲清楚",
+   "by": "Niko McCarty",
+   "lang": "英文",
+   "text": [
+    "作者说，生物学的图大多只是画出样子，没有解释道理，拿掉也不影响理解。真正该用图的，是文字说不清的形状、大小和运动。"
+   ],
+   "why": "给幻灯片配图时试一下：拿掉它，别人还看得懂吗？看得懂就换一张。",
+   "url": "https://nikomc.com/essays/visuals-that-work"
+  },
+  {
+   "id": "yt-mh9vt-T2h9I",
+   "zone": "播客",
+   "topic": "AI 前沿",
+   "pub": "2026-12-20",
+   "add": "2026-12-24",
+   "title": "AI 操作电脑比人快，会改变什么",
+   "by": "硅谷101播客 E265",
+   "lang": "中文字幕",
+   "dur": 5457,
+   "text": [
+    "两位投资人说，现在能用说话让 AI 操作电脑，代价是把电脑权限让给它，微信还会挡住这类操作。他们的看法偏乐观。",
+    "全长 1 小时 31 分钟，中文。先听 0:00 到 22:26。"
+   ],
+   "url": "https://www.youtube.com/watch?v=mh9vt-T2h9I",
+   "ep": "sv101-e265"
+  },
+  {
+   "id": "yt-h_eoe--f5Jk",
+   "zone": "视频",
+   "topic": "生物",
+   "pub": "2026-12-15",
+   "add": "2026-12-24",
+   "title": "HIV 可怕在哪：它专门攻击免疫系统本身",
+   "by": "Kurzgesagt",
+   "lang": "英文",
+   "dur": 959,
+   "text": [
+    "它让免疫细胞把自己带进淋巴结，感染负责指挥的 T 细胞，再藏进 DNA 潜伏多年。现在多种药合用，感染者能活得接近常人，但还治不好。",
+    "全长 16 分钟，英文，没有中文字幕。最值得看 5:33 到 10:36，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=h_eoe--f5Jk&t=333s",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "yt-Ghu6Od2nCuA",
+   "zone": "视频",
+   "topic": "AI 前沿",
+   "pub": "2026-12-20",
+   "add": "2026-12-24",
+   "title": "Claude Code 的负责人自己怎么用 Claude",
+   "by": "Lex Fridman 播客",
+   "lang": "英文",
+   "dur": 9229,
+   "text": [
+    "负责人 Boris Cherny 说，他不再先写详细计划，只给一句大范围的话，比如「让代码库保持健康」。他还常边走边用手机语音交代。",
+    "全长 2 小时 34 分钟，英文，没有中文字幕。只看 18:28 到 29:15，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=Ghu6Od2nCuA&t=1108s",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "yt-uujEUQwsMME",
+   "zone": "视频",
+   "topic": "看懂世界",
+   "pub": "2026-12-17",
+   "add": "2026-12-24",
+   "title": "两国为一座荒岛斗了几十年，武器是酒",
+   "by": "CGP Grey",
+   "lang": "英文",
+   "dur": 222,
+   "text": [
+    "加拿大和丹麦都说汉斯岛是自己的，轮流上岛插旗，给对方留一瓶酒。2022 年欧洲打起仗来，两国把岛平分，算是做个和平的样子。",
+    "全长 3 分 42 秒，英文，语速快，只有自动英文字幕。整条都值得看。"
+   ],
+   "url": "https://www.youtube.com/watch?v=uujEUQwsMME",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "yt-p5bC9gIP3hQ",
+   "zone": "视频",
+   "topic": "看懂世界",
+   "pub": "2026-12-04",
+   "add": "2026-12-24",
+   "title": "各国为什么一起陷进国债危机",
+   "by": "小Lin说",
+   "lang": "中文字幕",
+   "dur": 1328,
+   "text": [
+    "欠债多不是新鲜事。这两年才出事，是因为央行从帮政府买债变成加息、卖债，接手的对冲基金一有风声就跑。",
+    "全长 22 分钟，中文。最值得看 7:34 到 10:29，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=p5bC9gIP3hQ&t=454s",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "yt-A_5xGnBny0k",
+   "zone": "视频",
+   "topic": "设计和好玩",
+   "pub": "2026-12-07",
+   "add": "2026-12-24",
+   "title": "隐形飞机靠的是形状，不是涂料",
+   "by": "Veritasium",
+   "lang": "英文",
+   "dur": 2247,
+   "text": [
+    "F-117 让雷达波照样打上来，再弹到别的方向。想让被发现的距离减半，雷达上的大小要缩到十六分之一，光靠涂料做不到。",
+    "全长 37 分钟，英文，有英文字幕。最值得看 10:25 到 12:49 的金属板实验，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=A_5xGnBny0k&t=625s",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "yt-Nm6s_3kwdZw",
+   "zone": "视频",
+   "topic": "AI 前沿",
+   "pub": "2026-12-23",
+   "add": "2026-12-24",
+   "title": "陶哲轩给 AI 解数学题降温",
+   "by": "Dwarkesh Patel",
+   "lang": "英文",
+   "dur": 72,
+   "text": [
+    "AI 确实解出了 50 道难题，但大多几乎没人认真研究过。他说随便拿一道题去试，成功率约 1% 到 2%，靠的是大批地试。",
+    "全长 1 分 12 秒，英文，只有自动英文字幕。看到「AI 攻克难题」时，先问试了多少次。"
+   ],
+   "url": "https://www.youtube.com/watch?v=Nm6s_3kwdZw",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "yt-j2OwxOGwadU",
+   "zone": "视频",
+   "topic": "看懂世界",
+   "pub": "2026-12-16",
+   "add": "2026-12-24",
+   "title": "10 个点，总能用圆片全盖住吗",
+   "by": "3Blue1Brown",
+   "lang": "英文",
+   "dur": 1037,
+   "text": [
+    "能。正面证不出来，就换个问法：随手一放，平均盖住几个？答案是 9.07 个，比 9 多，所以一定有一次 10 个全盖住。",
+    "全长 17 分钟，英文，有英文字幕，要专心看。只看 2:50 到 10:38 就懂关键一步，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=j2OwxOGwadU&t=170s",
+   "act": "去 YouTube 看"
+  },
+  {
+   "id": "sv101-e262-feed",
+   "zone": "播客",
+   "topic": "AI 前沿",
+   "pub": "2026-11-29",
+   "add": "2026-12-24",
+   "title": "AI 证明了黎曼猜想，可是没人看懂",
+   "by": "硅谷101播客 E262",
+   "lang": "中文",
+   "dur": 6532,
+   "text": [
+    "Claude 交出约 1,700 万行电脑能检查的证明。嘉宾没完全谈拢：有人复跑后仍打问号；也有人说，只知道对、不知道为什么，后面的东西长不出来。",
+    "全长 1 小时 49 分钟，中文，11 月 24 日录的。先听 4:28 到 13:09，再听 1:08:24 到 1:19:19。"
+   ],
+   "url": "https://www.youtube.com/watch?v=q8RMcxsaMeY",
+   "ep": "sv101-e262"
+  },
+  {
+   "id": "sv101-e259-feed",
+   "zone": "播客",
+   "topic": "看懂世界",
+   "pub": "2026-11-22",
+   "add": "2026-12-24",
+   "title": "赚到钱，不等于方法好",
+   "by": "硅谷101播客 E259",
+   "lang": "中文",
+   "dur": 9043,
+   "text": [
+    "两位嘉宾（都在量化公司做过研究）说，成千上万条数据可能都来自同一件事，算不上独立证据；赚了钱也可能只是行情好，要用很长时间去检验。",
+    "全长 2 小时 31 分钟，中文。只听 53:19 到 59:18。节目不是投资建议。"
+   ],
+   "url": "https://www.youtube.com/watch?v=yvV2svDKAEA",
+   "ep": "sv101-e259"
+  }
+ ]
+}

@@ -8,7 +8,7 @@ const ok = (c, m) => { total++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png' };
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, q.url.split('?')[0].replace(/^\/podcast/, '')); if (/[\\/]$/.test(f)) f += 'index.html';
-  if (/app\/today\.json$/.test(f)) f += '.none';
+  if (/app\/(today|feed)\.json$/.test(f)) f += '.none';
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   const b = fs.readFileSync(f), h = { 'content-type': T[path.extname(f)] || 'text/plain', 'accept-ranges': 'bytes' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
   if (!m) { r.writeHead(200, h); return r.end(b); }

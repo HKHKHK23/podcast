@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>信源</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="看视频和听播客分成两条路。先选主题，点哪条就放哪条。">
+<meta name="description" content="图文、视频、播客三个区，往下滑，一批接一批。">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -138,7 +138,7 @@ ul{list-style:none;margin:0;padding:0}
 
 /* 「今天」：像通知一样一张张排着，点对勾就消失 */
 .day{color:var(--mute);font-size:16px;white-space:nowrap}
-#home[data-tab=t].has-toast .pg{padding-top:8px;padding-bottom:66px}
+#home[data-low].has-toast .pg{padding-top:8px;padding-bottom:66px}
 .td{flex:1;display:flex;flex-direction:column;gap:10px}
 .nt1{flex:none;position:relative;border-radius:20px;overflow:hidden;background:var(--sf);border-left:5px solid var(--c)}
 .nt1.on{background:var(--c);color:var(--t)}
@@ -152,6 +152,14 @@ ul{list-style:none;margin:0;padding:0}
 .nt1 p{margin:0;padding:0 20px 4px 15px;font-size:16px;line-height:1.5}
 .nt1 .ta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 6px 15px;font-size:17px;font-weight:700;text-decoration:none}
 .nt1 .ta svg{width:20px;height:20px}
+/* 往下刷：新内容一张接一张，分批的地方一行小字 */
+.fd .wy{color:var(--mute)}
+.fd p+p{padding-top:4px}
+.fd{position:relative;overflow-anchor:none}
+.fd>*{flex:none}
+.sep{margin:0;padding:16px 0;text-align:center;color:var(--mute);font-size:15px}
+.sep.l{padding:10px 0 0;text-align:start}
+.fd .tp{height:118px}
 .fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .fin b{font-size:26px}
 .fin span{color:var(--mute);font-size:15px}
@@ -315,6 +323,8 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 @media(max-height:479px){
   .tps{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
   .tps .tp{flex:none;height:min(118px,calc(50dvh - 66px));min-height:84px;padding-top:12px;padding-bottom:12px;width:calc(50% - 5px)}
+  .tps.fd>*{width:100%}
+  .tps.fd>.tp{width:calc(50% - 5px)}
   .full.ear-full{background:var(--bg)}
   .bar{min-height:calc(44px + env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top))}
   .tabs{padding:2px max(0px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
@@ -331,9 +341,9 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
     <div class="pg" id="pg"></div>
     <div class="mini" id="mini" hidden></div>
     <nav class="tabs" id="tabs" aria-label="切换分类">
-      <button type="button" id="tab-t" data-tab="t" aria-current="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"/></svg><span>今天</span></button>
-      <button type="button" id="tab-v" data-tab="v" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM10.5 9.5v5l4-2.5z"/></svg><span>看视频</span></button>
-      <button type="button" id="tab-p" data-tab="p" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v6H4zM17 14h3v6h-3z"/></svg><span>听播客</span></button>
+      <button type="button" id="tab-t" data-tab="t" aria-current="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"/></svg><span>图文</span></button>
+      <button type="button" id="tab-v" data-tab="v" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM10.5 9.5v5l4-2.5z"/></svg><span>视频</span></button>
+      <button type="button" id="tab-p" data-tab="p" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v6H4zM17 14h3v6h-3z"/></svg><span>播客</span></button>
     </nav>
   </div>
   <div id="full" class="full" hidden></div>
@@ -344,14 +354,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-50.js?r=5.0"></script>
-<script defer src="listen-50.js?r=5.0"></script>
-<script defer src="watch-50.js?r=5.0"></script>
-<script defer src="queue-50.js?r=5.0"></script>
+<script defer src="shell-51.js?r=5.1"></script>
+<script defer src="listen-51.js?r=5.1"></script>
+<script defer src="watch-51.js?r=5.1"></script>
+<script defer src="queue-51.js?r=5.1"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-50.js','listen-50.js','watch-50.js','queue-50.js'];
+  var qs=q?'?'+q:'',FS=['shell-51.js','listen-51.js','watch-51.js','queue-51.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -359,7 +369,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-50.js'&&typeof App==='object')||(f==='listen-50.js'&&typeof App==='object'&&App.ep)||(f==='watch-50.js'&&typeof App==='object'&&App.vid)||(f==='queue-50.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-51.js'&&typeof App==='object')||(f==='listen-51.js'&&typeof App==='object'&&App.ep)||(f==='watch-51.js'&&typeof App==='object'&&App.vid)||(f==='queue-51.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

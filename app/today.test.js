@@ -1,4 +1,4 @@
-// 「今天」页：点掉、撤回、历史、换天、断网、过期、条数、长标题、升级。用法：NODE_PATH=$(npm root -g) node app/today.test.js （SHOTS=截图目录）
+// 总开关 FEED 关掉后的「今天」页（5.0 的样子）：点掉、撤回、历史、换天、断网、过期、条数、长标题、升级。用法：NODE_PATH=$(npm root -g) node app/today.test.js （SHOTS=截图目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = process.env.SHOTS || path.join(require('os').tmpdir(), 'today-shots'); fs.mkdirSync(OUT, { recursive: true });
@@ -12,6 +12,7 @@ let today = null;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(ROOT, u);
   if (/today\.json$/.test(u)) { if (!today) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T['.json'] }); return r.end(typeof today === 'string' ? today : JSON.stringify(today)); }
+  if (/queue-51\.js$/.test(u)) { r.writeHead(200, { 'content-type': T['.js'], 'cache-control': 'no-store' }); return r.end(fs.readFileSync(f, 'utf8').replace('FEED = TODAY && true', 'FEED = false')); }
   if (/picks2\.json$/.test(u)) f = path.join(__dirname, 'test-picks.json');
   if (/[\\/]$/.test(f)) f += 'index.html';
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
