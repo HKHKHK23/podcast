@@ -589,7 +589,7 @@
       for (const [k, t] of Object.entries(z)) if (+t > 0 && !(a[k] <= +t)) a[k] = +t;
       wr('today-open', a);
       const s = seen(), got = o.seen && typeof o.seen === 'object' ? o.seen : {};
-      for (const [k, v] of Object.entries(got)) if (v && +v.at > 0 && (!s[k] || (s[k].lapsed && !v.lapsed))) s[k] = { ...v, id: k };
+      for (const [k, v] of Object.entries(got)) if (v && +v.at > 0 && (!s[k] || (s[k].lapsed && (!v.lapsed || (v.past && !s[k].past))))) s[k] = { ...v, id: k };
       keep(s);
       if (FEED) again(true);
     }
@@ -625,9 +625,20 @@
     const t = sheetOf(), s = seen(), now = new Set(d.items.map(x => x.id));
     const rest = t ? t.items.filter(x => !s[x.id] && !now.has(x.id) && fits(x)) : [];
     if (rest.length) { for (const x of rest) s[x.id] = { ...x, at: Date.parse(t.date + 'T12:00:00Z'), lapsed: true }; keep(s); }
-    /* 正在看就先不动，下次回来再换上新的；还没碰过屏幕，或这一区已经空了，马上换 */
     if (!touched) { if (!was || was.date !== d.date) pos = {}; ses = null; }
-    else if (ses) for (const z of ZONES) if (!cardsOf(z).length) delete ses[z];
+    else if (ses) for (const t of 'tvp') join(ZONE[t], t === tab);
+  }
+  /* 新内容比手指晚到：没在看的区、还停在最上面的，直接换成新的；已经滑开的，正看着的不动，新的接在已经排出来的后面 */
+  function join(zone, here) {
+    const o = ses[zone];
+    if (!o) return;
+    const have = new Set(o.g.flat().map(x => x.id)), l = left(zone).filter(x => !have.has(x.id));
+    if (!l.length) return;
+    const box = here && !topic && pgEl.querySelector('.fd');
+    if (!box || !($('home').hidden ? pos[zone] : box.scrollTop > 2)) { delete ses[zone]; delete pos[zone]; return; }
+    const add = [];
+    for (let i = 0; i < l.length; i += SIZE[zone]) add.push(l.slice(i, i + SIZE[zone]));
+    o.g.splice(o.reach, 0, ...add);
   }
   function groups(zone) {
     ses ||= {};

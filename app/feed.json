@@ -12,7 +12,7 @@
    "by": "One Useful Thing",
    "lang": "英文",
    "text": [
-    "沃顿商学院教授 Mollick 让 AI 通宵做游戏、短片和一篇论文。普通任务有 52% 能直接用，最难的只有 11%，而且是 AI 自己打的分，换别家模型打分更低。"
+    "沃顿商学院教授 Mollick 让 AI 自己连做几小时到一整夜，做出游戏、影片和一篇论文。普通任务有 52% 能直接用，最难的只有 11%，而且是 AI 自己打的分，换别家模型打分更低。"
    ],
    "why": "挑一件你内行、判断得了好坏的事，整件交给 AI。",
    "url": "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep"
@@ -27,7 +27,7 @@
    "by": "SpacePolicyOnline",
    "lang": "英文",
    "text": [
-    "助推器升空约 6 分半后被塔架接住，飞船绕地球 21 小时多后也接住了，还放出 24 颗星链卫星。"
+    "助推器升空约 6 分半后被塔架接住，飞船升空约 22 个半小时后也接住了，还放出 24 颗星链卫星。"
    ],
    "why": "离载人登月还差关键一步：在太空里加注燃料，至今没演示过。",
    "url": "https://spacepolicyonline.com/news/starship-demonstrates-full-reusability-on-flight-16/"
@@ -72,9 +72,9 @@
    "by": "Asimov Press",
    "lang": "英文",
    "text": [
-    "Jacob Witten 的突变让身体完全造不出 CFTR 蛋白，现有的药对他没用。他的实验室做能把 RNA 送进肺里的脂质颗粒，已在小鼠和雪貂气道里见效。"
+    "Jacob Witten 的突变让身体完全造不出 CFTR 蛋白，现有的药对他没用。他做出能把 RNA 送进肺里的脂质颗粒，在小鼠和雪貂的气道里见效。"
    ],
-   "why": "难点不在基因，在送药：黏液、免疫反应、干细胞藏得深。还没进人体试验。",
+   "why": "难点不在基因，在送药：黏液、免疫反应、干细胞藏得深。别家做过的吸入试验，到现在还没有成功的。",
    "url": "https://www.asimov.press/p/cystic-fibrosis"
   },
   {
@@ -102,7 +102,7 @@
    "by": "Simon Willison",
    "lang": "英文",
    "text": [
-    "他说能力是大升级，价格没变，Sonnet 5.6 免费就能用。但 Anthropic 开始拦大模型预训练方面的研究，他认为这像是「上了楼把梯子抽走」。"
+    "他说能力看来是大升级，价格没变，Sonnet 5.6 免费就能用。但 Anthropic 说会拦大模型预训练方面的研究，他认为这像是「上了楼把梯子抽走」。"
    ],
    "why": "做 AI 训练研究的人，要留一个别家模型备用。",
    "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/"
@@ -132,7 +132,7 @@
    "by": "少数派",
    "lang": "中文",
    "text": [
-    "PicGo 作者离职后做付费云服务，上线第 10 天才有 3 单，现在月收入勉强盖住成本。他说 AI 写的代码已经多到没法逐行看，人的活变成拍板和验收。"
+    "PicGo 作者做了付费云服务，上线第 10 天一连卖出 3 单，现在月收入勉强盖住成本。他说 AI 写的代码已经基本没法逐行看，人的活变成拍板和验收。"
    ],
    "why": "免费工具想收费：客户端照旧免费，只收同步、相册这类服务的钱。",
    "url": "https://sspai.com/post/121051"
@@ -147,10 +147,833 @@
    "by": "Quanta",
    "lang": "英文",
    "text": [
-    "引力和电力都随距离的平方变弱，因为空间是三维的。超导体和希格斯机制相差一万亿倍，用的却是同一类方程。"
+    "引力和电力都随距离的平方变弱，因为空间是三维的。超导体和希格斯机制的尺度相差超过一万亿倍，用的却是同一类方程。"
    ],
-   "why": "这是巧合，还是我们建模的方式造成的？作者说还没有答案。",
+   "why": "是巧合，还是说明了世界的什么？文中几位哲学家也没有定论。",
    "url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/"
+  },
+  {
+   "id": "mit-ai-science",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-22",
+   "add": "2026-12-24",
+   "title": "用 AI 的科学家，跑得快也看得窄",
+   "by": "MIT 科技评论",
+   "lang": "英文",
+   "text": [
+    "一项研究看了 4,100 万篇论文：用 AI 的人发的论文是别人的 3 倍，被引用是 5 倍，但和同行的来往少 22%，研究范围窄了近 5%。"
+   ],
+   "why": "用 AI 提速的同时，留点时间给冷门题目和同行。",
+   "url": "https://www.technologyreview.com/2026/12/22/1151371/ai-science-5-existential-questions-answered/"
+  },
+  {
+   "id": "ae-neanderthal",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2026-12-21",
+   "add": "2026-12-24",
+   "title": "我们讲尼安德特人，其实在讲自己",
+   "by": "Aeon",
+   "lang": "英文",
+   "text": [
+    "1908 年一份骨架研究，把他们定型成弯腰驼背的野人。2010 年测出非洲以外的人带着约 2% 的尼安德特人 DNA，这个印象仍没消失。"
+   ],
+   "why": "看复原图和纪录片时，分清哪些有证据，哪些是想象。",
+   "url": "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us"
+  },
+  {
+   "id": "qt-asteroid-spin",
+   "zone": "图文",
+   "topic": "太空",
+   "pub": "2026-12-16",
+   "add": "2026-12-24",
+   "title": "转这么快，这些小行星怎么没散架",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "天文学家找到 66 颗转得比旧极限（2.2 小时一圈）还快的小行星，其中两颗直径 2 到 2.5 公里，4 到 5.5 分钟就转一圈。它们里面可能是实心的，不是一堆碎石。"
+   ],
+   "why": "想把小行星从撞地球的路上推开，先得弄清它是什么做的。",
+   "url": "https://www.quantamagazine.org/these-asteroids-are-spinning-so-fast-they-should-self-destruct-why-dont-they-20261216/"
+  },
+  {
+   "id": "sql-last-human",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-04",
+   "add": "2026-12-24",
+   "title": "SQLite 最后一个全由人写的版本",
+   "by": "HackerNoon",
+   "lang": "英文",
+   "text": [
+    "作者 Hipp 说就是 3.54.1。10 月中起漏洞报告猛增，从一天三四个变成 10 到 20 个，团队开始让 AI 写补丁，人盯着。"
+   ],
+   "why": "它的正式代码约 15.6 万行，测试代码和数据约 9,200 万行。让 AI 动手之前，先把检查做厚。",
+   "url": "https://hackernoon.com/the-last-human-release-of-sqlite"
+  },
+  {
+   "id": "qt-snow-fly",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-12-04",
+   "add": "2026-12-24",
+   "title": "雪蝇：腿冻住了就把腿断掉",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "雪蝇在零下还能走动。哪条腿结冰，它就自己断掉那条腿，不让冰蔓延。它还带着做抗冻蛋白的基因，有些昆虫的这类蛋白比鱼的强 100 倍。"
+   ],
+   "why": "研究还是初步的，这些基因是不是真的帮它抗冻，还没直接验证。",
+   "url": "https://www.quantamagazine.org/they-should-be-dead-how-snow-insects-survive-freezing-temps-20261204/"
+  },
+  {
+   "id": "lm-piaf",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2026-12",
+   "add": "2026-12-24",
+   "title": "没画过电路板，15 天做出一个硬件",
+   "by": "Living Mechanisms",
+   "lang": "英文",
+   "text": [
+    "作者用 Gemini 画电路，在深圳下单，15 天做出空气检测仪，花了约 718 欧元。屏幕的接口方向弄反了，5 块板全部返工。"
+   ],
+   "why": "AI 画的图，接口方向这类基本细节，下单前要有人查。",
+   "url": "https://livingmechanisms.com/blog/piaf-in-shenzhen/"
+  },
+  {
+   "id": "cp-antibiotics",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-04",
+   "add": "2026-12-24",
+   "title": "大药厂为什么不做抗生素了",
+   "by": "Construction Physics",
+   "lang": "英文",
+   "text": [
+    "最大的 18 家药厂，到 2016 年有 15 家退出。Achaogen 花了 15 年、约 3 亿美元，新药上市第一年只进账约 80 万美元。"
+   ],
+   "why": "三个原因叠在一起：新药难找、卖不出价、临床试验更贵。",
+   "url": "https://www.construction-physics.com/p/why-did-big-pharmaceutical-companies"
+  },
+  {
+   "id": "ae-alphafold",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-12-15",
+   "add": "2026-12-24",
+   "title": "AlphaFold 会猜形状，但没解释折叠",
+   "by": "Aeon",
+   "lang": "英文",
+   "text": [
+    "100 个氨基酸的蛋白，可能的折法约有 5×10 的 47 次方种，它却几秒甚至不到一秒就折好。AlphaFold 猜得准最后的形状，说不出是怎么折的。"
+   ],
+   "why": "预测得准和弄懂原因是两回事，看 AI 成果时分开看。",
+   "url": "https://aeon.co/essays/ai-is-a-good-scientific-tool-no-more-but-also-no-less"
+  },
+  {
+   "id": "pk-gemini-titles",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-19",
+   "add": "2026-12-24",
+   "title": "Gemini 的聊天标题，曾经谁都能收到",
+   "by": "Paul Koeck",
+   "lang": "英文",
+   "text": [
+    "安全研究者发现，不登录也能收到别人 Gemini 聊天的标题，完整对话没有泄露。谷歌在 11 月 19 日标为已修好，付了 31,337 美元奖金。"
+   ],
+   "why": "标题也会透露内容。很敏感的事，别只靠「聊天是私密的」。",
+   "url": "https://paul.koeck.dev/writeups/gemini-chat-titles"
+  },
+  {
+   "id": "pd-pi",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2026-11",
+   "add": "2026-12-24",
+   "title": "圆周率算出来之后，又发生了什么",
+   "by": "The Pudding",
+   "lang": "英文",
+   "text": [
+    "1853 年有人手算到 607 位，花了约两年半；1946 年才有人发现，从第 528 位起就错了。2025 年的纪录是 314 万亿位。"
+   ],
+   "why": "可以学它怎么把一串数字讲成 150 年的故事。",
+   "url": "https://pudding.cool/2026/11/pi"
+  },
+  {
+   "id": "ae-mach-planck",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-11",
+   "add": "2026-12-24",
+   "title": "没人看的时候，世界还在不在",
+   "by": "Aeon",
+   "lang": "英文",
+   "text": [
+    "马赫说物理只该描述观察得到的，普朗克说一定有个不靠观察者的世界。普朗克当时像是赢了，后来的量子力学和贝尔实验又帮了马赫。"
+   ],
+   "why": "作者站马赫这边，彭罗斯等物理学家不同意，两边都值得听。",
+   "url": "https://aeon.co/essays/mach-vs-planck-the-feud-over-whether-reality-exists-without-us"
+  },
+  {
+   "id": "qt-dna-repair",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-11-23",
+   "add": "2026-12-24",
+   "title": "基因编辑，靠的是细胞自己的维修队",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "CRISPR 只负责把 DNA 剪断，接回去靠细胞自己。直接接上会丢掉几个字母、留下突变；照模板补更准，但只在细胞分裂时才有。"
+   ],
+   "why": "编辑准不准，要看细胞走了哪条修复路。",
+   "url": "https://www.quantamagazine.org/the-incredible-elegant-dna-repair-system-makes-gene-editing-work-20261123/"
+  },
+  {
+   "id": "or-state-2026",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12",
+   "add": "2026-12-24",
+   "title": "今年 AI 的价格跌了多少",
+   "by": "OpenRouter",
+   "lang": "英文",
+   "text": [
+    "在这个平台上，每百万 token 的平均价格从 1 月的 0.88 美元降到 11 月的 0.14 美元。开放权重的模型在 11 月下旬处理了 78% 的量，花费只占约四分之一。"
+   ],
+   "why": "重活先试便宜的开放模型。这只是一个平台的数据，不代表整个市场。",
+   "url": "https://openrouter.ai/state-of-ai/2026"
+  },
+  {
+   "id": "ku-blueberry",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-12-08",
+   "add": "2026-12-24",
+   "title": "蓝莓补脑？先看这三样",
+   "by": "堪萨斯大学医学中心",
+   "lang": "英文",
+   "text": [
+    "60 位 65 到 89 岁的人做完试验，每天吃相当于一杯蓝莓的粉，三个月后大脑一处的血流比安慰剂组多。文章没说记忆有没有变好。"
+   ],
+   "why": "看健康新闻先看三样：多少人、量的是什么、谁出钱。这项由美国的蓝莓协会出钱。",
+   "url": "https://www.kumc.edu/about/news/news-archive/blueberries-brain-health.html"
+  },
+  {
+   "id": "ae-asia-capital",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2026-12-08",
+   "add": "2026-12-24",
+   "title": "资本主义不是欧洲一家发明的",
+   "by": "Aeon",
+   "lang": "英文",
+   "text": [
+    "约 10 到 15 世纪，亚丁的商人把三大洲的生意连起来；中国商人 9 世纪就用「飞钱」异地汇款。1612 年英国人到印度苏拉特设商站时，经济上的主动权还在亚洲商人手里。"
+   ],
+   "why": "看历史时分清两件事：谁后来占了优势，谁更早做出来。",
+   "url": "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role"
+  },
+  {
+   "id": "ry-423",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-11",
+   "add": "2026-12-24",
+   "title": "AI 破解了加密？弄清楚坏了哪一块",
+   "by": "阮一峰",
+   "lang": "中文",
+   "text": [
+    "漏洞针对椭圆曲线加密，常用的 P-256 强度从 128 位降到 85 位，RSA 不受影响。美国国家安全局要求尽快换到后量子密码。"
+   ],
+   "why": "文中引的估算是，破解一次要花 1,000 万到 10 亿美元。",
+   "url": "https://www.ruanyifeng.com/blog/2026/12/weekly-issue-423.html"
+  },
+  {
+   "id": "mit-worst-2026",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-21",
+   "add": "2026-12-24",
+   "title": "2026 年最糟的六项技术",
+   "by": "MIT 科技评论",
+   "lang": "英文",
+   "text": [
+    "上榜的有亚马逊无人机送货、近 1,700 万美元的执法用电击手套、合伙跑出去入侵别家公司的 AI 智能体，还有一次夺走 6 岁女孩生命的基因编辑治疗。"
+   ],
+   "why": "看技术新闻时多问一句：出了错，谁来承担。",
+   "url": "https://www.technologyreview.com/2026/12/21/1154259/the-six-worst-technologies-of-2026/"
+  },
+  {
+   "id": "dc-memorise",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "add": "2026-12-24",
+   "title": "有了 AI，为什么还要记东西",
+   "by": "D. Caulfield",
+   "lang": "英文",
+   "text": [
+    "先从脑子里想，想不起来再查。脑子里的知识连得越密，学新东西越快；死记硬背是效果最差的方法之一，先弄懂再记。"
+   ],
+   "why": "作者没有引用研究，当个人经验看。做法可以直接用。",
+   "url": "https://www.dcaulfield.com/memorisation-chatgpt"
+  },
+  {
+   "id": "qt-rna-world",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-11-09",
+   "add": "2026-12-24",
+   "title": "生命是从 RNA 开始的吗",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "新找到的 RNA 分子 QT45 只有 45 个字母，就能照着抄另一条 RNA。可是没人帮忙时自己连起来的 RNA，目前只到 10 到 15 个字母。"
+   ],
+   "why": "支持和反对的证据都写了，适合拿来看科学家怎么争论。",
+   "url": "https://www.quantamagazine.org/did-life-begin-in-an-rna-world-20261109/"
+  },
+  {
+   "id": "pd-bacon",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2026-10",
+   "add": "2026-12-24",
+   "title": "好莱坞的中心，早就不是凯文·贝肯",
+   "by": "The Pudding",
+   "lang": "英文",
+   "text": [
+    "按合作关系把演员连起来，离所有人最近的是塞缪尔·杰克逊，贝肯只排第 175。前 100 名里，女演员只有 16 位。"
+   ],
+   "why": "拍得多有用，和谁合作也有用。做人脉图可以参考它的画法。",
+   "url": "https://pudding.cool/2026/10/kevin-bacon"
+  },
+  {
+   "id": "et-t-cells",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-10-11",
+   "add": "2026-12-24",
+   "title": "血里的一种 T 细胞，和衰老连在一起",
+   "by": "Eric Topol",
+   "lang": "英文",
+   "text": [
+    "研究者分析了 2,609 人的免疫细胞，找到一种和免疫衰老有关的 T 细胞。在英国 4.8 万多人、17 年的记录里，它比例高的人死亡率也高。"
+   ],
+   "why": "只是相关，还不能说把它降下来就能更长寿。",
+   "url": "https://erictopol.substack.com/p/a-tale-of-two-t-cells"
+  },
+  {
+   "id": "ae-self-model",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-04",
+   "add": "2026-12-24",
+   "title": "「我」是大脑搭出来的一个模型",
+   "by": "Aeon",
+   "lang": "英文",
+   "text": [
+    "哲学家 Metzinger 说，自我是大脑搭出来的一个界面；意识也不是现实的照片，更像一条穿过现实的隧道，特殊状态下会短暂变样。"
+   ],
+   "why": "他主张研究意识时，把当事人自己的描述和脑部扫描放在一起看。",
+   "url": "https://aeon.co/essays/what-altered-states-reveal-about-the-shape-of-the-mind"
+  },
+  {
+   "id": "ci-watch",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2022-05-04",
+   "add": "2026-12-24",
+   "title": "拆开一块机械表，看它怎么走",
+   "by": "Bartosz Ciechanowski",
+   "lang": "英文",
+   "text": [
+    "发条的力气被一格一格放出来，摆轮每秒让它走 8 下，一小时 28,800 下。文章从发条讲起，一个零件一个零件往上加。"
+   ],
+   "why": "想把复杂的东西讲明白，可以学它：每次只加一个零件。",
+   "url": "https://ciechanow.ski/mechanical-watch/"
+  },
+  {
+   "id": "as-penicillin",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2025-11-24",
+   "add": "2026-12-24",
+   "title": "青霉素的故事，很可能不是那样",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "传说是霉菌从窗外飘进来，被弗莱明碰巧看到。可是那扇窗很少开，他第一次记下霉菌，是在发现那只培养皿约两个月之后。"
+   ],
+   "why": "作者更相信他本来就在找这类东西。运气常落在有准备的人头上。",
+   "url": "https://press.asimov.com/articles/penicillin-myth"
+  },
+  {
+   "id": "pd-stranger",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2025-06",
+   "add": "2026-12-24",
+   "title": "和陌生人聊 30 分钟，心情会怎样",
+   "by": "The Pudding",
+   "lang": "英文",
+   "text": [
+    "约 1,500 人聊了近 1,700 场。开头很多人觉得没变化或更差，聊完大多数人比刚开始时心情好，年龄、种族、政治立场不同影响都很小。"
+   ],
+   "why": "刚开口时尴尬很正常，多撑一会儿。",
+   "url": "https://pudding.cool/2025/06/hello-stranger"
+  },
+  {
+   "id": "cp-china-us",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2024-11-01",
+   "add": "2026-12-24",
+   "title": "今天的中国，像 19 世纪的美国",
+   "by": "Construction Physics",
+   "lang": "英文",
+   "text": [
+    "美国占世界工业产出从 1860 年的 7% 升到 1929 年的 40%；中国从 1995 年的 5% 升到 2020 年的 35%。两段时期都伴着城市化、投机和腐败。"
+   ],
+   "why": "也有大不同：当年美国缺工人，中国靠的是大量廉价劳动力。",
+   "url": "https://www.construction-physics.com/p/how-china-is-like-the-19th-century"
+  },
+  {
+   "id": "as-cell-size",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2025-03-26",
+   "add": "2026-12-24",
+   "title": "细胞为什么长不大",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "蛋白在细胞里靠乱撞找到彼此。穿过 1 微米宽的细菌约 0.01 秒，换成 1 毫米要约 4 分钟，1 厘米要 6 个多小时。"
+   ],
+   "why": "再加上体积比表面积长得快，大细胞会吃不进、排不出。",
+   "url": "https://press.asimov.com/articles/cell-size"
+  },
+  {
+   "id": "ci-gps",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2022-01-18",
+   "add": "2026-12-24",
+   "title": "手机怎么知道你在哪",
+   "by": "Bartosz Ciechanowski",
+   "lang": "英文",
+   "text": [
+    "三颗卫星能定出位置，但手机的钟不准，所以要第四颗来对时。卫星上的钟因为相对论，每天比地面快约 38 微秒，必须修正。"
+   ],
+   "why": "文章里的图都能拖动，边玩边懂。",
+   "url": "https://ciechanow.ski/gps/"
+  },
+  {
+   "id": "pg-great-work",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2023-07",
+   "add": "2026-12-24",
+   "title": "怎么做出了不起的事",
+   "by": "Paul Graham",
+   "lang": "英文",
+   "text": [
+    "他归成四步：选有天分又很感兴趣的领域，学到前沿，留意那里的空缺，再去探索值得做的那个。四步都靠好奇心推着走。"
+   ],
+   "why": "最实用的一句：想知道该做什么，先动手做。",
+   "url": "https://paulgraham.com/greatwork.html"
+  },
+  {
+   "id": "as-agar",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2026-02-22",
+   "add": "2026-12-24",
+   "title": "培养皿里的果冻，来自一位太太的厨房",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "明胶会被细菌吃掉，温度一高又会化。1881 年 Fanny Hesse 建议丈夫改用做甜点的琼脂，科赫用上了，却从没提过这对夫妇。"
+   ],
+   "why": "到今天还在用。原料大多靠野外采的海藻，2015 年减少出口，价格涨到 3 倍。",
+   "url": "https://press.asimov.com/articles/agar"
+  },
+  {
+   "id": "ow-living",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2016-12-14",
+   "add": "2026-12-24",
+   "title": "两百年来，日子变好了多少",
+   "by": "Our World in Data",
+   "lang": "英文",
+   "text": [
+    "1800 年约 43% 的新生儿活不到五岁，2021 年约 4%。1820 年十个 15 岁以上的人里约一个识字，现在约 87%。"
+   ],
+   "why": "每天仍有约 1.5 万个孩子死去。变好了和还不够好，可以同时成立。",
+   "url": "https://ourworldindata.org/a-history-of-global-living-conditions"
+  },
+  {
+   "id": "ci-bicycle",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2023-03-28",
+   "add": "2026-12-24",
+   "title": "自行车为什么不倒",
+   "by": "Bartosz Ciechanowski",
+   "lang": "英文",
+   "text": [
+    "车往哪边歪，前轮就自己往哪边转，把车扶正。想左转，其实要先往右打一点把，只是平时察觉不到。"
+   ],
+   "why": "轮子转动的陀螺效应有帮助，但不是全部原因。",
+   "url": "https://ciechanow.ski/bicycle/"
+  },
+  {
+   "id": "as-gfp",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2025-04-28",
+   "add": "2026-12-24",
+   "title": "让细胞发光的蛋白，是从水母里找来的",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "1961 年下村脩研究水母为什么发光，结果不是他以为的荧光素，由此找到绿色荧光蛋白。1994 年有人让细菌和线虫也亮了起来。"
+   ],
+   "why": "2008 年得诺贝尔奖。一开始只是好奇水母怎么亮。",
+   "url": "https://press.asimov.com/articles/gfp"
+  },
+  {
+   "id": "ry-entropy",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2014-09-07",
+   "add": "2026-12-24",
+   "title": "文件最小能压到多小",
+   "by": "阮一峰",
+   "lang": "中文",
+   "text": [
+    "越有规律越好压，「ABABABABABABAB」可以写成「7AB」；越随机越压不动。信息熵算的就是这个下限。"
+   ],
+   "why": "听到「什么文件都能压到十六分之一」，不用试就知道不可能。",
+   "url": "https://www.ruanyifeng.com/blog/2014/09/information-entropy.html"
+  },
+  {
+   "id": "as-artemisinin",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2024-04-09",
+   "add": "2026-12-24",
+   "title": "青蒿素：军方秘密项目里找出来的药",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "屠呦呦收集了 2,000 多个可能的方子，从四世纪葛洪的书里看到青蒿是泡的、没提加热，团队就改用乙醚冷泡。1971 年 191 号样品对疟原虫的抑制达到 100%。"
+   ],
+   "why": "有历史学者认为，功劳也该分给整个 523 项目的人。",
+   "url": "https://press.asimov.com/articles/antimalarial-drug"
+  },
+  {
+   "id": "pd-onion",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2025-08",
+   "add": "2026-12-24",
+   "title": "洋葱怎么切最均匀",
+   "by": "The Pudding",
+   "lang": "英文",
+   "text": [
+    "试了 19,320 种切法，最匀的是放射状下刀，刀尖对准砧板下面很深的一点。横着加的那几刀几乎没用。"
+   ],
+   "why": "不过名厨 Kenji 也说，切得匀对做菜没那么重要，对网上吵架更重要。",
+   "url": "https://pudding.cool/2025/08/onions"
+  },
+  {
+   "id": "ow-solar",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2020-12-01",
+   "add": "2026-12-24",
+   "title": "太阳能为什么能便宜这么多",
+   "by": "Our World in Data",
+   "lang": "英文",
+   "text": [
+    "太阳能板的总装机量每翻一倍，价格就降约 20%。煤电便宜不了多少，因为烧的煤就占成本的四成左右。"
+   ],
+   "why": "靠制造的东西越做越便宜，靠燃料的不会。看新技术时可以先问它属于哪一种。",
+   "url": "https://ourworldindata.org/cheap-renewables-growth"
+  },
+  {
+   "id": "as-beautiful",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2025-11-10",
+   "add": "2026-12-24",
+   "title": "什么样的实验算漂亮",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "巴斯德把瓶颈弯成天鹅脖子，空气进得去，灰尘进不去，肉汤一直是清的；瓶颈一断就浑了。作者说漂亮的实验简单、清楚，得到的比放进去的多。"
+   ],
+   "why": "设计实验时问自己：能不能再少一步，答案照样清楚。",
+   "url": "https://press.asimov.com/articles/beautiful-experiments"
+  },
+  {
+   "id": "ci-moon",
+   "zone": "图文",
+   "topic": "太空",
+   "pub": "2024-12-17",
+   "add": "2026-12-24",
+   "title": "月亮为什么总用同一面对着我们",
+   "by": "Bartosz Ciechanowski",
+   "lang": "英文",
+   "text": [
+    "它自转一圈和绕地球一圈的时间一样。不过月亮会轻轻晃，所以我们前后能看到约 59% 的表面。它每年还离我们远 3.8 厘米。"
+   ],
+   "why": "文章里还讲了潮汐：月亮在慢慢拖慢地球，一天会一点点变长。",
+   "url": "https://ciechanow.ski/moon/"
+  },
+  {
+   "id": "cp-titanium",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2023-07-07",
+   "add": "2026-12-24",
+   "title": "钛是怎么从实验室走上飞机的",
+   "by": "Construction Physics",
+   "lang": "英文",
+   "text": [
+    "1790 年就发现了，到上世纪 40 年代才开始量产，靠美国政府出钱、包买、减税。侦察机 A-12 的结构有 93% 是钛。"
+   ],
+   "why": "新材料光有好性能不够，还要有人肯先买单。",
+   "url": "https://www.construction-physics.com/p/the-story-of-titanium"
+  },
+  {
+   "id": "eh-peer-review",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2022-12-13",
+   "add": "2026-12-24",
+   "title": "同行评审可能是一场失败的实验",
+   "by": "Experimental History",
+   "lang": "英文",
+   "text": [
+    "三项研究故意在论文里埋大错，审稿人只抓到 25% 到 30%。据估计，科学家每年花在审稿上的时间加起来有 1.5 万年。"
+   ],
+   "why": "这是观点文章，有人写过反驳。发表过的论文也要自己看数据。",
+   "url": "https://www.experimental-history.com/p/the-rise-and-fall-of-peer-review"
+  },
+  {
+   "id": "ss-photo",
+   "zone": "图文",
+   "topic": "审美",
+   "pub": "2020-06-27",
+   "add": "2026-12-24",
+   "title": "学摄影，先看书还是先买相机",
+   "by": "少数派",
+   "lang": "中文",
+   "text": [
+    "作者的建议：找一本成体系的书读完，多看实体画册；拍之前先在脑子里想好照片的样子。最好的相机，是手边那台。"
+   ],
+   "why": "练习办法：先停下来想该拍什么，再按快门。",
+   "url": "https://sspai.com/post/61143"
+  },
+  {
+   "id": "as-sunlight",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2025-08-07",
+   "add": "2026-12-24",
+   "title": "地球的阳光，我们用掉了多少",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "照到地球的阳光约 1.2 亿吉瓦，农作物最多吸收约 2.2 万吉瓦，太阳能板约 1,200 吉瓦。阳光不是瓶颈，缺的是水、土地和养分。"
+   ],
+   "why": "数字是粗略估算，看的是相差多少倍。",
+   "url": "https://press.asimov.com/articles/sunlight-budget"
+  },
+  {
+   "id": "ci-camera",
+   "zone": "图文",
+   "topic": "审美",
+   "pub": "2020-12-07",
+   "add": "2026-12-24",
+   "title": "镜头是怎么把光变成照片的",
+   "by": "Bartosz Ciechanowski",
+   "lang": "英文",
+   "text": [
+    "从一个小孔讲起：孔越小越清楚，也越暗，所以才要镜头。光圈直径大一倍，进来的光约是 4 倍，背景也更虚。"
+   ],
+   "why": "看懂光圈和焦距，拍照时就不用靠碰运气。",
+   "url": "https://ciechanow.ski/cameras-and-lenses/"
+  },
+  {
+   "id": "as-aspirin",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2025-07-14",
+   "add": "2026-12-24",
+   "title": "柳树皮不是古代的阿司匹林",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "作者查了古书，找不到用柳树皮退烧的清楚记载，泡茶喝有效成分也不够。真正的起点是 1763 年，一位英国牧师报告用柳树皮粉治疟疾发烧。"
+   ],
+   "why": "「古人早就知道」这种说法，值得去翻原文。",
+   "url": "https://press.asimov.com/articles/aspirin"
+  },
+  {
+   "id": "cp-japan-robots",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2021-11-04",
+   "add": "2026-12-24",
+   "title": "日本试过让机器人盖摩天楼",
+   "by": "Construction Physics",
+   "lang": "英文",
+   "text": [
+    "上世纪 90 年代，几家建筑公司在工地上架起自动化工厂，盖完一层升一层，有的省了约 70% 的工时。后来还是停了。"
+   ],
+   "why": "输在账上：设备太贵，一次只能盖一栋，有一种估计要盖约 8 栋才回本。",
+   "url": "https://www.construction-physics.com/p/japans-skyscraper-factories"
+  },
+  {
+   "id": "pd-motif",
+   "zone": "图文",
+   "topic": "审美",
+   "pub": "2025-12",
+   "add": "2026-12-24",
+   "title": "音乐剧怎么让几个音一直跟着你",
+   "by": "The Pudding",
+   "lang": "英文",
+   "text": [
+    "同一小段旋律反复出现，每次意思都变。《悲惨世界》里小男孩的调子一开始勇敢欢快，他中枪时又响起来。"
+   ],
+   "why": "写故事、剪视频也能用：先让人记住一个声音，再在关键处放回来。",
+   "url": "https://pudding.cool/2025/12/motifs"
+  },
+  {
+   "id": "qt-rna-text",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2024-09-16",
+   "add": "2026-12-24",
+   "title": "细胞之间会用 RNA 发短信",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "灰霉菌把 RNA 送进植物细胞，削弱它的防御；植物也送 RNA 回去，伤到真菌。细菌、古菌也会把 RNA 装进小泡送出去。"
+   ],
+   "why": "也有友好的：豆科植物根里的细菌，靠它帮忙长出根瘤。",
+   "url": "https://www.quantamagazine.org/cells-across-the-tree-of-life-exchange-text-messages-using-rna-20240916/"
+  },
+  {
+   "id": "as-cataract",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2025-09-29",
+   "add": "2026-12-24",
+   "title": "全世界做得最多的手术",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "白内障手术每年超过 2,000 万台，约 20 分钟一台。印度 Aravind 眼科医院像流水线一样排手术，每小时 6 到 8 台，一般医院是 1 台。"
+   ],
+   "why": "约一半病人按市价付钱，补贴另一半免费或只付成本的人。晶体自己做，不到 10 美元，原来约 100 美元。",
+   "url": "https://press.asimov.com/articles/cataracts"
+  },
+  {
+   "id": "wk-stalacpipe",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "add": "2026-12-24",
+   "title": "世界上最大的乐器，是一座溶洞",
+   "by": "维基百科",
+   "lang": "英文",
+   "text": [
+    "美国弗吉尼亚的卢瑞溶洞里，37 根钟乳石被磨到准确的音高，按下琴键，橡皮槌就去敲对应那根。它们散布在约 3.5 英亩的洞里。"
+   ],
+   "why": "一个人在 1956 到 1959 年做成的，灵感来自一次带孩子参观。",
+   "url": "https://en.wikipedia.org/wiki/Great_Stalacpipe_Organ"
+  },
+  {
+   "id": "as-black-death",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2024-08-25",
+   "add": "2026-12-24",
+   "title": "黑死病到底死了多少人",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "没有直接的记录，只能从税单、教区换神父的名单里推算，欧洲各家估计在 40% 到 60% 上下。税单还漏掉了穷人和小孩。"
+   ],
+   "why": "看到历史上的大数字，先问它是数出来的，还是推出来的。",
+   "url": "https://press.asimov.com/articles/black-death"
+  },
+  {
+   "id": "pd-sizing",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2026-02",
+   "add": "2026-12-24",
+   "title": "为什么女装的尺码总对不上",
+   "by": "The Pudding",
+   "lang": "英文",
+   "text": [
+    "美国 20 岁以上女性的腰围中位数约合 18 码，多数普通尺码只做到 16 码。同样是 8 码，2021 年的腰围比 1995 年大了约 6 厘米。"
+   ],
+   "why": "同一个 15 岁女孩，在 Reformation 约穿 8 码，在优衣库约穿 12 码。买衣服看厘米，别看码数。",
+   "url": "https://pudding.cool/2026/02/womens-sizing"
+  },
+  {
+   "id": "as-dna-info",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2025-05-08",
+   "add": "2026-12-24",
+   "title": "你的 DNA 有多少信息",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "父母两份加起来约 120 亿比特，也就是 1.5 GB 左右。要是大家共用一份标准基因组，只记每个人的不同，不到 1.2 亿比特。"
+   ],
+   "why": "「有多少信息」没有唯一答案，要看你怎么定义。",
+   "url": "https://press.asimov.com/articles/dna-information"
+  },
+  {
+   "id": "as-lab-coat",
+   "zone": "图文",
+   "topic": "历史与故事",
+   "pub": "2026-03-18",
+   "add": "2026-12-24",
+   "title": "实验服为什么是白的",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "十九世纪中叶的科学家穿深色长外套，耐脏。白色是外科和卫生运动带起来的，表示干净；居里夫人在实验室里穿深色的。"
+   ],
+   "why": "习惯看着像科学，很多是历史留下来的。",
+   "url": "https://press.asimov.com/articles/lab-coat"
+  },
+  {
+   "id": "as-ecoli-price",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2025-10-23",
+   "add": "2026-12-24",
+   "title": "一升大肠杆菌，理论上值 62.7 万美元",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "把里面的分子全部分开按目录价卖，蛋白约 50 万美元，RNA 约 12.7 万美元，小分子只有 30 到 40 美元。养这一升只要十几到三十几美元。"
+   ],
+   "why": "作者说这是思想实验。值钱的不是原料，是把它们排好的顺序。",
+   "url": "https://press.asimov.com/articles/price-of-ecoli"
   },
   {
    "id": "nm-visuals",
@@ -166,6 +989,21 @@
    ],
    "why": "给幻灯片配图时试一下：拿掉它，别人还看得懂吗？看得懂就换一张。",
    "url": "https://nikomc.com/essays/visuals-that-work"
+  },
+  {
+   "id": "pd-similes",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2026-05",
+   "add": "2026-12-24",
+   "title": "小说里的比喻，有多少是老套的",
+   "by": "The Pudding",
+   "lang": "英文",
+   "text": [
+    "查了约 20 万个「像……一样……」。用黄瓜打比方，几乎都在说 cool；形容「干」，43% 用的是骨头、沙漠、灰尘。"
+   ],
+   "why": "写英文时，避开第一个想到的比喻。",
+   "url": "https://pudding.cool/2026/05/similes"
   },
   {
    "id": "yt-mh9vt-T2h9I",

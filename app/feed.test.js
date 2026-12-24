@@ -8,10 +8,10 @@ const day = n => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', y
 const X = (id, o) => ({ id, zone: '图文', topic: '生物', pub: '2026-12-21', title: '标题' + id, by: '来源', lang: '英文', text: ['这里写讲了什么，一到两句，长一点才像真的内容，大概这么长就差不多了。'], why: '有什么用，写一句。', url: 'https://example.com/' + id, ...o });
 const N = (n, o = {}, k = 'a') => Array.from({ length: n }, (_, i) => X(k + i, o));
 const F = (items, d = 0) => ({ v: 2, date: day(d), items });
-let feed = null;
+let feed = null, slow = 0;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(ROOT, u);
-  if (/feed\.json$/.test(u)) { if (!feed) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T['.json'] }); return r.end(typeof feed === 'string' ? feed : JSON.stringify(feed)); }
+  if (/feed\.json$/.test(u)) { if (!feed) { r.writeHead(404); return r.end(); } return setTimeout(() => { r.writeHead(200, { 'content-type': T['.json'] }); r.end(typeof feed === 'string' ? feed : JSON.stringify(feed)); }, slow); }
   if (/picks2\.json$/.test(u)) f = path.join(__dirname, 'test-picks.json');
   if (/[\\/]$/.test(f)) f += 'index.html';
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -66,6 +66,12 @@ const srv = http.createServer((q, r) => {
       const s0 = await st(); await tick(p, s0[1][0]); const s1 = await st(); ok(s1[0][0] === s0[0][0] && Math.abs(s1[0][1] - s0[0][1]) < 1.5 && Math.abs(s1[1][1] - s0[1][1]) < 1.5, '划掉第二条，第一条不动，后面的补上'); await p.tap('#toast button'); await p.waitForTimeout(100); ok(JSON.stringify((await st()).map(e => [e[0], Math.round(e[1])])) === JSON.stringify(s0.map(e => [e[0], Math.round(e[1])])), '撤回后和划掉前一样');
       await to(p, 'el.querySelector("[data-id=a4]").offsetTop + 30'); const w0 = await st(); await tick(p, 'a4').catch(() => {}); const w1 = await st(); ok(w1[0][0] === w0[1][0] && w1[0][1] > -1, `划掉最上面露一半的，下一条完整补上 ${w1[0]}`); await to(p, 'el.scrollTop + 500'); await p.waitForTimeout(200); const u0 = await top1(p); await p.tap('#toast button'); await p.waitForTimeout(100); ok(same(u0, await top1(p)), '往下滑了再撤回，正看着的不跳');
       await p.tap('#tab-v'); await p.tap('#tab-t'); ok(same(u0, await top1(p)), '去别的区再回来，还在原处'); await p.tap('.bar [data-a=hist]'); await p.goBack(); await p.waitForTimeout(200); ok(same(u0, await top1(p)), '看完历史回来，还在原处'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
+    for (const how of ['没滑', '滑到底', '别的区']) { feed = F([...N(4), ...N(2, { zone: '视频' }, 'v')], -1); const { p, c } = await open(); feed = F([...N(6, {}, 'n'), ...N(4), ...N(1, { zone: '视频' }, 'w'), ...N(2, { zone: '视频' }, 'v')]); slow = 1500; await p.reload(); await p.waitForTimeout(500);
+      if (how === '没滑') { await p.evaluate(() => dispatchEvent(new Event('pointerdown'))); await p.waitForTimeout(2000); ok((await ids(p))[0] === 'n0', '新的到得晚，碰过屏幕但没滑：直接换上'); }
+      else { await to(p, 'el.scrollHeight'); const a = await top1(p); if (how === '别的区') await p.tap('#tab-v'); await p.waitForTimeout(2000);
+        if (how === '滑到底') { ok(same(a, await top1(p)), '新的到得晚，已经滑开：正看着的不动'); ok((await ids(p)).slice(4).join().startsWith('n0,n1') && !/都看完了/.test(await p.textContent('.fd > .sep')), '新的接在后面，不说看完了'); await read(p, null); ok((await ids(p)).length === 10 && /都看完了/.test(await p.textContent('.fd')), '接着滑，新旧都出完才说看完'); await p.tap('#tab-v'); ok((await ids(p))[0] === 'w0', '别的区也换上了'); }
+        else { ok((await ids(p))[0] === 'w0', '停在最上面的视频区换上新的'); await p.tap('#tab-t'); ok((await ids(p))[0] === 'n0', '回到图文，从新的开始'); } }
+      ok(!p.errs.length, '0 报错 ' + p.errs); slow = 0; await c.close(); }
     { feed = F([]); const { p, c } = await open(); ok(await cur(p) === 'v' && !await p.locator('.fd').count(), '0 条时照旧'); await c.close(); }
     { feed = F(N(6), -1); const { p, c } = await open(); ok((await ids(p)).length > 0, '当天文件没到，昨天的照样刷'); await read(p, null); ok(/都看完了，(今天新的还没到|早上有新的)/.test(await p.textContent('.fd')), '说清今天的还没到'); await c.close(); }
     { feed = '{坏'; const { p, c } = await open(); await p.tap('#tab-t'); ok(/没取到/.test(await p.textContent('#pg')) && !p.errs.length, '文件坏了不出错'); await c.close(); }
