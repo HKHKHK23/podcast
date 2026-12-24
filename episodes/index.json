@@ -201,20 +201,20 @@
   },
   {
    "id": "ai-12-images-video-voice",
-   "rev": "ad3ecf2639",
+   "rev": "8c65bc8d93",
    "json": "episodes/ai-12-images-video-voice.json",
    "audio": "episodes/ai-12-images-video-voice.mp3",
    "mime": "audio/mpeg",
-   "size": 6833442,
+   "size": 6838457,
    "show": "AI 基础",
    "n": 12,
    "title": "从一片雪花点里，怎么长出一张脸",
    "date": "2026-12-23",
-   "duration": 569.37,
+   "duration": 569.78,
    "marks": [
-    138.96,
-    310.69,
-    515.95
+    137.38,
+    309.12,
+    515.54
    ]
   },
   {
