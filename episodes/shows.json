@@ -53,54 +53,6 @@
    "title": "晚点聊：用 scaling 改变 AI 制药",
    "date": "2026-11-19",
    "duration": 5762
-  },
-  {
-   "id": "bannatie-222",
-   "ext": true,
-   "ord": 5,
-   "rev": "1",
-   "json": "episodes/ext/bannatie-222.json",
-   "audio": "https://tk.wavpub.com/WPTK_YN5rx5YoSy4ryIh4.m4a",
-   "show": "历史与故事",
-   "title": "半拿铁：美第奇家族（上）",
-   "date": "2026-10-14",
-   "duration": 9512
-  },
-  {
-   "id": "bannatie-224",
-   "ext": true,
-   "ord": 6,
-   "rev": "1",
-   "json": "episodes/ext/bannatie-224.json",
-   "audio": "https://tk.wavpub.com/WPTK_yORO08REBVQQNOYi.m4a",
-   "show": "历史与故事",
-   "title": "半拿铁：美第奇家族（下）",
-   "date": "2026-10-28",
-   "duration": 9384
-  },
-  {
-   "id": "huzuohuyou-519",
-   "ext": true,
-   "ord": 7,
-   "rev": "1",
-   "json": "episodes/ext/huzuohuyou-519.json",
-   "audio": "https://jt.ximalaya.com//GKwRIRwO2xZmAq6BbgUAff-T.m4a?channel=rss&album_id=12817863&track_id=1035255433&uid=104088857&jt=https://podcast.xmcdn.com/storages/4532-audiofreehighqps/64/2B/GKwRIRwO2xZmAq6BbgUAff-T.m4a",
-   "show": "历史与故事",
-   "title": "忽左忽右：伊朗门",
-   "date": "2026-11-24",
-   "duration": 5557
-  },
-  {
-   "id": "gushifm-910",
-   "ext": true,
-   "ord": 8,
-   "rev": "1",
-   "json": "episodes/ext/gushifm-910.json",
-   "audio": "https://tk.wavpub.com/WPTK_SkGhvd0RXWSWi2ER.mp3",
-   "show": "历史与故事",
-   "title": "故事FM：我在菲律宾被关押的 41 天",
-   "date": "2026-09-17",
-   "duration": 3888
   }
  ]
 }

@@ -48,6 +48,21 @@
    "url": "https://eieio.games/shellvetica/"
   },
   {
+   "id": "as-cf",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-11-03",
+   "add": "2026-12-24",
+   "title": "他得了罕见的囊性纤维化，自己动手研究疗法",
+   "by": "Asimov Press",
+   "lang": "英文",
+   "text": [
+    "Jacob Witten 的突变让身体完全造不出 CFTR 蛋白，现有的药对他没用。他做出能把 RNA 送进肺里的脂质颗粒，在小鼠和雪貂的气道里见效。"
+   ],
+   "why": "难点不在基因，在送药：黏液、免疫反应、干细胞藏得深。别家做过的吸入试验，到现在还没有成功的。",
+   "url": "https://www.asimov.press/p/cystic-fibrosis"
+  },
+  {
    "id": "ted-roger-hanlon-cephalopods",
    "zone": "图文",
    "topic": "看懂世界",
@@ -65,21 +80,6 @@
    "url": "https://www.ted.com/talks/roger_hanlon_the_amazing_brains_and_morphing_skin_of_octopuses_and_other_cephalopods",
    "media": "视频",
    "act": "开始看"
-  },
-  {
-   "id": "as-cf",
-   "zone": "图文",
-   "topic": "生物",
-   "pub": "2026-11-03",
-   "add": "2026-12-24",
-   "title": "他得了罕见的囊性纤维化，自己动手研究疗法",
-   "by": "Asimov Press",
-   "lang": "英文",
-   "text": [
-    "Jacob Witten 的突变让身体完全造不出 CFTR 蛋白，现有的药对他没用。他做出能把 RNA 送进肺里的脂质颗粒，在小鼠和雪貂的气道里见效。"
-   ],
-   "why": "难点不在基因，在送药：黏液、免疫反应、干细胞藏得深。别家做过的吸入试验，到现在还没有成功的。",
-   "url": "https://www.asimov.press/p/cystic-fibrosis"
   },
   {
    "id": "qt-eth-disproof",
@@ -127,6 +127,21 @@
    "url": "https://www.asimov.press/p/evolution-puppet"
   },
   {
+   "id": "ss-picgo-2026",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-22",
+   "add": "2026-12-24",
+   "title": "一个开源作者的 2026：收入刚够成本",
+   "by": "少数派",
+   "lang": "中文",
+   "text": [
+    "PicGo 作者做了付费云服务，上线第 10 天一连卖出 3 单，现在月收入勉强盖住成本。他说 AI 写的代码已经基本没法逐行看，人的活变成拍板和验收。"
+   ],
+   "why": "免费工具想收费：客户端照旧免费，只收同步、相册这类服务的钱。",
+   "url": "https://sspai.com/post/121051"
+  },
+  {
    "id": "yt-mh9vt-T2h9I",
    "zone": "图文",
    "topic": "科技访谈",
@@ -143,21 +158,6 @@
    "url": "https://www.youtube.com/watch?v=mh9vt-T2h9I",
    "ep": "sv101-e265",
    "media": "播客"
-  },
-  {
-   "id": "ss-picgo-2026",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12-22",
-   "add": "2026-12-24",
-   "title": "一个开源作者的 2026：收入刚够成本",
-   "by": "少数派",
-   "lang": "中文",
-   "text": [
-    "PicGo 作者做了付费云服务，上线第 10 天一连卖出 3 单，现在月收入勉强盖住成本。他说 AI 写的代码已经基本没法逐行看，人的活变成拍板和验收。"
-   ],
-   "why": "免费工具想收费：客户端照旧免费，只收同步、相册这类服务的钱。",
-   "url": "https://sspai.com/post/121051"
   },
   {
    "id": "qt-nature-rhyme",
@@ -190,40 +190,6 @@
    "url": "https://www.technologyreview.com/2026/12/22/1151371/ai-science-5-existential-questions-answered/"
   },
   {
-   "id": "ae-neanderthal",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2026-12-21",
-   "add": "2026-12-24",
-   "title": "我们讲尼安德特人，其实在讲自己",
-   "by": "Aeon",
-   "lang": "英文",
-   "text": [
-    "1908 年一份骨架研究，把他们定型成弯腰驼背的野人。2010 年测出非洲以外的人带着约 2% 的尼安德特人 DNA，这个印象仍没消失。"
-   ],
-   "why": "看复原图和纪录片时，分清哪些有证据，哪些是想象。",
-   "url": "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us"
-  },
-  {
-   "id": "ted-advait-sarkar-critical-thinking",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2025-11-16",
-   "add": "2026-12-24",
-   "title": "用 AI 又不丢思考：让它质疑你，别只听话",
-   "by": "Advait Sarkar · TED",
-   "lang": "中文字幕",
-   "dur": 894,
-   "text": [
-    "他和同事调查用 AI 工作的人：越信 AI、越不信自己的人，说自己动脑越少。他演示了另一种用法：人先读材料、搭提纲，AI 在旁边提质疑，最后才照提纲写草稿。",
-    "全长 15 分钟，英文，有中文字幕，就在 App 里看。最值得看 6:12 到 11:20。演示的是研究原型，还不是产品。"
-   ],
-   "why": "下次让 AI 写东西前，先自己列提纲，再请它挑毛病。",
-   "url": "https://www.ted.com/talks/advait_sarkar_how_to_stop_ai_from_killing_your_critical_thinking",
-   "media": "视频",
-   "act": "开始看"
-  },
-  {
    "id": "sql-last-human",
    "zone": "图文",
    "topic": "AI 前沿",
@@ -254,6 +220,25 @@
    "url": "https://www.quantamagazine.org/they-should-be-dead-how-snow-insects-survive-freezing-temps-20261204/"
   },
   {
+   "id": "ted-advait-sarkar-critical-thinking",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2025-11-16",
+   "add": "2026-12-24",
+   "title": "用 AI 又不丢思考：让它质疑你，别只听话",
+   "by": "Advait Sarkar · TED",
+   "lang": "中文字幕",
+   "dur": 894,
+   "text": [
+    "他和同事调查用 AI 工作的人：越信 AI、越不信自己的人，说自己动脑越少。他演示了另一种用法：人先读材料、搭提纲，AI 在旁边提质疑，最后才照提纲写草稿。",
+    "全长 15 分钟，英文，有中文字幕，就在 App 里看。最值得看 6:12 到 11:20。演示的是研究原型，还不是产品。"
+   ],
+   "why": "下次让 AI 写东西前，先自己列提纲，再请它挑毛病。",
+   "url": "https://www.ted.com/talks/advait_sarkar_how_to_stop_ai_from_killing_your_critical_thinking",
+   "media": "视频",
+   "act": "开始看"
+  },
+  {
    "id": "lm-piaf",
    "zone": "图文",
    "topic": "设计和好玩",
@@ -267,24 +252,6 @@
    ],
    "why": "AI 画的图，接口方向这类基本细节，下单前要有人查。",
    "url": "https://livingmechanisms.com/blog/piaf-in-shenzhen/"
-  },
-  {
-   "id": "yt-uujEUQwsMME",
-   "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2026-12-17",
-   "add": "2026-12-24",
-   "title": "两国为一座荒岛斗了几十年，武器是酒",
-   "by": "CGP Grey",
-   "lang": "英文",
-   "dur": 222,
-   "text": [
-    "加拿大和丹麦都说汉斯岛是自己的，轮流上岛插旗，给对方留一瓶酒。2022 年欧洲打起仗来，两国把岛平分，算是做个和平的样子。",
-    "全长 3 分 42 秒，英文，语速快，只有自动英文字幕。整条都值得看。"
-   ],
-   "url": "https://www.youtube.com/watch?v=uujEUQwsMME",
-   "act": "去 YouTube 看",
-   "media": "视频"
   },
   {
    "id": "cp-antibiotics",
@@ -332,6 +299,24 @@
    "url": "https://paul.koeck.dev/writeups/gemini-chat-titles"
   },
   {
+   "id": "yt-uujEUQwsMME",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-17",
+   "add": "2026-12-24",
+   "title": "两国为一座荒岛斗了几十年，武器是酒",
+   "by": "CGP Grey",
+   "lang": "英文",
+   "dur": 222,
+   "text": [
+    "加拿大和丹麦都说汉斯岛是自己的，轮流上岛插旗，给对方留一瓶酒。2022 年欧洲打起仗来，两国把岛平分，算是做个和平的样子。",
+    "全长 3 分 42 秒，英文，语速快，只有自动英文字幕。整条都值得看。"
+   ],
+   "url": "https://www.youtube.com/watch?v=uujEUQwsMME",
+   "act": "去 YouTube 看",
+   "media": "视频"
+  },
+  {
    "id": "pd-pi",
    "zone": "图文",
    "topic": "设计和好玩",
@@ -345,25 +330,6 @@
    ],
    "why": "可以学它怎么把一串数字讲成 150 年的故事。",
    "url": "https://pudding.cool/2026/11/pi"
-  },
-  {
-   "id": "ted-roman-mars-city-flags",
-   "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2015-05-14",
-   "add": "2026-12-24",
-   "title": "一面旗好不好看，五条原则就能判断",
-   "by": "Roman Mars · TED",
-   "lang": "中文字幕",
-   "dur": 1088,
-   "text": [
-    "简单到小孩能凭记忆画出来，图案有含义，只用两三种颜色，不放文字和徽章，和别人不一样。很多美国市旗难看，是把近看才清楚的市徽直接搬上了旗。",
-    "全长 18 分钟，英文，有中文字幕，就在 App 里看。最值得看 8:27 到 12:21，看几面反例。"
-   ],
-   "why": "做图标、封面时照用：先在很小的框里画，小了还认得出才算过关。",
-   "url": "https://www.ted.com/talks/roman_mars_why_city_flags_may_be_the_worst_designed_thing_you_ve_never_noticed",
-   "media": "视频",
-   "act": "开始看"
   },
   {
    "id": "ae-mach-planck",
@@ -411,6 +377,25 @@
    "url": "https://openrouter.ai/state-of-ai/2026"
   },
   {
+   "id": "ted-roman-mars-city-flags",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2015-05-14",
+   "add": "2026-12-24",
+   "title": "一面旗好不好看，五条原则就能判断",
+   "by": "Roman Mars · TED",
+   "lang": "中文字幕",
+   "dur": 1088,
+   "text": [
+    "简单到小孩能凭记忆画出来，图案有含义，只用两三种颜色，不放文字和徽章，和别人不一样。很多美国市旗难看，是把近看才清楚的市徽直接搬上了旗。",
+    "全长 18 分钟，英文，有中文字幕，就在 App 里看。最值得看 8:27 到 12:21，看几面反例。"
+   ],
+   "why": "做图标、封面时照用：先在很小的框里画，小了还认得出才算过关。",
+   "url": "https://www.ted.com/talks/roman_mars_why_city_flags_may_be_the_worst_designed_thing_you_ve_never_noticed",
+   "media": "视频",
+   "act": "开始看"
+  },
+  {
    "id": "ku-blueberry",
    "zone": "图文",
    "topic": "生物",
@@ -424,39 +409,6 @@
    ],
    "why": "看健康新闻先看三样：多少人、量的是什么、谁出钱。这项由美国的蓝莓协会出钱。",
    "url": "https://www.kumc.edu/about/news/news-archive/blueberries-brain-health.html"
-  },
-  {
-   "id": "sv101-e262-feed",
-   "zone": "图文",
-   "topic": "科技访谈",
-   "pub": "2026-11-29",
-   "add": "2026-12-24",
-   "title": "AI 证明了黎曼猜想，可是没人看懂",
-   "by": "硅谷101播客 E262",
-   "lang": "中文",
-   "dur": 6532,
-   "text": [
-    "Claude 交出约 1,700 万行电脑能检查的证明。嘉宾没完全谈拢：有人复跑后仍打问号；也有人说，只知道对、不知道为什么，后面的东西长不出来。",
-    "全长 1 小时 49 分钟，中文，11 月 24 日录的。先听 4:28 到 13:09，再听 1:08:24 到 1:19:19。"
-   ],
-   "url": "https://www.youtube.com/watch?v=q8RMcxsaMeY",
-   "ep": "sv101-e262",
-   "media": "播客"
-  },
-  {
-   "id": "ae-asia-capital",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2026-12-08",
-   "add": "2026-12-24",
-   "title": "资本主义不是欧洲一家发明的",
-   "by": "Aeon",
-   "lang": "英文",
-   "text": [
-    "约 10 到 15 世纪，亚丁的商人把三大洲的生意连起来；中国商人 9 世纪就用「飞钱」异地汇款。1612 年英国人到印度苏拉特设商站时，经济上的主动权还在亚洲商人手里。"
-   ],
-   "why": "看历史时分清两件事：谁后来占了优势，谁更早做出来。",
-   "url": "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role"
   },
   {
    "id": "ry-423",
@@ -503,23 +455,22 @@
    "url": "https://www.dcaulfield.com/memorisation-chatgpt"
   },
   {
-   "id": "ted-charles-duhigg-conversations",
+   "id": "sv101-e262-feed",
    "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2025",
+   "topic": "科技访谈",
+   "pub": "2026-11-29",
    "add": "2026-12-24",
-   "title": "聊不到一起，常常是因为谈的不是同一类事",
-   "by": "Charles Duhigg · TED",
-   "lang": "中文字幕",
-   "dur": 707,
+   "title": "AI 证明了黎曼猜想，可是没人看懂",
+   "by": "硅谷101播客 E262",
+   "lang": "中文",
+   "dur": 6532,
    "text": [
-    "他把谈话分成三类：事情怎么办、心里什么感受、我们是什么关系。一个人在讲感受，另一个人忙着给办法，两边都没错，却听不进去。先认出对方在谈哪一类，再跟上。",
-    "全长 12 分钟，英文，有中文字幕，就在 App 里看。最值得看 5:21 到 9:08，讲一位医生怎样改了开场的问法。"
+    "Claude 交出约 1,700 万行电脑能检查的证明。嘉宾没完全谈拢：有人复跑后仍打问号；也有人说，只知道对、不知道为什么，后面的东西长不出来。",
+    "全长 1 小时 49 分钟，中文，11 月 24 日录的。先听 4:28 到 13:09，再听 1:08:24 到 1:19:19。"
    ],
-   "why": "别人来诉苦时，先问一句：你想要办法，还是想有人听你说？",
-   "url": "https://www.ted.com/talks/charles_duhigg_the_science_behind_dramatically_better_conversations_oct_2025",
-   "media": "视频",
-   "act": "开始看"
+   "url": "https://www.youtube.com/watch?v=q8RMcxsaMeY",
+   "ep": "sv101-e262",
+   "media": "播客"
   },
   {
    "id": "qt-rna-world",
@@ -582,22 +533,23 @@
    "url": "https://aeon.co/essays/what-altered-states-reveal-about-the-shape-of-the-mind"
   },
   {
-   "id": "yt-A_5xGnBny0k",
+   "id": "ted-charles-duhigg-conversations",
    "zone": "图文",
    "topic": "看懂世界",
-   "pub": "2026-12-07",
+   "pub": "2025",
    "add": "2026-12-24",
-   "title": "隐形飞机靠的是形状，不是涂料",
-   "by": "Veritasium",
-   "lang": "英文",
-   "dur": 2247,
+   "title": "聊不到一起，常常是因为谈的不是同一类事",
+   "by": "Charles Duhigg · TED",
+   "lang": "中文字幕",
+   "dur": 707,
    "text": [
-    "F-117 让雷达波照样打上来，再弹到别的方向。想让被发现的距离减半，雷达上的大小要缩到十六分之一，光靠涂料做不到。",
-    "全长 37 分钟，英文，有英文字幕。最值得看 10:25 到 12:49 的金属板实验，点过去直接到这一段。"
+    "他把谈话分成三类：事情怎么办、心里什么感受、我们是什么关系。一个人在讲感受，另一个人忙着给办法，两边都没错，却听不进去。先认出对方在谈哪一类，再跟上。",
+    "全长 12 分钟，英文，有中文字幕，就在 App 里看。最值得看 5:21 到 9:08，讲一位医生怎样改了开场的问法。"
    ],
-   "url": "https://www.youtube.com/watch?v=A_5xGnBny0k&t=625s",
-   "act": "去 YouTube 看",
-   "media": "视频"
+   "why": "别人来诉苦时，先问一句：你想要办法，还是想有人听你说？",
+   "url": "https://www.ted.com/talks/charles_duhigg_the_science_behind_dramatically_better_conversations_oct_2025",
+   "media": "视频",
+   "act": "开始看"
   },
   {
    "id": "ci-watch",
@@ -613,21 +565,6 @@
    ],
    "why": "想把复杂的东西讲明白，可以学它：每次只加一个零件。",
    "url": "https://ciechanow.ski/mechanical-watch/"
-  },
-  {
-   "id": "as-penicillin",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2025-11-24",
-   "add": "2026-12-24",
-   "title": "青霉素的故事，很可能不是那样",
-   "by": "Asimov Press",
-   "lang": "英文",
-   "text": [
-    "传说是霉菌从窗外飘进来，被弗莱明碰巧看到。可是那扇窗很少开，他第一次记下霉菌，是在发现那只培养皿约两个月之后。"
-   ],
-   "why": "作者更相信他本来就在找这类东西。运气常落在有准备的人头上。",
-   "url": "https://press.asimov.com/articles/penicillin-myth"
   },
   {
    "id": "pd-stranger",
@@ -660,24 +597,6 @@
    "url": "https://www.construction-physics.com/p/how-china-is-like-the-19th-century"
   },
   {
-   "id": "sv101-e259-feed",
-   "zone": "图文",
-   "topic": "科技访谈",
-   "pub": "2026-11-22",
-   "add": "2026-12-24",
-   "title": "赚到钱，不等于方法好",
-   "by": "硅谷101播客 E259",
-   "lang": "中文",
-   "dur": 9043,
-   "text": [
-    "两位嘉宾（都在量化公司做过研究）说，成千上万条数据可能都来自同一件事，算不上独立证据；赚了钱也可能只是行情好，要用很长时间去检验。",
-    "全长 2 小时 31 分钟，中文。只听 53:19 到 59:18。节目不是投资建议。"
-   ],
-   "url": "https://www.youtube.com/watch?v=yvV2svDKAEA",
-   "ep": "sv101-e259",
-   "media": "播客"
-  },
-  {
    "id": "as-cell-size",
    "zone": "图文",
    "topic": "生物",
@@ -691,6 +610,24 @@
    ],
    "why": "再加上体积比表面积长得快，大细胞会吃不进、排不出。",
    "url": "https://press.asimov.com/articles/cell-size"
+  },
+  {
+   "id": "yt-A_5xGnBny0k",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-07",
+   "add": "2026-12-24",
+   "title": "隐形飞机靠的是形状，不是涂料",
+   "by": "Veritasium",
+   "lang": "英文",
+   "dur": 2247,
+   "text": [
+    "F-117 让雷达波照样打上来，再弹到别的方向。想让被发现的距离减半，雷达上的大小要缩到十六分之一，光靠涂料做不到。",
+    "全长 37 分钟，英文，有英文字幕。最值得看 10:25 到 12:49 的金属板实验，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=A_5xGnBny0k&t=625s",
+   "act": "去 YouTube 看",
+   "media": "视频"
   },
   {
    "id": "ci-gps",
@@ -723,40 +660,6 @@
    "url": "https://paulgraham.com/greatwork.html"
   },
   {
-   "id": "as-agar",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2026-02-22",
-   "add": "2026-12-24",
-   "title": "培养皿里的果冻，来自一位太太的厨房",
-   "by": "Asimov Press",
-   "lang": "英文",
-   "text": [
-    "明胶会被细菌吃掉，温度一高又会化。1881 年 Fanny Hesse 建议丈夫改用做甜点的琼脂，科赫用上了，却从没提过这对夫妇。"
-   ],
-   "why": "到今天还在用。原料大多靠野外采的海藻，2015 年减少出口，价格涨到 3 倍。",
-   "url": "https://press.asimov.com/articles/agar"
-  },
-  {
-   "id": "ted-penny-chisholm-prochlorococcus",
-   "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2018-07-02",
-   "add": "2026-12-24",
-   "title": "地球上最多的光合细胞，曾被当成仪器噪音",
-   "by": "Penny Chisholm · TED",
-   "lang": "中文字幕",
-   "dur": 988,
-   "text": [
-    "原绿球藻比头发丝宽度的百分之一还小。讲者和同事 Rob Olson 看到它微弱的信号，当成电子噪音约一年，才发现是活细胞。她说，它们的光合作用总量和全部农作物差不多。",
-    "全长 16 分钟，英文，有中文字幕，就在 App 里看。最值得看 5:11 到 9:29，讲怎么发现它。"
-   ],
-   "why": "看一次真实的科学发现怎么发生：反复出现的「噪音」，值得多看一眼。",
-   "url": "https://www.ted.com/talks/penny_chisholm_the_tiny_creature_that_secretly_powers_the_planet",
-   "media": "视频",
-   "act": "开始看"
-  },
-  {
    "id": "ow-living",
    "zone": "图文",
    "topic": "看懂世界",
@@ -785,6 +688,24 @@
    ],
    "why": "轮子转动的陀螺效应有帮助，但不是全部原因。",
    "url": "https://ciechanow.ski/bicycle/"
+  },
+  {
+   "id": "sv101-e259-feed",
+   "zone": "图文",
+   "topic": "科技访谈",
+   "pub": "2026-11-22",
+   "add": "2026-12-24",
+   "title": "赚到钱，不等于方法好",
+   "by": "硅谷101播客 E259",
+   "lang": "中文",
+   "dur": 9043,
+   "text": [
+    "两位嘉宾（都在量化公司做过研究）说，成千上万条数据可能都来自同一件事，算不上独立证据；赚了钱也可能只是行情好，要用很长时间去检验。",
+    "全长 2 小时 31 分钟，中文。只听 53:19 到 59:18。节目不是投资建议。"
+   ],
+   "url": "https://www.youtube.com/watch?v=yvV2svDKAEA",
+   "ep": "sv101-e259",
+   "media": "播客"
   },
   {
    "id": "as-gfp",
@@ -817,39 +738,6 @@
    "url": "https://www.ruanyifeng.com/blog/2014/09/information-entropy.html"
   },
   {
-   "id": "yt-p5bC9gIP3hQ",
-   "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2026-12-04",
-   "add": "2026-12-24",
-   "title": "各国为什么一起陷进国债危机",
-   "by": "小Lin说",
-   "lang": "中文字幕",
-   "dur": 1328,
-   "text": [
-    "欠债多不是新鲜事。这两年才出事，是因为央行从帮政府买债变成加息、卖债，接手的对冲基金一有风声就跑。",
-    "全长 22 分钟，中文。最值得看 7:34 到 10:29，点过去直接到这一段。"
-   ],
-   "url": "https://www.youtube.com/watch?v=p5bC9gIP3hQ&t=454s",
-   "act": "去 YouTube 看",
-   "media": "视频"
-  },
-  {
-   "id": "as-artemisinin",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2024-04-09",
-   "add": "2026-12-24",
-   "title": "青蒿素：军方秘密项目里找出来的药",
-   "by": "Asimov Press",
-   "lang": "英文",
-   "text": [
-    "屠呦呦收集了 2,000 多个可能的方子，从四世纪葛洪的书里看到青蒿是泡的、没提加热，团队就改用乙醚冷泡。1971 年 191 号样品对疟原虫的抑制达到 100%。"
-   ],
-   "why": "有历史学者认为，功劳也该分给整个 523 项目的人。",
-   "url": "https://press.asimov.com/articles/antimalarial-drug"
-  },
-  {
    "id": "pd-onion",
    "zone": "图文",
    "topic": "设计和好玩",
@@ -880,6 +768,25 @@
    "url": "https://ourworldindata.org/cheap-renewables-growth"
   },
   {
+   "id": "ted-penny-chisholm-prochlorococcus",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2018-07-02",
+   "add": "2026-12-24",
+   "title": "地球上最多的光合细胞，曾被当成仪器噪音",
+   "by": "Penny Chisholm · TED",
+   "lang": "中文字幕",
+   "dur": 988,
+   "text": [
+    "原绿球藻比头发丝宽度的百分之一还小。讲者和同事 Rob Olson 看到它微弱的信号，当成电子噪音约一年，才发现是活细胞。她说，它们的光合作用总量和全部农作物差不多。",
+    "全长 16 分钟，英文，有中文字幕，就在 App 里看。最值得看 5:11 到 9:29，讲怎么发现它。"
+   ],
+   "why": "看一次真实的科学发现怎么发生：反复出现的「噪音」，值得多看一眼。",
+   "url": "https://www.ted.com/talks/penny_chisholm_the_tiny_creature_that_secretly_powers_the_planet",
+   "media": "视频",
+   "act": "开始看"
+  },
+  {
    "id": "as-beautiful",
    "zone": "图文",
    "topic": "生物",
@@ -893,39 +800,6 @@
    ],
    "why": "设计实验时问自己：能不能再少一步，答案照样清楚。",
    "url": "https://press.asimov.com/articles/beautiful-experiments"
-  },
-  {
-   "id": "yt-Ghu6Od2nCuA",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12-20",
-   "add": "2026-12-24",
-   "title": "Claude Code 的负责人自己怎么用 Claude",
-   "by": "Lex Fridman 播客",
-   "lang": "英文",
-   "dur": 9229,
-   "text": [
-    "负责人 Boris Cherny 说，他不再先写详细计划，只给一句大范围的话，比如「让代码库保持健康」。他还常边走边用手机语音交代。",
-    "全长 2 小时 34 分钟，英文，没有中文字幕。只看 18:28 到 29:15，点过去直接到这一段。"
-   ],
-   "url": "https://www.youtube.com/watch?v=Ghu6Od2nCuA&t=1108s",
-   "act": "去 YouTube 看",
-   "media": "视频"
-  },
-  {
-   "id": "cp-titanium",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2023-07-07",
-   "add": "2026-12-24",
-   "title": "钛是怎么从实验室走上飞机的",
-   "by": "Construction Physics",
-   "lang": "英文",
-   "text": [
-    "1790 年就发现了，到上世纪 40 年代才开始量产，靠美国政府出钱、包买、减税。侦察机 A-12 的结构有 93% 是钛。"
-   ],
-   "why": "新材料光有好性能不够，还要有人肯先买单。",
-   "url": "https://www.construction-physics.com/p/the-story-of-titanium"
   },
   {
    "id": "eh-peer-review",
@@ -958,24 +832,6 @@
    "url": "https://sspai.com/post/61143"
   },
   {
-   "id": "yt-j2OwxOGwadU",
-   "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2026-12-16",
-   "add": "2026-12-24",
-   "title": "10 个点，总能用圆片全盖住吗",
-   "by": "3Blue1Brown",
-   "lang": "英文",
-   "dur": 1037,
-   "text": [
-    "能。正面证不出来，就换个问法：随手一放，平均盖住几个？答案是 9.07 个，比 9 多，所以一定有一次 10 个全盖住。",
-    "全长 17 分钟，英文，有英文字幕，要专心看。只看 2:50 到 10:38 就懂关键一步，点过去直接到这一段。"
-   ],
-   "url": "https://www.youtube.com/watch?v=j2OwxOGwadU&t=170s",
-   "act": "去 YouTube 看",
-   "media": "视频"
-  },
-  {
    "id": "as-sunlight",
    "zone": "图文",
    "topic": "生物",
@@ -989,6 +845,24 @@
    ],
    "why": "数字是粗略估算，看的是相差多少倍。",
    "url": "https://press.asimov.com/articles/sunlight-budget"
+  },
+  {
+   "id": "yt-p5bC9gIP3hQ",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-04",
+   "add": "2026-12-24",
+   "title": "各国为什么一起陷进国债危机",
+   "by": "小Lin说",
+   "lang": "中文字幕",
+   "dur": 1328,
+   "text": [
+    "欠债多不是新鲜事。这两年才出事，是因为央行从帮政府买债变成加息、卖债，接手的对冲基金一有风声就跑。",
+    "全长 22 分钟，中文。最值得看 7:34 到 10:29，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=p5bC9gIP3hQ&t=454s",
+   "act": "去 YouTube 看",
+   "media": "视频"
   },
   {
    "id": "ci-camera",
@@ -1006,21 +880,6 @@
    "url": "https://ciechanow.ski/cameras-and-lenses/"
   },
   {
-   "id": "as-aspirin",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2025-07-14",
-   "add": "2026-12-24",
-   "title": "柳树皮不是古代的阿司匹林",
-   "by": "Asimov Press",
-   "lang": "英文",
-   "text": [
-    "作者查了古书，找不到用柳树皮退烧的清楚记载，泡茶喝有效成分也不够。真正的起点是 1763 年，一位英国牧师报告用柳树皮粉治疟疾发烧。"
-   ],
-   "why": "「古人早就知道」这种说法，值得去翻原文。",
-   "url": "https://press.asimov.com/articles/aspirin"
-  },
-  {
    "id": "cp-japan-robots",
    "zone": "图文",
    "topic": "看懂世界",
@@ -1034,24 +893,6 @@
    ],
    "why": "输在账上：设备太贵，一次只能盖一栋，有一种估计要盖约 8 栋才回本。",
    "url": "https://www.construction-physics.com/p/japans-skyscraper-factories"
-  },
-  {
-   "id": "yt-h_eoe--f5Jk",
-   "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2026-12-15",
-   "add": "2026-12-24",
-   "title": "HIV 可怕在哪：它专门攻击免疫系统本身",
-   "by": "Kurzgesagt",
-   "lang": "英文",
-   "dur": 959,
-   "text": [
-    "它让免疫细胞把自己带进淋巴结，感染负责指挥的 T 细胞，再藏进 DNA 潜伏多年。现在多种药合用，感染者能活得接近常人，但还治不好。",
-    "全长 16 分钟，英文，没有中文字幕。最值得看 5:33 到 10:36，点过去直接到这一段。"
-   ],
-   "url": "https://www.youtube.com/watch?v=h_eoe--f5Jk&t=333s",
-   "act": "去 YouTube 看",
-   "media": "视频"
   },
   {
    "id": "pd-motif",
@@ -1084,19 +925,22 @@
    "url": "https://www.quantamagazine.org/cells-across-the-tree-of-life-exchange-text-messages-using-rna-20240916/"
   },
   {
-   "id": "as-cataract",
+   "id": "yt-Ghu6Od2nCuA",
    "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2025-09-29",
+   "topic": "AI 前沿",
+   "pub": "2026-12-20",
    "add": "2026-12-24",
-   "title": "全世界做得最多的手术",
-   "by": "Asimov Press",
+   "title": "Claude Code 的负责人自己怎么用 Claude",
+   "by": "Lex Fridman 播客",
    "lang": "英文",
+   "dur": 9229,
    "text": [
-    "白内障手术每年超过 2,000 万台，约 20 分钟一台。印度 Aravind 眼科医院像流水线一样排手术，每小时 6 到 8 台，一般医院是 1 台。"
+    "负责人 Boris Cherny 说，他不再先写详细计划，只给一句大范围的话，比如「让代码库保持健康」。他还常边走边用手机语音交代。",
+    "全长 2 小时 34 分钟，英文，没有中文字幕。只看 18:28 到 29:15，点过去直接到这一段。"
    ],
-   "why": "约一半病人按市价付钱，补贴另一半免费或只付成本的人。晶体自己做，不到 10 美元，原来约 100 美元。",
-   "url": "https://press.asimov.com/articles/cataracts"
+   "url": "https://www.youtube.com/watch?v=Ghu6Od2nCuA&t=1108s",
+   "act": "去 YouTube 看",
+   "media": "视频"
   },
   {
    "id": "wk-stalacpipe",
@@ -1111,39 +955,6 @@
    ],
    "why": "一个人在 1956 到 1959 年做成的，灵感来自一次带孩子参观。",
    "url": "https://en.wikipedia.org/wiki/Great_Stalacpipe_Organ"
-  },
-  {
-   "id": "yt-Nm6s_3kwdZw",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12-23",
-   "add": "2026-12-24",
-   "title": "陶哲轩给 AI 解数学题降温",
-   "by": "Dwarkesh Patel",
-   "lang": "英文",
-   "dur": 72,
-   "text": [
-    "AI 确实解出了 50 道难题，但大多几乎没人认真研究过。他说随便拿一道题去试，成功率约 1% 到 2%，靠的是大批地试。",
-    "全长 1 分 12 秒，英文，只有自动英文字幕。看到「AI 攻克难题」时，先问试了多少次。"
-   ],
-   "url": "https://www.youtube.com/watch?v=Nm6s_3kwdZw",
-   "act": "去 YouTube 看",
-   "media": "视频"
-  },
-  {
-   "id": "as-black-death",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2024-08-25",
-   "add": "2026-12-24",
-   "title": "黑死病到底死了多少人",
-   "by": "Asimov Press",
-   "lang": "英文",
-   "text": [
-    "没有直接的记录，只能从税单、教区换神父的名单里推算，欧洲各家估计在 40% 到 60% 上下。税单还漏掉了穷人和小孩。"
-   ],
-   "why": "看到历史上的大数字，先问它是数出来的，还是推出来的。",
-   "url": "https://press.asimov.com/articles/black-death"
   },
   {
    "id": "pd-sizing",
@@ -1176,21 +987,6 @@
    "url": "https://press.asimov.com/articles/dna-information"
   },
   {
-   "id": "as-lab-coat",
-   "zone": "图文",
-   "topic": "历史与故事",
-   "pub": "2026-03-18",
-   "add": "2026-12-24",
-   "title": "实验服为什么是白的",
-   "by": "Asimov Press",
-   "lang": "英文",
-   "text": [
-    "十九世纪中叶的科学家穿深色长外套，耐脏。白色是外科和卫生运动带起来的，表示干净；居里夫人在实验室里穿深色的。"
-   ],
-   "why": "习惯看着像科学，很多是历史留下来的。",
-   "url": "https://press.asimov.com/articles/lab-coat"
-  },
-  {
    "id": "as-ecoli-price",
    "zone": "图文",
    "topic": "生物",
@@ -1204,6 +1000,24 @@
    ],
    "why": "作者说这是思想实验。值钱的不是原料，是把它们排好的顺序。",
    "url": "https://press.asimov.com/articles/price-of-ecoli"
+  },
+  {
+   "id": "yt-j2OwxOGwadU",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-16",
+   "add": "2026-12-24",
+   "title": "10 个点，总能用圆片全盖住吗",
+   "by": "3Blue1Brown",
+   "lang": "英文",
+   "dur": 1037,
+   "text": [
+    "能。正面证不出来，就换个问法：随手一放，平均盖住几个？答案是 9.07 个，比 9 多，所以一定有一次 10 个全盖住。",
+    "全长 17 分钟，英文，有英文字幕，要专心看。只看 2:50 到 10:38 就懂关键一步，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=j2OwxOGwadU&t=170s",
+   "act": "去 YouTube 看",
+   "media": "视频"
   },
   {
    "id": "nm-visuals",
@@ -1234,6 +1048,42 @@
    ],
    "why": "写英文时，避开第一个想到的比喻。",
    "url": "https://pudding.cool/2026/05/similes"
+  },
+  {
+   "id": "yt-h_eoe--f5Jk",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-15",
+   "add": "2026-12-24",
+   "title": "HIV 可怕在哪：它专门攻击免疫系统本身",
+   "by": "Kurzgesagt",
+   "lang": "英文",
+   "dur": 959,
+   "text": [
+    "它让免疫细胞把自己带进淋巴结，感染负责指挥的 T 细胞，再藏进 DNA 潜伏多年。现在多种药合用，感染者能活得接近常人，但还治不好。",
+    "全长 16 分钟，英文，没有中文字幕。最值得看 5:33 到 10:36，点过去直接到这一段。"
+   ],
+   "url": "https://www.youtube.com/watch?v=h_eoe--f5Jk&t=333s",
+   "act": "去 YouTube 看",
+   "media": "视频"
+  },
+  {
+   "id": "yt-Nm6s_3kwdZw",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-23",
+   "add": "2026-12-24",
+   "title": "陶哲轩给 AI 解数学题降温",
+   "by": "Dwarkesh Patel",
+   "lang": "英文",
+   "dur": 72,
+   "text": [
+    "AI 确实解出了 50 道难题，但大多几乎没人认真研究过。他说随便拿一道题去试，成功率约 1% 到 2%，靠的是大批地试。",
+    "全长 1 分 12 秒，英文，只有自动英文字幕。看到「AI 攻克难题」时，先问试了多少次。"
+   ],
+   "url": "https://www.youtube.com/watch?v=Nm6s_3kwdZw",
+   "act": "去 YouTube 看",
+   "media": "视频"
   }
  ]
 }
