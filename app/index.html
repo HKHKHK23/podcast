@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>信源</title>
+<title>信息源输入</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="图文、视频、播客三个区，往下滑，一批接一批。">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="信源">
-<link rel="icon" href="../icon-180.png">
-<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-title" content="信息源输入">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
   color-scheme:light dark;
@@ -46,7 +46,7 @@ ul{list-style:none;margin:0;padding:0}
 #home{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;margin:0 auto}
 
 /* 首页与主题页顶栏 */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:calc(56px + env(safe-area-inset-top));padding:calc(8px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:calc(62px + env(safe-area-inset-top));padding:calc(14px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));flex:none}
 .bar h3{margin:0;font-size:26px;letter-spacing:-.01em;line-height:1.2}
 .bar div{display:flex;gap:18px;flex:none}
 .bar button{min-height:44px;font-weight:600;font-size:16px}
@@ -152,9 +152,24 @@ ul{list-style:none;margin:0;padding:0}
 .nt1 p{margin:0;padding:0 20px 4px 15px;font-size:16px;line-height:1.5}
 .nt1 .ta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 6px 15px;font-size:17px;font-weight:700;text-decoration:none}
 .nt1 .ta svg{width:20px;height:20px}
-/* 往下刷：新内容一张接一张，分批的地方一行小字 */
+/* 往下刷：新内容一张接一张，分批的地方一行小字。整张卡片点开，往左收走，往右想看，底下的颜色和字说明松手会怎样 */
+.fd .nt1{border-left:0}
+.fd .cd{display:block;width:100%;position:relative;background:var(--sf);border-left:5px solid var(--c);padding:14px 18px 16px 15px;text-decoration:none;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fd .cd p{padding:0;margin:6px 0 0}
+.fd button.cd:active,.fd a.cd:active{background:light-dark(#e7e7eb,#242428)}
+.fd .nt1.sw .cd:active{background:var(--sf)}
+.fd b+p{margin-top:8px}
+.fd .nd{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:15px;color:var(--mute)}
+.fd .nd svg{width:18px;height:18px;color:var(--ink)}
+.fd .un{position:absolute;inset:0;display:none;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 20px;font-style:normal;background:light-dark(#d9d9de,#34343a);color:var(--ink)}
+.fd .sw .un{display:flex}
+.fd .un b,.fd .un small{color:inherit;margin:0;line-height:1.4}
+.fd .sw.yes .un{align-items:flex-start;background:light-dark(#cfe6da,#1d3d2d)}
+.fd .sw.rdy .un{background:light-dark(#44464d,#6a6c75);color:#fff}
+.fd .sw.yes.rdy .un{background:#1f7a48;color:#fff}
+.fd .alt{position:absolute;right:8px;bottom:8px;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fd .alt:focus-visible{width:auto;height:44px;clip-path:none;padding:0 14px;border-radius:12px;background:var(--act);color:var(--on)}
 .fd .wy{color:var(--mute)}
-.fd p+p{padding-top:4px}
 .fd{position:relative;overflow-anchor:none}
 .fd>*{flex:none}
 .sep{margin:0;padding:16px 0;text-align:center;color:var(--mute);font-size:15px}
@@ -354,14 +369,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-51.js?r=5.1"></script>
-<script defer src="listen-51.js?r=5.1"></script>
-<script defer src="watch-51.js?r=5.1"></script>
-<script defer src="queue-51.js?r=5.1"></script>
+<script defer src="shell-52.js?r=5.2"></script>
+<script defer src="listen-52.js?r=5.2"></script>
+<script defer src="watch-52.js?r=5.2"></script>
+<script defer src="queue-52.js?r=5.2"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-51.js','listen-51.js','watch-51.js','queue-51.js'];
+  var qs=q?'?'+q:'',FS=['shell-52.js','listen-52.js','watch-52.js','queue-52.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -369,7 +384,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-51.js'&&typeof App==='object')||(f==='listen-51.js'&&typeof App==='object'&&App.ep)||(f==='watch-51.js'&&typeof App==='object'&&App.vid)||(f==='queue-51.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-52.js'&&typeof App==='object')||(f==='listen-52.js'&&typeof App==='object'&&App.ep)||(f==='watch-52.js'&&typeof App==='object'&&App.vid)||(f==='queue-52.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

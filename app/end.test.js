@@ -21,6 +21,7 @@ const srv = http.createServer((q, r) => {
   const open = async () => {
     const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, colorScheme: 'dark', deviceScaleFactor: 2, serviceWorkers: 'block' });
     await c.route(/youtube/, r => r.abort());
+    await c.addInitScript(() => localStorage.setItem('app-heard', '{"AI 基础":1}'));
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(6000);
     await p.goto(`http://127.0.0.1:${srv.address().port}/podcast/app/`); await p.tap('#tab-p'); await p.tap('.tp'); await p.locator('.ls [data-a=go]').first().tap();
     await p.waitForFunction(() => { const a = document.getElementById('au'); return !a.paused && a.duration; }); return { p, c };
