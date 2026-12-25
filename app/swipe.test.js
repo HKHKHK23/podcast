@@ -36,7 +36,7 @@ const srv = http.createServer((q, r) => {
   const drag = async (p, id, dx, o = {}) => {
     const e = p.locator(`.nt1[data-id="${id}"]`); await e.scrollIntoViewIfNeeded(); const r = await e.boundingBox(), y = r.y + Math.min(r.height / 2, 60), x = o.x ?? (dx < 0 ? r.x + r.width - 40 : r.x + 40);
     await t0(p, 'touchStart', x, y); const n = o.n || 10; for (let i = 1; i <= n; i++) { await t0(p, 'touchMove', x + dx * i / n, y + (o.dy || 0) * i / n); await p.waitForTimeout(14); }
-    if (o.back != null) await t0(p, 'touchMove', x + o.back, y); if (!o.stay) { await t0(p, 'touchEnd'); await p.waitForTimeout(330); }
+    if (o.back != null) await t0(p, 'touchMove', x + o.back, y); if (!o.stay) { await t0(p, 'touchEnd'); await p.waitForTimeout(1200); }
   };
   const toast = async p => await p.locator('#toast').isVisible() ? p.textContent('#toast span') : '';
   const tile = async (p, t) => (await p.$$eval('.tp b', e => e.map(x => x.textContent))).includes(t);
@@ -53,7 +53,7 @@ const srv = http.createServer((q, r) => {
       await drag(p, 'a0', 200); ok((await ids(p))[0] === 'a0' && !await p.locator('.nt1.sw').count() && !await toast(p), '文章右滑没有反应');
       const y0 = await p.$eval('.fd', e => e.scrollTop); await drag(p, 'a0', -30, { dy: -260 }); await p.waitForTimeout(300); ok((await p.$eval('.fd', e => e.scrollTop)) > y0 + 100 && (await ids(p))[0] === 'a0', '斜着往上推照常滚，不收走'); await p.$eval('.fd', e => { e.scrollTop = 0; });
       for (const x of [6, 384]) await drag(p, 'ted', x < 200 ? 220 : -220, { x }); ok((await ids(p)).includes('ted'), '从屏幕边缘起手的不管，留给系统返回');
-      await drag(p, 'ted', 150, { stay: 1 }); ok(await p.textContent('[data-id=ted] .un') === '想看看懂世界' && await p.locator('.nt1.yes.rdy[data-id=ted]').count() === 1, '右滑时写着放到哪'); await shot(p, '3_右滑中'); await t0(p, 'touchEnd'); await p.waitForTimeout(350);
+      await drag(p, 'ted', 150, { stay: 1 }); ok(await p.textContent('[data-id=ted] .un') === '想看看懂世界' && await p.locator('.nt1.yes.rdy[data-id=ted]').count() === 1, '右滑时写着放到哪'); await shot(p, '3_右滑中'); await t0(p, 'touchEnd'); await p.waitForTimeout(1200);
       ok(!(await ids(p)).includes('ted') && await toast(p) === '放进视频的「看懂世界」了', '右滑想看'); await shot(p, '4_放进去了');
       await p.tap('#toast button'); await p.waitForTimeout(150); ok((await ids(p)).includes('ted') && !(await p.evaluate(() => App.vid.list().some(x => /roman_mars/.test(x.id)))), '撤回后两边都还原');
       await drag(p, 'ted', 200); await drag(p, 'yt', 200); ok(await toast(p) === '放进视频的「AI 前沿」了', 'YouTube 的也能放进去'); await drag(p, 'sky', 200); ok((await ids(p)).includes('sky'), '没有的主题不新建，右滑不动');

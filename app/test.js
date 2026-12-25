@@ -189,6 +189,8 @@ function findV30AppDir() {
   const scriptVers = ['shell-57.js', 'listen-57.js', 'watch-57.js', 'queue-57.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
   ok(swVer === '5.7' && scriptVers.every(v => v === '5.7'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 5.7`);
 
+  const verNo = '-' + swVer.replace('.', '') + '.js', mixed = ['index.html', 'sw.js', 'shell-57.js', 'listen-57.js', 'watch-57.js', 'queue-57.js'].flatMap(f => (fs.readFileSync(path.join(__dirname, f), 'utf8').match(/\b(?:shell|listen|watch|queue|art)-\d+\.js/g) || []).filter(n => !n.endsWith(verNo)).map(n => f + '：' + n));
+  ok(!mixed.length, '脚本文件名都是这一版的，断网时存的和用的是同一份 ' + mixed);
   const allAppSrc = ['index.html', 'sw.js', 'shell-57.js', 'listen-57.js', 'watch-57.js', 'queue-57.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   ok(!/scroll-snap|scrollLock|\bdeck\b|ArrowRight|ArrowLeft|全部视频|全部播客/.test(allAppSrc), '第 11 步：源码中无 scroll-snap、deck、scrollLock、键盘左右换条与「全部」弹层残留');
   ok(typeof queueMod.continueItem === 'function' && typeof queueMod.nextOfTopic === 'function' && typeof queueMod.historyItems === 'function', 'queue.js 导出 4.0 纯函数');

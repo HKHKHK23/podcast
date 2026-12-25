@@ -1099,7 +1099,7 @@
   if (TODAY) { if (due()) tab = 't'; pullToday(); }
   App.ready4 = true;
   /* 线条画最后取，不挡着打开；取到了再补上，取不到就没有画 */
-  { const s = document.createElement('script'); s.src = 'art-56.js?' + (document.scripts[0]?.src.split('?')[1] || ''); s.onload = () => App.changed(); document.head.append(s); }
+  { const s = document.createElement('script'); s.src = 'art-57.js?' + (document.scripts[0]?.src.split('?')[1] || ''); s.onload = () => App.changed(); document.head.append(s); }
   App.bootVid();
   App.boot();
   draw();
