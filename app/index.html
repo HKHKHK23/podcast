@@ -26,7 +26,7 @@
   --on:light-dark(#fff,#001150);
   --navy:light-dark(#001150,#1b2f9c);
   --ok:light-dark(#2f9e5c,#2f9e5c);
-  --no:light-dark(#d6455d,#d6455d);
+  --no:light-dark(#c2334c,#d6455d);
   --due:light-dark(#9a6200,#f0b429);
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -90,6 +90,10 @@ ul{list-style:none;margin:0;padding:0}
 .ls .cur span,.ls .cur small{font-weight:700;color:var(--ink)}
 .ls .cur em{background:var(--c);color:var(--t);border-radius:7px;width:24px;margin:0 -6px 0 0;line-height:24px;text-align:center;font-weight:700}
 .ls .nx{margin:8px 0}
+.nx p{margin:0;font-size:16px;line-height:1.5}
+.ls .r.ev{flex-wrap:wrap;row-gap:4px;padding:12px 0;text-align:start}
+.ls .r.ev span{flex:1 0 60%;font-weight:600}
+.ls .r.ev p{flex:0 0 100%;margin:0;color:var(--mute);font-size:15px;line-height:1.5}
 .ls .nx:first-child{margin-top:0}
 
 /* 播客播放条：底部一小块 */
@@ -238,8 +242,9 @@ a.r{text-decoration:none}
 .card .tx{color:#fff;font-weight:600}
 .vacts{margin-top:8px;justify-content:space-between;gap:8px}
 .vacts .tx{color:var(--ink);white-space:nowrap}
-.watch-full .ft{display:flex;justify-content:center}
-.wd{display:flex;align-items:center;justify-content:center;min-width:200px;min-height:44px;border-radius:22px;background:var(--sf);color:var(--ink);font-weight:600;font-size:16px}
+/* 横屏的进和出都在画面右上角：竖着看是标题栏右边，转过去就是画面左上角 */
+.full .hd .wd{display:flex;align-items:center;justify-content:center;width:120px;min-height:44px;border-radius:22px;background:var(--act);color:var(--on)}
+.full .hd .wd[hidden]{display:none}
 .cue{min-height:2.8em;padding:8px 20px 0;text-align:center;font-size:17px;line-height:1.45;white-space:pre-line}
 .unwide{display:none}
 .vt{font-size:19px;line-height:1.35;margin:14px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -258,10 +263,10 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 .wide,.wide body{overflow:hidden;overscroll-behavior:none}
 .wide .frame,.wide #tube.on{position:fixed;z-index:20;background:#000;touch-action:none;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);--uw:max(44px,3.4rem);inset:0;color:#fff;max-width:none!important}
 @media(orientation:portrait){.wide .frame,.wide #tube.on{inset:auto;top:0;left:100%;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--t:env(safe-area-inset-right);--b:env(safe-area-inset-left)}}
-.wide .frame .stage,.wide #tube.on .cell{position:absolute;inset:var(--t) calc(var(--r) + var(--uw)) var(--b) var(--l);width:calc(100% - var(--l) - var(--r) - var(--uw));height:calc(100% - var(--t) - var(--b));max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
-.wide .cue{position:absolute;left:var(--l);right:calc(var(--r) + var(--uw));bottom:calc(var(--b) + 72px);z-index:2;min-height:0;padding:4px 10px;pointer-events:none;font-size:19px;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000}
-.wide .unwide{display:flex;align-items:center;justify-content:center;position:absolute;right:var(--r);top:var(--t);bottom:var(--b);width:var(--uw);padding:0;background:#000}
-.wide .unwide i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;width:44px;height:200px;max-height:92%;border-radius:22px;background:#2a2a2e;color:#f4f4f6;font-weight:600;font-size:16px;font-style:normal}
+.wide .frame .stage,.wide #tube.on .cell{position:absolute;inset:var(--t) var(--r) var(--b) calc(var(--l) + var(--uw));width:calc(100% - var(--l) - var(--r) - var(--uw));height:calc(100% - var(--t) - var(--b));max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
+.wide .cue{position:absolute;left:calc(var(--l) + var(--uw));right:var(--r);bottom:calc(var(--b) + 72px);z-index:2;min-height:0;padding:4px 10px;pointer-events:none;font-size:19px;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000}
+.wide .unwide{display:flex;align-items:flex-start;justify-content:center;position:absolute;left:var(--l);top:var(--t);bottom:var(--b);width:var(--uw);padding:0;background:#000}
+.wide .unwide i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;width:44px;height:120px;margin-top:max(0px,20px - var(--t));border-radius:22px;background:#2a2a2e;color:#f4f4f6;font-weight:600;font-size:16px;font-style:normal}
 .wide .toast{display:none}
 .wide .unwide span{display:block;line-height:1.2;white-space:nowrap}
 .wide #tube.on{z-index:4;opacity:1;background:none;pointer-events:none;overflow:visible}
@@ -385,15 +390,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-54.js?r=5.4"></script>
-<script defer src="art-54.js?r=5.4"></script>
-<script defer src="listen-54.js?r=5.4"></script>
-<script defer src="watch-54.js?r=5.4"></script>
-<script defer src="queue-54.js?r=5.4"></script>
+<script defer src="shell-55.js?r=5.5"></script>
+<script defer src="listen-55.js?r=5.5"></script>
+<script defer src="watch-55.js?r=5.5"></script>
+<script defer src="queue-55.js?r=5.5"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-54.js','art-54.js','listen-54.js','watch-54.js','queue-54.js'];
+  var qs=q?'?'+q:'',FS=['shell-55.js','listen-55.js','watch-55.js','queue-55.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -401,7 +405,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-54.js'&&typeof App==='object')||(f==='art-54.js'&&typeof App==='object'&&App.art)||(f==='listen-54.js'&&typeof App==='object'&&App.ep)||(f==='watch-54.js'&&typeof App==='object'&&App.vid)||(f==='queue-54.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-55.js'&&typeof App==='object')||(f==='listen-55.js'&&typeof App==='object'&&App.ep)||(f==='watch-55.js'&&typeof App==='object'&&App.vid)||(f==='queue-55.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

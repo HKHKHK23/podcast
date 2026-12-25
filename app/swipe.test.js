@@ -44,7 +44,7 @@ const srv = http.createServer((q, r) => {
     { const { p, c } = await open();
       ok(await p.locator('.ok1,.ta').count() === 0 && await p.locator('.fd button:visible').evaluateAll(l => l.filter(e => !e.matches('.cd') && e.offsetWidth > 2).length) === 0, '卡片上没有别的按钮');
       ok(/左滑收走/.test(await p.textContent('.sep.l')), '第一次打开说一次怎么用'); await shot(p, '1_图文');
-      ok(await p.locator('[data-id=ted] .nd svg').count() === 1 && await p.locator('[data-id=a0] .nd svg').count() === 0 && /18 分钟/.test(await p.textContent('[data-id=ted] .nd')) && /在 YouTube 看/.test(await p.textContent('[data-id=yt] .nd')), '能放的有小播放标记和时长，去 YouTube 的先说');
+      ok(await p.locator('[data-id=ted] .nd svg').count() === 1 && await p.locator('[data-id=a0] .nd svg').count() === 0 && /18 分钟/.test(await p.textContent('[data-id=ted] .nd')) && /跳到 YouTube 看/.test(await p.textContent('[data-id=yt] .nd')), '能放的有小播放标记和时长，去 YouTube 的先说');
       await p.locator('.cd[data-id=a0]').tap(); ok((await p.evaluate(() => OPENED)).join() === 'https://example.com/a0', '点整张卡片打开原文'); ok((await get(p, 'today-open')).a0 > 0, '记下点开过');
       await drag(p, 'a0', -60); ok((await ids(p))[0] === 'a0' && await p.$eval('.cd[data-id=a0]', e => e.getBoundingClientRect().left) < 25, '划一点点松手，弹回原处'); ok((await p.evaluate(() => OPENED)).length === 1, '划过不算点');
       await drag(p, 'a0', -150, { stay: 1 }); ok(await p.textContent('[data-id=a0] .un') === '收走' && await p.locator('.nt1.sw.rdy[data-id=a0]').count() === 1, '划的时候底下写着收走'); await shot(p, '2_左滑中'); await t0(p, 'touchMove', 330, 200); await t0(p, 'touchCancel'); await p.waitForTimeout(300); ok((await ids(p))[0] === 'a0', '系统打断时不收走');

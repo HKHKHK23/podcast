@@ -28,6 +28,8 @@ const srv = http.createServer((q, r) => {
     const c = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 664 }, hasTouch: true, isMobile: true, colorScheme: 'dark', deviceScaleFactor: 2, serviceWorkers: 'block', userAgent: o.ua });
     await c.route(/youtube\.com\/iframe_api/, r => setTimeout(() => r.fulfill({ contentType: 'text/javascript', body: YT }).catch(() => {}), o.slow || 0));
     await c.route(/youtube\.com\/(oembed|watch)/, r => r.fulfill({ contentType: 'text/html', body: '<title>yt</title>' }));
+    /* 现在默认跳到 YouTube；嵌入那条老路留着，这里大多数用例验它 */
+    if (!o.jump) await c.addInitScript(() => { if (localStorage.getItem('app-yt-out') === null) localStorage.setItem('app-yt-out', '0'); });
     if (o.init) await c.addInitScript(o.init);
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(6000);
     await p.goto(URL0); await p.waitForSelector('.tp'); return { p, c };
@@ -96,8 +98,25 @@ const srv = http.createServer((q, r) => {
       const [m] = await Promise.all([c.waitForEvent('page'), p.tap('.r:has-text("第三条")')]);
       ok(/aaaaaaaaaa3/.test(m.url()), '以后点一条直接去 YouTube'); await m.close();
       const [k] = await Promise.all([c.waitForEvent('page'), p.tap('[data-a=fin]')]); ok(/aaaaaaaaaa1/.test(k.url()), '「看完了，下一条」直接去下一条'); await k.close();
-      await p.tap('button:has-text("在这里放")'); ok(await wait(p, () => P.s === 1 && document.querySelector('#tube.on')), '「在这里放」换回来');
+      ok(await p.locator('button:has-text("在这里放")').count() === 0, '没有「在这里放」');
       ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
+    }
+    { /* 默认：不嵌入、不连播放器，点一条直接跳 */
+      const { p, c } = await open({ jump: true }); await topic(p, '审美'); await p.waitForTimeout(600);
+      ok(/跳到 YouTube 看/.test(await p.textContent('#pg')), '点之前写明会跳到 YouTube'); ok(await p.evaluate(() => !window.P), '没去加载 YouTube 播放器');
+      const [n] = await Promise.all([c.waitForEvent('page'), p.tap('.nx')]); ok(/aaaaaaaaaa1/.test(n.url()), '点一下就去 YouTube'); await n.close();
+      ok(await p.locator('.wd').count() === 0, '跳走的没有「横屏」'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
+    }
+    { /* 值得看的证据：点开前就有，全文显示，看完收起；YouTube 的开始时间不当成看到哪 */
+      const EV = '2026-10-06 发布。' + '第 33 分钟说清了一件事。'.repeat(14) + '存疑：没给数据。';
+      Object.assign(PICKS.items[0], { ev: EV, url: PICKS.items[0].url + '&t=125s' }); Object.assign(PICKS.items[1], { ev: '<b>第二段</b>', url: PICKS.items[1].url + '&t=65s' });
+      const { p, c } = await open({ jump: true }); ok(await p.locator('#mini').isHidden(), '没点开过的不进「接着看」'); await topic(p, '审美');
+      ok(await p.textContent('.nx p') === EV && await p.locator('.nx p').evaluate(e => e.scrollHeight <= e.clientHeight + 1), '大卡上证据显示全'); ok(/跳到 YouTube 看，从 2:05 开始/.test(await p.textContent('.nx span')), '按钮写明跳走和从几分几秒开始');
+      ok(await p.textContent('.r.ev p') === '<b>第二段</b>' && /跳到 YouTube/.test(await p.textContent('.r.ev small')), '其余几条也有证据，写明跳走'); ok(await p.evaluate(() => { const e = document.querySelector('.ls'); return e.scrollWidth <= e.clientWidth; }), '不能左右滑');
+      const [n] = await Promise.all([c.waitForEvent('page'), p.tap('.nx')]); ok(/aaaaaaaaaa1&t=125s/.test(n.url()), '从 2:05 开始'); await n.close();
+      const [k] = await Promise.all([c.waitForEvent('page'), p.tap('[data-a=fin]')]); await k.close(); await p.tap('#full .hd button:has-text("返回")'); await p.waitForTimeout(300); ok(await p.locator('.r.ok p').count() === 0, '看完的不再显示证据');
+      const [m] = await Promise.all([c.waitForEvent('page'), p.tap('.r.ok')]); ok(/&t=125s/.test(m.url()), '看完再点，还是从推荐那一秒'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
+      for (const x of PICKS.items) { delete x.ev; x.url = x.url.replace(/&t=.*/, ''); }
     }
     { /* iPhone 用 youtube:// */
       const { p, c } = await open({ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1' });
@@ -106,7 +125,7 @@ const srv = http.createServer((q, r) => {
       await wait(p, () => window.P); await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1); await p.tap('[data-a=app]'); await p.waitForTimeout(400);
       ok(seen.some(u => /^youtube:\/\/www\.youtube\.com\/watch\?v=aaaaaaaaaa1/.test(u)), 'iPhone 用 youtube:// 直接叫 App：' + seen);
       ok(await wait(p, () => /没跳过去/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden), '没跳过去时给「用网页打开」');
-      await p.evaluate(() => { document.getElementById('toast').hidden = true; }); await p.tap('button:has-text("打开 YouTube")'); await p.tap('button:has-text("在这里放")'); await p.waitForTimeout(3000); ok(await p.evaluate(() => P.s === 1 && document.getElementById('toast').hidden), '换回这里放以后不再弹「没跳过去」'); await c.close();
+await c.close();
     }
     { /* 失效条目：没笔记撤掉，有笔记留着 */
       const mk = (vid, notes) => ({ site: 'bili', vid, page: 1, title: '旧条' + vid, by: '', dur: 1, pos: 5, done: 0, re: 0, added: 1, sum: '', topic: '审美', notes });
@@ -122,7 +141,7 @@ const srv = http.createServer((q, r) => {
     { /* 手机真横过来 */
       const { p, c } = await open({ w: 844, h: 390 }); await wait(p, () => window.P);
       ok(await p.evaluate(() => [...document.querySelectorAll('.tp')].every(e => e.offsetWidth > 300 && e.offsetHeight >= 110)), '真横屏首页主题不缩成小方块'); await p.screenshot({ path: path.join(OUT, '真横_首页.png') });
-      await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1); await p.tap('.wd'); await p.waitForTimeout(150);
+      await topic(p, '审美'); await p.tap('.nx'); await wait(p, () => P.s === 1); await p.waitForTimeout(150);
       const same = () => p.evaluate(() => { const a = document.querySelector('#tube iframe').getBoundingClientRect(), s = document.querySelector('#full .stage').getBoundingClientRect(); return s.width > 300 && ['x', 'y', 'width', 'height'].every(k => Math.abs(a[k] - s[k]) < 1); });
       ok(await same(), '真横屏时播放器铺满画面区'); await p.screenshot({ path: path.join(OUT, '真横_横屏.png') });
       await p.setViewportSize({ width: 390, height: 664 }); await p.waitForTimeout(150); ok(await same(), '横着转回竖着，仍铺满');
