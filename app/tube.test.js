@@ -105,7 +105,7 @@ const srv = http.createServer((q, r) => {
       const { p, c } = await open({ jump: true }); await topic(p, '审美'); await p.waitForTimeout(600);
       ok(/跳到 YouTube 看/.test(await p.textContent('#pg')), '点之前写明会跳到 YouTube'); ok(await p.evaluate(() => !window.P), '没去加载 YouTube 播放器');
       const [n] = await Promise.all([c.waitForEvent('page'), p.tap('.nx')]); ok(/aaaaaaaaaa1/.test(n.url()), '点一下就去 YouTube'); await n.close();
-      ok(await p.locator('.wd').count() === 0, '跳走的没有「横屏」'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
+      ok(await p.locator('.wd').count() === 0, '跳走的没有全屏图标'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
     }
     { /* 值得看的证据：点开前就有，全文显示，看完收起；YouTube 的开始时间不当成看到哪 */
       const EV = '2026-10-06 发布。' + '第 33 分钟说清了一件事。'.repeat(14) + '存疑：没给数据。';

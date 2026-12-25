@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""画主题卡片上的线条画，写进 app/art-56.js。用法：python3 tools/line_art.py
+"""画主题卡片上的线条画，写进 app/art-57.js。用法：python3 tools/line_art.py
 像手画的：每一笔有轻重（中间粗、两头收尖）、有一点抖，重要的线再描一遍，不完全重合。加新主题就在 ART 里加一个画法。"""
 import math, pathlib, random
 import numpy as np
@@ -155,4 +155,4 @@ if __name__ == '__main__':
     for n, (k, f) in enumerate(ART.items()):
         p = Pen(41 + n); f(p); out.append(f"    '{k}': '{''.join(p.out)}',")
     out += ['  };', '  return t => `<svg class="art" viewBox="0 0 215 150" aria-hidden="true"><path d="${A[t] || A[\'\']}"/></svg>`;', '})();', '']
-    pathlib.Path(__file__).resolve().parent.parent.joinpath('app/art-56.js').write_text('\n'.join(out), 'utf8')
+    pathlib.Path(__file__).resolve().parent.parent.joinpath('app/art-57.js').write_text('\n'.join(out), 'utf8')
