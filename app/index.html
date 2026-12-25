@@ -273,6 +273,18 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 @media(orientation:landscape){.wide #tube.on{width:auto;height:auto}}
 .wide #tube.on .cell{pointer-events:auto}
 
+/* 文章的中文要点 */
+.read-full .body{padding-top:8px;padding-bottom:calc(28px + env(safe-area-inset-bottom));font-size:17px;line-height:1.7}
+.read-full small{color:var(--mute);font-size:15px}
+.read-full h2{font-size:24px;line-height:1.35;margin:4px 0 14px}
+.read-full h3{font-size:15px;color:var(--mute);margin:22px 0 4px}
+.read-full p{margin:0}
+.read-full .ld{font-size:20px;line-height:1.6;font-weight:600}
+.read-full ul{margin:18px 0 0;padding:0;list-style:none}
+.read-full li{padding:12px 0;border-top:1px solid var(--hair)}
+.read-full a{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin-top:22px;border-top:1px solid var(--hair);color:var(--ink);font-weight:600;text-decoration:none}
+.read-full a svg{width:18px;height:18px}
+
 /* 文稿与题目 */
 .reader h2{font-size:21px;margin:14px 0 6px;line-height:1.3}
 .reader h3{font-size:15px;margin:20px 0 6px;color:var(--mute)}
@@ -342,7 +354,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   #home{max-width:480px}
   .sheet{max-width:480px}
   .full.ear-full .full-in{max-width:480px}
-  .full.reader-full .full-in{max-width:480px}
+  .full.reader-full .full-in,.full.read-full .full-in{max-width:480px}
   .full.watch-full .full-in{max-width:960px}
   .full.watch-full .stage,html:not(.wide) #tube{border-radius:16px}
 }
@@ -390,14 +402,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-55.js?r=5.5"></script>
-<script defer src="listen-55.js?r=5.5"></script>
-<script defer src="watch-55.js?r=5.5"></script>
-<script defer src="queue-55.js?r=5.5"></script>
+<script defer src="shell-56.js?r=5.6"></script>
+<script defer src="listen-56.js?r=5.6"></script>
+<script defer src="watch-56.js?r=5.6"></script>
+<script defer src="queue-56.js?r=5.6"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-55.js','listen-55.js','watch-55.js','queue-55.js'];
+  var qs=q?'?'+q:'',FS=['shell-56.js','listen-56.js','watch-56.js','queue-56.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -405,7 +417,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-55.js'&&typeof App==='object')||(f==='listen-55.js'&&typeof App==='object'&&App.ep)||(f==='watch-55.js'&&typeof App==='object'&&App.vid)||(f==='queue-55.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-56.js'&&typeof App==='object')||(f==='listen-56.js'&&typeof App==='object'&&App.ep)||(f==='watch-56.js'&&typeof App==='object'&&App.vid)||(f==='queue-56.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
