@@ -598,13 +598,14 @@
   }
   /* 长文章在这里看中文要点，不跳出去；想看原文再点最后一行 */
   function openRead(x, replaceNav) {
-    const at = (document.querySelector('.fd') || {}).scrollTop || 0, wrap = document.createElement('div');
+    const box = document.querySelector('.fd'), wrap = document.createElement('div');
+    if (box) mark(box); // 记住正看着哪张；锁屏久了回来会重排，记像素对不上
     const part = t => { const m = /^([^：。，]{1,5})：/.exec(t); return m ? `<h3>${esc(m[1])}</h3><p>${esc(t.slice(m[0].length))}</p>` : `<p>${esc(t)}</p>`; };
     wrap.className = 'full-in';
     wrap.innerHTML = `<div class="hd"><button type="button">返回</button></div><div class="body"><small>${esc([x.by, x.pub && pubText(x.pub)].filter(Boolean).join('，'))}</small><h2>${esc(x.title)}</h2><p class="ld">${esc(x.zh[0])}</p>` +
       (x.zh.length > 1 ? `<ul>${x.zh.slice(1).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '') + x.text.slice(1).map(part).join('') + (x.why ? `<h3>用处</h3><p>${esc(x.why)}</p>` : '') +
       (x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">看原文${x.lang && !/^中文/.test(x.lang) ? `（${esc(x.lang)}）` : ''}${svg('chev')}</a>` : '') + '</div>';
-    const shut = () => { App.setFull(''); App.changed(); const f = document.querySelector('.fd'); if (f) f.scrollTop = at; };
+    const shut = () => { App.setFull(''); App.changed(); if (document.querySelector('.fd')) place(); };
     if (replaceNav) nav.replace(shut); else nav.push(shut);
     wrap.querySelector('.hd button').onclick = () => { shut(); nav.pop(1); };
     App.setFull('read', wrap);
