@@ -37,6 +37,23 @@
    "url": "https://sspai.com/post/120381"
   },
   {
+   "id": "wip-smallpox-cost",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-04",
+   "add": "2026-12-25",
+   "title": "消灭天花，花的钱只够修十几英里高速",
+   "by": "Works in Progress · Saloni Dattani",
+   "lang": "英文",
+   "text": [
+    "总共花了不到 20 亿美元（按今天的钱算）。关键是换了打法：疫苗不够，就只给病人接触过的人打。在尼日利亚东部，五个月就控制住了，打疫苗的人还不到十分之一。",
+    "证据：「A ring and a prayer」那一节讲这个打法怎么来的。它差点没做成：1966 年美国代表私下想把预算砍半，世卫组织的总预算只多两票通过。",
+    "要打折扣：总花费是估算，文中脚注承认没有当年的完整数字；很多细节来自亲历者的回忆录，强行上门和发现金奖励的争议写得少。"
+   ],
+   "why": "资源不够时，先问：最少只管住哪些人、哪些环节，事情就能断掉？",
+   "url": "https://www.worksinprogress.news/p/how-the-world-wiped-out-smallpox"
+  },
+  {
    "id": "yt-eog15BLdmh4",
    "zone": "图文",
    "topic": "生物",
@@ -91,6 +108,23 @@
    "url": "https://www.asimov.press/p/recipe"
   },
   {
+   "id": "as-design-flowers",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-10-08",
+   "add": "2026-12-25",
+   "title": "在花苞上点一滴药水，花瓣就长出图案",
+   "by": "Asimov Press · Nick Desnoyer 访谈",
+   "lang": "英文",
+   "text": [
+    "他把矮牵牛做成「活画布」：花苞碰到地塞米松，色素基因约 16 小时后打开，点哪里，哪里就变色。他还用甜菜的三个基因，把拟南芥做成粉色的小玫瑰。",
+    "证据：Desnoyer 是英国 Sainsbury 实验室的博士后，讲的是自己做的东西，页面有全文。1:28 讲画布，40:38 讲小玫瑰：拟南芥一代约一个半月，前后做了约一年。",
+    "要打折扣：「活画布」只是第一版，文中没提论文，他说还要约两年；他正在为自己的工作室筹钱。"
+   ],
+   "why": "诱导表达、突变体杂交、基因沉默，课本上的三个词，在一朵花上全看得到。",
+   "url": "https://www.asimov.press/p/flowers"
+  },
+  {
    "id": "yt-p5bC9gIP3hQ",
    "zone": "图文",
    "topic": "看懂世界",
@@ -109,6 +143,23 @@
    "act": "去 YouTube 看",
    "media": "视频",
    "why": "看到「甲导致乙」，先找一个甲更强、乙却没发生的年份来检验。"
+  },
+  {
+   "id": "wip-uglier-buildings",
+   "zone": "图文",
+   "topic": "审美",
+   "pub": "2026-12-16",
+   "add": "2026-12-25",
+   "title": "新房子真的变丑了，不是我们怀旧",
+   "by": "Works in Progress · Samuel Hughes",
+   "lang": "英文",
+   "text": [
+    "常见的说法是，每代人都嫌弃自己的建筑，过几十年就喜欢了。作者不同意：以前的人大多喜欢新房子，觉得老房子更好是近代才有的事。",
+    "证据：「The vintage effect」一节用房价说话：在英国，战前的房子扣掉大小和地段后，平均比 1990 年以后建的贵 19%。各种调查里，60% 到 90% 的欧美人更喜欢 1914 年以前的建筑。",
+    "要打折扣：作者有立场，他就是这本杂志的编辑。他也承认美国的数据很零散，还没人把历史房价完整算过；老房子贵，也可能因为难看的早就拆了。"
+   ],
+   "why": "学设计的人越学，喜好离普通人越远。做给大家看的东西，要找外行来挑。",
+   "url": "https://www.worksinprogress.news/p/will-we-ever-love-modern-architecture"
   },
   {
    "id": "co-fanion-locomotion",
@@ -145,61 +196,6 @@
    "url": "https://www.thisiscolossal.com/2026/12/christopher-dormoy-round-and-round-timelapse-ice-video/"
   },
   {
-   "id": "shizilukou-yage-feed",
-   "zone": "图文",
-   "topic": "科技访谈",
-   "media": "播客",
-   "pub": "2026-10-12",
-   "title": "AI 答得空，多半是它不知道你的情况",
-   "by": "十字路口 · 鸭哥",
-   "lang": "中文",
-   "dur": 4352,
-   "ep": "shizilukou-yage",
-   "text": [
-    "做 AI 培训的鸭哥把录音、笔记和健康数据存成普通文件给 AI 读，不搭复杂系统。他也讲了失败：每天拍照三四个月，没找到用处，停了。",
-    "全长约 1 小时 13 分钟，中文。先听 30:04 到 33:14，讲资料怎么存；再听 39:00 到 43:22，讲怎么让 AI 看着数据自己改。",
-    "要打折扣：他在卖 AI 课。他说喝酒那晚睡得更好，只是自己几十天的记录；2025 年一篇汇总研究的结论是，少量酒也会减少做梦的那段睡眠。粉丝数也是他自己说的，没核实。"
-   ],
-   "why": "问 AI 之前，先给它三样：背景、以前试过什么、怎样算好。",
-   "url": "https://www.xiaoyuzhoufm.com/episode/6aca7f91e742e36efcc10957",
-   "act": "开始听",
-   "add": "2026-12-25"
-  },
-  {
-   "id": "qt-alquraishi",
-   "zone": "图文",
-   "topic": "生物",
-   "pub": "2026-12-14",
-   "add": "2026-12-24",
-   "title": "被 AlphaFold 超过的人，给同行的建议",
-   "by": "Quanta",
-   "lang": "英文",
-   "text": [
-    "研究蛋白质折叠多年的 AlQuraishi，被 AlphaFold 超过。他给数学家的建议是去做还没解决的问题。眼下 AI 还拼不好几十个蛋白组成的大复合体。",
-    "证据：他是哥伦比亚大学的研究者，说的是自己的亲身经历。原文是问答，由 Claire L. Evans 采访。",
-    "要打折扣：一个人的经验。他说 2035 年前后会有虚拟细胞，是猜测，没给依据。"
-   ],
-   "why": "选课题时先问一句：AI 现在能不能做。",
-   "url": "https://www.quantamagazine.org/a-protein-folding-expert-would-like-a-word-with-mathematicians-20261214/"
-  },
-  {
-   "id": "wp-machines-in-my-sleep",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12-21",
-   "add": "2026-12-24",
-   "title": "睡一觉，AI 做完了几个项目",
-   "by": "One Useful Thing",
-   "lang": "英文",
-   "text": [
-    "教授 Mollick 让 AI 自己连做几小时到一整夜，做出游戏、影片和一篇论文。普通任务有 52% 能直接用，最难的只有 11%。",
-    "证据：他在沃顿商学院研究 AI 怎么用在工作里，自己说明不收 AI 公司的钱。数字在原文「对人意味着什么」那一节。",
-    "要打折扣：打分的也是 AI，还是同一个模型的分身；换更严的模型打，降到 42% 和 8%。题目是虚构的工作任务。"
-   ],
-   "why": "挑一件你内行、判断得了好坏的事，整件交给 AI。",
-   "url": "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep"
-  },
-  {
    "id": "yt-R6fZR_9kmIw",
    "zone": "图文",
    "topic": "AI 前沿",
@@ -218,6 +214,94 @@
    "url": "https://www.youtube.com/watch?v=R6fZR_9kmIw&t=73s",
    "act": "去 YouTube 看",
    "add": "2026-12-25"
+  },
+  {
+   "id": "in-onomatopia",
+   "zone": "图文",
+   "topic": "设计和好玩",
+   "pub": "2026-12-08",
+   "add": "2026-12-25",
+   "title": "五座会唱歌的小游乐园，伦敦看到 1 月 7 日",
+   "by": "It's Nice That · Jenny Brewer",
+   "lang": "英文",
+   "text": [
+    "声音艺术家 Yuri Suzuki 做了五个会动、会响的小模型：过山车、摩天轮、碰碰车、滑梯、旋转木马，每个有自己的配乐，可以上手摸。",
+    "证据：地点和日期写在文中：伦敦 Pentagram 办公室里的 Osh Gallery，开到 2027 年 1 月 7 日。他说做这些就是要让人动手玩。",
+    "要打折扣：这里只读了文章，声音没听，现场没看。文中没写票价、开放时间和尺寸，去之前要查画廊官网。"
+   ],
+   "why": "熟悉的东西加上声音，人就会想伸手。做互动小作品可以照着想。",
+   "url": "https://www.itsnicethat.com/articles/yuri-suzuki-onomatopia-art-project-081226"
+  },
+  {
+   "id": "wip-supermarket",
+   "zone": "图文",
+   "topic": "看懂世界",
+   "pub": "2026-12-01",
+   "add": "2026-12-25",
+   "title": "超市最大的好处，是没人搭理你",
+   "by": "Works in Progress · Virginia Postrel",
+   "lang": "英文",
+   "text": [
+    "以前买菜要店员一样样拿。改成自己拿以后，活从店员转到顾客手里，价格降了，品牌兴起了。冷冰冰也有好处：店员没法看人下菜碟。",
+    "证据：第 12 段引社会学家 Charles S. Johnson 1943 年的书：美国南方的黑人说，自助商店里歧视更少。第 17 段引一位伦敦主妇的信，说机器和货架不看身份。",
+    "要打折扣：是专栏随笔，靠的是几个人的话和旧报纸，没有统计；也没写把活推给顾客的坏处。"
+   ],
+   "why": "看自助点单、自助结账时多想一层：谁省了事，谁多干了活，谁因此更自在？",
+   "url": "https://www.worksinprogress.news/p/the-invention-of-the-supermarket"
+  },
+  {
+   "id": "qt-alquraishi",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-12-14",
+   "add": "2026-12-24",
+   "title": "被 AlphaFold 超过的人，想对数学家说的话",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "研究蛋白质折叠多年的 AlQuraishi，被 AlphaFold 超过。他对数学家说，跟 AI 较劲没有意义；做科学，本来就是去解眼下还解不了的题。眼下 AI 还拼不好几十个蛋白组成的大复合体。",
+    "证据：他是哥伦比亚大学的研究者，说的是自己的亲身经历。原文是问答，由 Claire L. Evans 采访。",
+    "要打折扣：一个人的经验。他说 2035 年前后会有虚拟细胞，是猜测，没给依据。"
+   ],
+   "why": "选课题时先问一句：AI 现在能不能做。",
+   "url": "https://www.quantamagazine.org/a-protein-folding-expert-would-like-a-word-with-mathematicians-20261214/"
+  },
+  {
+   "id": "yt-08qlns-fS5o",
+   "zone": "图文",
+   "topic": "生物",
+   "media": "视频",
+   "pub": "2026-12-17",
+   "title": "细胞里其实挤得要命，教学动画骗了你",
+   "by": "Be Smart",
+   "lang": "英文",
+   "dur": 1157,
+   "text": [
+    "那段「小蛋白扛着大包走路」的动画太干净了。真实录像里，驱动蛋白会滑下来、走错路、退回去。细胞里塞满分子，靠不停乱撞，撞够次数，事情才办成。",
+    "全长 19 分钟，英文，没有中文字幕。最值得看 8:09 到 12:50，点过去直接到这一段：从花粉乱动，讲到零件摇一摇自己拼成球。17:38 到 18:29 是广告。",
+    "要打折扣：片中数字都没给出处。查了「一个细胞约 100 亿个蛋白」，2013 年一篇论文估的也是这个量级，但别的实测值低 3 到 10 倍；其余数字没核实。"
+   ],
+   "why": "看分子动画时记住：它为了好懂，删掉了拥挤和乱撞，分子也没有「目的」。",
+   "url": "https://www.youtube.com/watch?v=08qlns-fS5o&t=489s",
+   "act": "去 YouTube 看",
+   "add": "2026-12-25"
+  },
+  {
+   "id": "wp-machines-in-my-sleep",
+   "zone": "图文",
+   "topic": "AI 前沿",
+   "pub": "2026-12-21",
+   "add": "2026-12-24",
+   "title": "睡一觉，AI 做完了几个项目",
+   "by": "One Useful Thing",
+   "lang": "英文",
+   "text": [
+    "教授 Mollick 让 AI 自己连做几小时到一整夜，做出游戏、影片和一篇论文。普通任务有 52% 能直接用，最难的只有 11%。",
+    "证据：他在沃顿商学院研究 AI 怎么用在工作里，自己说明不收 AI 公司的钱。数字在原文「对人意味着什么」那一节。",
+    "要打折扣：打分的也是 AI，还是同一个模型的分身；换更严的模型打，降到 42% 和 8%。题目是虚构的工作任务。"
+   ],
+   "why": "挑一件你内行、判断得了好坏的事，整件交给 AI。",
+   "url": "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep"
   },
   {
    "id": "mit-ai-science",
@@ -247,65 +331,11 @@
    "lang": "英文",
    "text": [
     "Jacob Witten 的突变让身体完全造不出 CFTR 蛋白，现有的药对他没用。他做出能把 RNA 送进肺里的脂质颗粒，在小鼠和雪貂的气道里见效。",
-    "证据：他既是病人，也是凯斯西储大学的助理教授。「给肺用的脂质」那一节写到，新配方 FO-32 在小鼠身上比对照的配方好 2 到 3 倍。",
+    "证据：他既是病人，也是凯斯西储大学的助理教授。「给肺用的脂质」那一节写到，新配方 FO-32 在小鼠身上好了 2 到 3 倍，但没写和哪种配方比。",
     "要打折扣：文中只有动物结果，没给原始数据，他也在为这个方向找资助。别家做过的吸入试验，到现在还没有成功的。"
    ],
    "why": "难点常常不在基因，在怎么送进去：黏液、免疫反应、干细胞藏得深。看基因疗法先找这一段。",
    "url": "https://www.asimov.press/p/cystic-fibrosis"
-  },
-  {
-   "id": "yt-08qlns-fS5o",
-   "zone": "图文",
-   "topic": "生物",
-   "media": "视频",
-   "pub": "2026-12-17",
-   "title": "细胞里其实挤得要命，教学动画骗了你",
-   "by": "Be Smart",
-   "lang": "英文",
-   "dur": 1157,
-   "text": [
-    "那段「小蛋白扛着大包走路」的动画太干净了。真实录像里，驱动蛋白会滑下来、走错路、退回去。细胞里塞满分子，靠不停乱撞，撞够次数，事情才办成。",
-    "全长 19 分钟，英文，没有中文字幕。最值得看 8:09 到 12:50，点过去直接到这一段：从花粉乱动，讲到零件摇一摇自己拼成球。17:38 到 18:29 是广告。",
-    "要打折扣：片中数字都没给出处。查了「一个细胞约 100 亿个蛋白」，2013 年一篇论文估的也是这个量级，但别的实测值低 3 到 10 倍；其余数字没核实。"
-   ],
-   "why": "看分子动画时记住：它为了好懂，删掉了拥挤和乱撞，分子也没有「目的」。",
-   "url": "https://www.youtube.com/watch?v=08qlns-fS5o&t=489s",
-   "act": "去 YouTube 看",
-   "add": "2026-12-25"
-  },
-  {
-   "id": "qt-eth-disproof",
-   "zone": "图文",
-   "topic": "看懂世界",
-   "pub": "2026-12-21",
-   "add": "2026-12-24",
-   "title": "AI 动摇了计算机科学的地基",
-   "by": "Quanta",
-   "lang": "英文",
-   "text": [
-    "OpenAI 和 Anthropic 各自找到更快解 3SAT 难题的方法，「指数时间假设」被推翻，几百个建在它上面的结论要重看。P 是否等于 NP 仍没解决。",
-    "证据：记者 Erica Klarreich 采访了没参与的专家，MIT 的 Ryan Williams 说，至少等一两年才看得清影响。",
-    "要打折扣：文章没说这些证明有没有经过同行评审。对日常加密有多大影响，也还不知道。"
-   ],
-   "why": "一个大家默认成立几十年的前提也会倒。读结论时，先看它建在哪条假设上。",
-   "url": "https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/"
-  },
-  {
-   "id": "sm-claude-56",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12-21",
-   "add": "2026-12-24",
-   "title": "Claude 5.6 更强了，也多了一条限制",
-   "by": "Simon Willison",
-   "lang": "英文",
-   "text": [
-    "他试用后说能力是大升级，价格没变。但 Anthropic 说，从下一个 Opus 模型开始会拦大模型预训练方面的研究，他认为这像是「上了楼把梯子抽走」。",
-    "证据：作者 Simon Willison 是网站框架 Django 的创建者之一，一直逐个试新模型。限制那句引自 Anthropic 联合创始人 Sam McCandlish 的原话，文中有出处。",
-    "要打折扣：他只试了几个创意小任务，不是系统评测。"
-   ],
-   "why": "做 AI 训练研究的人，要留一个别家模型备用。",
-   "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/"
   },
   {
    "id": "yt-A_5xGnBny0k",
@@ -328,21 +358,21 @@
    "why": "差一百倍时，别在老办法上加码，换一个变量。"
   },
   {
-   "id": "or-state-2026",
+   "id": "qt-eth-disproof",
    "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12",
+   "topic": "看懂世界",
+   "pub": "2026-12-21",
    "add": "2026-12-24",
-   "title": "今年 AI 的价格跌了多少",
-   "by": "OpenRouter",
+   "title": "AI 动摇了计算机科学的地基",
+   "by": "Quanta",
    "lang": "英文",
    "text": [
-    "在 OpenRouter 上，每百万 token 的平均价格从 1 月的 0.88 美元降到 11 月的 0.14 美元，跌了 84%。开放权重的模型处理了 78% 的量，花费只占约四分之一。",
-    "证据：统计了一整年的 2,090 亿次请求；价格在图 V.1，占比在图 IV.1，数据到 11 月 30 日。",
-    "要打折扣：这是平台自己的数据，不代表整个市场；价格只算付费的用量，不含免费模型。"
+    "OpenAI 和 Anthropic 各自找到更快解 3SAT 难题的方法，「指数时间假设」被推翻，几百个建在它上面的结论要重看。P 是否等于 NP 仍没解决。",
+    "证据：记者 Erica Klarreich 采访了没参与的专家，MIT 的 Ryan Williams 说，至少等一两年才看得清影响。",
+    "要打折扣：文章没说这些证明有没有经过同行评审。对日常加密有多大影响，也还不知道。"
    ],
-   "why": "重活先拿便宜的开放模型试一遍，不够好再换贵的。",
-   "url": "https://openrouter.ai/state-of-ai/2026"
+   "why": "一个大家默认成立几十年的前提也会倒。读结论时，先看它建在哪条假设上。",
+   "url": "https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/"
   },
   {
    "id": "ry-423",
@@ -362,27 +392,6 @@
    "url": "https://www.ruanyifeng.com/blog/2026/12/weekly-issue-423.html"
   },
   {
-   "id": "kejizaozhidao-s10e29-feed",
-   "zone": "图文",
-   "topic": "科技访谈",
-   "media": "播客",
-   "pub": "2026-09-09",
-   "title": "虚拟细胞要多准，才能代替做实验",
-   "by": "科技早知道 S10E29 · 宋乐",
-   "lang": "中文",
-   "dur": 4140,
-   "ep": "kejizaozhidao-s10e29",
-   "text": [
-    "做虚拟细胞的宋乐给了一把尺子：同一个实验重复做两次，结果本来就有误差；AI 的预测和实验差得不比这个大，才算能用。他还说，细胞种类比细胞数量更缺。",
-    "全长约 1 小时 9 分钟，中文。只听 48:40 到 55:14 就够，前半段多是个人经历。",
-    "要打折扣：9 月的节目，留着是因为这把尺子现在还能用。他讲的是自家公司的方向，「四五年后可用」没给依据。2025 年 8 月《Nature Methods》一篇论文比了 7 个深度学习模型，预测敲掉基因后的变化，没有一个赢过简单的线性算法。"
-   ],
-   "why": "看到「AI 预测很准」，先问：和重复做一次实验比，差多少？和最简单的算法比呢？",
-   "url": "https://www.xiaoyuzhoufm.com/episode/6aa12bd6473fa8a5be30ea82",
-   "act": "开始听",
-   "add": "2026-12-25"
-  },
-  {
    "id": "cp-antibiotics",
    "zone": "图文",
    "topic": "看懂世界",
@@ -398,23 +407,6 @@
    ],
    "why": "三个原因叠在一起：新药难找、卖不出价、临床试验更贵。",
    "url": "https://www.construction-physics.com/p/why-did-big-pharmaceutical-companies"
-  },
-  {
-   "id": "qt-dna-repair",
-   "zone": "图文",
-   "topic": "生物",
-   "pub": "2026-11-23",
-   "add": "2026-12-24",
-   "title": "基因编辑，靠的是细胞自己的维修队",
-   "by": "Quanta",
-   "lang": "英文",
-   "text": [
-    "CRISPR 只负责把 DNA 剪断，接回去靠细胞自己。直接接上会丢掉几个字母、留下突变；照模板补更准，但只在细胞分裂时才有。",
-    "证据：采访了 Penny Jeggo 等修复领域的研究者。关键一步来自 Maria Jasin 1994 年的实验：故意剪断 DNA，插入基因的效率大大提高。作者 Annie Melchor。",
-    "要打折扣：是科普解说，没给每条路的出错率；「一个细胞一天损伤 10 万次」是一位学者的估计。"
-   ],
-   "why": "编辑准不准，要看细胞走了哪条修复路。",
-   "url": "https://www.quantamagazine.org/the-incredible-elegant-dna-repair-system-makes-gene-editing-work-20261123/"
   },
   {
    "id": "yt-h_eoe--f5Jk",
@@ -435,6 +427,23 @@
    "act": "去 YouTube 看",
    "media": "视频",
    "why": "免疫课里的树突细胞、辅助 T 细胞、逆转录，这 5 分钟连成一条线。"
+  },
+  {
+   "id": "qt-dna-repair",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-11-23",
+   "add": "2026-12-24",
+   "title": "基因编辑，靠的是细胞自己的维修队",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "CRISPR 只负责把 DNA 剪断，接回去靠细胞自己。直接接上会丢掉几个字母、留下突变；照模板补更准，但只在细胞分裂时才有。",
+    "证据：采访了 Penny Jeggo 等修复领域的研究者。关键一步来自 Maria Jasin 1994 年的实验：故意剪断 DNA，插入基因的效率大大提高。作者 Annie Melchor。",
+    "要打折扣：是科普解说，没给每条路的出错率；「有些细胞一天最多损伤 10 万次」是一位学者的估计。"
+   ],
+   "why": "编辑准不准，要看细胞走了哪条修复路。",
+   "url": "https://www.quantamagazine.org/the-incredible-elegant-dna-repair-system-makes-gene-editing-work-20261123/"
   },
   {
    "id": "as-evolution-puppet",
@@ -471,60 +480,6 @@
    "url": "https://erictopol.substack.com/p/a-tale-of-two-t-cells"
   },
   {
-   "id": "yt-Ghu6Od2nCuA",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12-20",
-   "add": "2026-12-24",
-   "title": "Claude Code 的负责人自己怎么用 Claude",
-   "by": "Lex Fridman 播客",
-   "lang": "英文",
-   "dur": 9229,
-   "text": [
-    "负责人 Boris Cherny 说，他不再先写详细计划，只给一句大范围的话，比如「让代码库保持健康」。他还常边走边用手机语音交代。",
-    "全长 2 小时 34 分钟，英文，没有中文字幕。只看 18:28 到 29:15，点过去直接到这一段。",
-    "要打折扣：他是在讲自家产品，没有拿出对照数据，当经验听。"
-   ],
-   "url": "https://www.youtube.com/watch?v=Ghu6Od2nCuA&t=1108s",
-   "act": "去 YouTube 看",
-   "media": "视频",
-   "why": "先交代目标和怎样算做好，步骤让 AI 自己定，再检查结果。"
-  },
-  {
-   "id": "qt-rna-world",
-   "zone": "图文",
-   "topic": "生物",
-   "pub": "2026-11-09",
-   "add": "2026-12-24",
-   "title": "生命是从 RNA 开始的吗",
-   "by": "Quanta",
-   "lang": "英文",
-   "text": [
-    "新找到的 RNA 分子 QT45 只有 45 个字母，就能照着抄另一条 RNA。可是没人帮忙时自己连起来的 RNA，目前只到 10 到 15 个字母。",
-    "证据：作者 Philip Ball 把两边都写了：做出 QT45 的 Holliger 认为自然出现「不算过分」；Gerald Joyce 的实验里，突变常常毁掉分子的能力。",
-    "要打折扣：文章没给 QT45 抄得多准、多快；从 15 个字母到能自己复制，中间还没人补上。"
-   ],
-   "why": "支持和反对的证据都写了，适合拿来看科学家怎么争论。",
-   "url": "https://www.quantamagazine.org/did-life-begin-in-an-rna-world-20261109/"
-  },
-  {
-   "id": "sql-last-human",
-   "zone": "图文",
-   "topic": "AI 前沿",
-   "pub": "2026-12-04",
-   "add": "2026-12-24",
-   "title": "SQLite 最后一个全由人写的版本",
-   "by": "HackerNoon",
-   "lang": "英文",
-   "text": [
-    "作者 Hipp 说，3.54.1 是最后一个全由人写的版本。10 月中起漏洞报告猛增，从一天三四个变成 10 到 20 个，团队开始让 AI 写补丁，人盯着。",
-    "证据：来自 12 月 3 日对 Hipp 本人的采访。正式代码约 15.6 万行，测试代码和数据约 9,200 万行，所以他敢让 AI 动手。",
-    "要打折扣：有些场景是记者事后重写的；改用 AI 后质量变好还是变差，还没有数据。"
-   ],
-   "why": "它的正式代码约 15.6 万行，测试代码和数据约 9,200 万行。让 AI 动手之前，先把检查做厚。",
-   "url": "https://hackernoon.com/the-last-human-release-of-sqlite"
-  },
-  {
    "id": "ted-advait-sarkar-critical-thinking",
    "zone": "图文",
    "topic": "AI 前沿",
@@ -543,6 +498,23 @@
    "url": "https://www.ted.com/talks/advait_sarkar_how_to_stop_ai_from_killing_your_critical_thinking",
    "media": "视频",
    "act": "开始看"
+  },
+  {
+   "id": "qt-rna-world",
+   "zone": "图文",
+   "topic": "生物",
+   "pub": "2026-11-09",
+   "add": "2026-12-24",
+   "title": "生命是从 RNA 开始的吗",
+   "by": "Quanta",
+   "lang": "英文",
+   "text": [
+    "新找到的 RNA 分子 QT45 只有 45 个字母，就能照着抄另一条 RNA。可是没人帮忙时自己连起来的 RNA，目前只到 10 到 15 个字母。",
+    "证据：作者 Philip Ball 把两边都写了：做出 QT45 的 Holliger 认为自然出现「不算过分」；Gerald Joyce 的实验里，突变常常毁掉分子的能力。",
+    "要打折扣：文章没给 QT45 抄得多准、多快；从 15 个字母到能自己复制，中间还没人补上。"
+   ],
+   "why": "支持和反对的证据都写了，适合拿来看科学家怎么争论。",
+   "url": "https://www.quantamagazine.org/did-life-begin-in-an-rna-world-20261109/"
   },
   {
    "id": "mit-worst-2026",
