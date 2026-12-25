@@ -19,7 +19,8 @@
     "id": "yt:mh9vt-T2h9I:1",
     "add": 59,
     "after": 99
-   }
+   },
+   "old": true
   },
   {
    "id": "sv101-e262",
@@ -31,7 +32,8 @@
    "show": "科技访谈",
    "title": "硅谷101：Claude 证明黎曼猜想背后",
    "date": "2026-11-29",
-   "duration": 6532.4
+   "duration": 6532.4,
+   "old": true
   },
   {
    "id": "sv101-e259",
@@ -43,7 +45,8 @@
    "show": "科技访谈",
    "title": "硅谷101：华尔街量化巨头的 AI 之路",
    "date": "2026-11-22",
-   "duration": 9043.0
+   "duration": 9043.0,
+   "old": true
   },
   {
    "id": "latepost-189",
@@ -55,7 +58,8 @@
    "show": "科技访谈",
    "title": "晚点聊：用 scaling 改变 AI 制药",
    "date": "2026-11-19",
-   "duration": 5762
+   "duration": 5762,
+   "old": true
   },
   {
    "id": "bannatie-222",
@@ -112,7 +116,6 @@
   {
    "id": "shizilukou-yage",
    "ext": true,
-   "ask": true,
    "ord": 9,
    "rev": "1",
    "json": "episodes/ext/shizilukou-yage.json",
@@ -120,12 +123,12 @@
    "show": "科技访谈",
    "title": "十字路口：把 AI 用到极致的一个人",
    "date": "2026-10-12",
-   "duration": 4352.1
+   "duration": 4352.1,
+   "ev": "2026-10-12。做 AI 培训的鸭哥讲怎么把录音、笔记存成普通文件给 AI 读，也讲了拍照三四个月没用处的失败。先听 30:04 到 33:14。要打折扣：他在卖 AI 课。"
   },
   {
    "id": "kejizaozhidao-s10e29",
    "ext": true,
-   "ask": true,
    "ord": 10,
    "rev": "1",
    "json": "episodes/ext/kejizaozhidao-s10e29.json",
@@ -133,7 +136,21 @@
    "show": "科技访谈",
    "title": "科技早知道：AI 能做出伟大的科学发现吗",
    "date": "2026-09-09",
-   "duration": 4139.5
+   "duration": 4139.5,
+   "ev": "2026-09-09。宋乐给了一把尺子：AI 预测和实验的差，不比重复做一次实验的差大，才算能用。只听 48:40 到 55:14。要打折扣：2025 年一篇论文里，7 个深度学习模型都没赢过简单算法。"
+  },
+  {
+   "id": "sv101-e256",
+   "ext": true,
+   "ord": 11,
+   "rev": "1",
+   "json": "episodes/ext/sv101-e256.json",
+   "audio": "https://aphid.fireside.fm/d/1437767933/f0f20376-8faf-4940-b920-84af6c734e2d/9e6e1db1-f30b-492d-8a09-d8756b9df700.mp3",
+   "show": "科技访谈",
+   "title": "硅谷101：AI 制药卡在动物实验",
+   "date": "2026-10-19",
+   "duration": 4780.0,
+   "ev": "2026-10-19。王胜（华盛顿大学计算机系助理教授）说，AI 设计分子不错，设计实验只做到约三成，真正慢的是等小鼠和猴子的结果。先听 47:23 到 1:01:00。要打折扣：「三成」是他个人估计。"
   }
  ]
 }

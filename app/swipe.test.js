@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
 });
 (async () => {
   const real = JSON.parse(fs.readFileSync(path.join(ROOT, 'episodes/shows.json'), 'utf8'));
-  const newEp = { ...real.episodes[0], id: 'new-1', title: '新到的一集', ask: true }; delete newEp.from;
+  const newEp = { ...real.episodes[0], id: 'new-1', title: '新到的一集', ask: true }; delete newEp.from; delete newEp.old;
   shows = { v: 1, episodes: [newEp, ...real.episodes] };
   await new Promise(r => srv.listen(0, r)); const U = `http://localhost:${srv.address().port}/app/`, b = await chromium.launch();
   const open = async (o = {}) => {
@@ -77,7 +77,7 @@ const srv = http.createServer((q, r) => {
       for (const [name, pos] of [['没听过', {}], ['听一半', mid], ['全听完', done]]) { const { p, c } = await open({ seed: { 'app-pos': pos, 'app-tab': 'p' } }); await p.tap('#tab-p'); await p.waitForTimeout(200); ok(!await tile(p, 'AI 基础') && await tile(p, '科技访谈'), name + '：AI 基础不在主页了'); const q = await get(p, 'pos'); ok(eps.every(e => q[e.id]?.done), name + '：14 集都算听完'); if (name === '听一半') { ok(q[eps[2].id].t === 200 && q[eps[2].id].got[0] === true, '停的位置和答过的题没动'); ok(await p.evaluate(() => App.ep.totalDue()) === 0, '没答的题不催'); }
         await p.tap('.bar [data-a=hist]'); ok(/听完的主题.*AI 基础.*14 集/.test(await p.textContent('#sheet')), name + '：在历史最上面'); if (name === '没听过') await shot(p, '9_播客历史'); await p.tap('#sheet [data-h=set]'); await p.waitForTimeout(200); ok(await p.locator('.ls .r').count() === 14 && !await p.locator('#sheet .r').count(), name + '：点进去能看到 14 集'); if (name === '没听过') await shot(p, '10_听完的主题'); await p.goBack(); await p.waitForTimeout(200); ok(await p.locator('.tps').count() === 1 && !await tile(p, 'AI 基础'), name + '：返回到播客主页');
         if (name === '没听过') { await p.evaluate(id => { const q = JSON.parse(localStorage.getItem('app-pos')); q[id] = { t: 100, d: q[id].d || 600, done: false, hit: [] }; localStorage.setItem('app-pos', JSON.stringify(q)); }, eps[0].id); await p.reload(); await p.waitForTimeout(700); await p.tap('#tab-p'); ok(!await tile(p, 'AI 基础') && (await get(p, 'pos'))[eps[0].id].done === false, '重听一集：主题不跳回来，也不再被改成听完');
-          shows.episodes = [{ ...real.episodes[1], id: 'ai-15', show: 'AI 基础', title: '第 15 集', n: 15, ord: undefined, from: undefined }, ...shows.episodes]; await p.reload(); await p.waitForTimeout(700); await p.tap('#tab-p'); ok(await tile(p, 'AI 基础'), '来了新的一集，主题自己回来'); shows.episodes.shift(); }
+          shows.episodes = [{ ...real.episodes[1], id: 'ai-15', show: 'AI 基础', title: '第 15 集', n: 15, ord: undefined, from: undefined, old: undefined }, ...shows.episodes]; await p.reload(); await p.waitForTimeout(700); await p.tap('#tab-p'); ok(await tile(p, 'AI 基础'), '来了新的一集，主题自己回来'); shows.episodes.shift(); }
         ok(!p.errs.length, name + '：0 报错 ' + p.errs); await c.close(); } }
     { const id = 'bannatie-222', { p, c } = await open({ seed: { 'app-pos': { [id]: { t: 300, d: 3000, done: false, hit: [] } }, 'app-hist': { ['ep:' + id]: Date.now() }, 'app-tab': 'p' } }); await p.tap('#tab-p'); ok(!await tile(p, '历史与故事'), '撤下的主题不出现'); await p.tap('.bar [data-a=hist]'); const hr = p.locator('.hist-r[data-k="ep:' + id + '"]'); ok(await hr.count() === 1, '听过的那集还在历史里'); await hr.tap(); await p.waitForTimeout(400); ok(await p.locator('#full.ear-full').count() === 1, '还能接着听'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
     { /* 停在最底下时新内容才到，正看的那张不动 */
@@ -87,7 +87,7 @@ const srv = http.createServer((q, r) => {
       const pull = async id => { const r = await p.locator(`.nt1[data-id="${id}"]`).boundingBox(), y = r.y + 50; await t0(p, 'touchStart', 340, y); for (let x = 320; x >= 120; x -= 25) await t0(p, 'touchMove', x, y); await t0(p, 'touchEnd'); };
       await pull('d'); await p.waitForTimeout(gap); await pull('e'); await p.waitForTimeout(500); const l = await ids(p); ok(!l.includes('d') && !l.includes('e') && l.includes('f') && l.includes('g'), `第一张刚松手 ${gap} 毫秒就划第二张，两张都收走，别的没动：${l}`); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
     feed = { v: 2, date: day, items };
-    { const old = real.episodes.find(e => e.old), { p, c } = await open(); const put = o => p.evaluate(([id, d, o]) => { localStorage.setItem('app-tab', '"p"'); localStorage.setItem('app-pos', JSON.stringify({ [id]: { t: 300, d, ...o } })); localStorage.setItem('app-last', JSON.stringify(id)); }, [old.id, old.duration, o]);
+    { const old = real.episodes.find(e => e.old && !real.episodes.some(x => !x.old && x.show === e.show)), { p, c } = await open(); const put = o => p.evaluate(([id, d, o]) => { localStorage.setItem('app-tab', '"p"'); localStorage.setItem('app-pos', JSON.stringify({ [id]: { t: 300, d, ...o } })); localStorage.setItem('app-last', JSON.stringify(id)); }, [old.id, old.duration, o]);
       await put({}); await p.reload(); await p.waitForTimeout(900); await p.tap('#tab-p'); await p.waitForTimeout(300); const m = await p.locator('#mini').textContent(); ok(m.includes(old.title), '听到一半的旧集，重开后底下能接着听：' + m); ok(!await tile(p, old.topic || old.show), '旧集的主题不回主页');
       await put({ done: true }); await p.reload(); await p.waitForTimeout(900); await p.tap('#tab-p'); await p.waitForTimeout(300); ok(!(await p.locator('#mini').textContent()).includes(old.title), '听完的旧集不再推'); await c.close(); }
     feed = { v: 2, date: day, items };
