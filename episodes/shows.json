@@ -108,6 +108,32 @@
    "date": "2026-09-17",
    "duration": 3888,
    "old": true
+  },
+  {
+   "id": "shizilukou-yage",
+   "ext": true,
+   "ask": true,
+   "ord": 9,
+   "rev": "1",
+   "json": "episodes/ext/shizilukou-yage.json",
+   "audio": "https://media.xyzcdn.net/60502e253c92d4f62c2a9577/lr19x9_9JYmicOZS2uFAbR8YC6Kb.m4a",
+   "show": "科技访谈",
+   "title": "十字路口：把 AI 用到极致的一个人",
+   "date": "2026-10-12",
+   "duration": 4352.1
+  },
+  {
+   "id": "kejizaozhidao-s10e29",
+   "ext": true,
+   "ask": true,
+   "ord": 10,
+   "rev": "1",
+   "json": "episodes/ext/kejizaozhidao-s10e29.json",
+   "audio": "https://media.xyzcdn.net/5e74b52c418a84a046ecaceb/lnCMHdcotZ3tFSuSjjaNutS4C5jM.mp3",
+   "show": "科技访谈",
+   "title": "科技早知道：AI 能做出伟大的科学发现吗",
+   "date": "2026-09-09",
+   "duration": 4139.5
   }
  ]
 }
