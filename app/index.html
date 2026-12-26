@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>信息源输入</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="图文、视频、播客三个区，往下滑，一批接一批。">
+<meta name="description" content="今天该看的文章、视频、播客，排好了次序，一条接一条。">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -107,6 +107,21 @@ ul{list-style:none;margin:0;padding:0}
 .ep .why{margin:4px 0 0;font-size:14px;line-height:1.45;min-height:1.45em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ep .note{color:var(--due);white-space:normal}
 
+/* 值得看、值得听的几段 */
+#parts:not(:empty),.sgs.yt{padding-top:10px}
+.sgs .r{min-height:48px;padding:6px 0;text-align:start}
+.sgs .r span{white-space:normal;line-height:1.35}
+.sgs .r em{min-width:26px;height:26px;border-radius:50%;line-height:26px;text-align:center;font-weight:700}
+.sgs .r[aria-current] em{background:var(--act);color:var(--on)}
+.sgs .r[aria-current] span{font-weight:700}
+.sgs .r small{font-variant-numeric:tabular-nums}
+.sgs .al{border:0}
+.sgs .al span{color:var(--mute);font-weight:600}
+.ear-full #parts{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.sgs.yt{margin-top:18px}
+.sgs.yt .r{padding:12px 0;font-size:18px;border-top:1px solid var(--hair);border-bottom:0}
+.sgs.yt .r small{display:block;margin-top:4px}
+
 /* 启动恢复提示的卡片 */
 .post{border-radius:24px;background:var(--c,#44464d);color:var(--t,#fff);padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}
 .post h2{font-size:33px;line-height:1.22;margin:0;letter-spacing:-.01em;text-wrap:balance}
@@ -127,6 +142,7 @@ ul{list-style:none;margin:0;padding:0}
 #seek::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
 #dots{position:absolute;inset:0;pointer-events:none}
 #dots i{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+#dots b{position:absolute;top:50%;height:4px;margin-top:6px;border-radius:2px;background:light-dark(#5a78e6,#7f9bff)}
 #dots i.yes{background:var(--ok);border-color:var(--ok)}
 #dots i.not{border-color:var(--no)}
 .tm{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:-4px;font-variant-numeric:tabular-nums}
@@ -165,6 +181,8 @@ ul{list-style:none;margin:0;padding:0}
 .fd .nt1.sw .cd:active{background:var(--bg)}
 .fd b+p{margin-top:8px}
 .fd .nd{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:15px;color:var(--mute)}
+.fd .nt1 small em{display:inline-block;margin-right:10px;font-style:normal;font-size:19px;line-height:1.1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.fd .nt1:first-of-type .cd small em{color:#fff;font-size:22px}
 .fd .nd svg{width:18px;height:18px;color:var(--ink)}
 .fd .un{position:absolute;inset:0;display:none;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 20px;font-style:normal;background:light-dark(#d9deec,#22307a);color:var(--ink)}
 .fd .sw .un{display:flex}
@@ -372,14 +390,40 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   .toast{width:calc(100% - 28px)}
 }
 
-/* 电脑和平板（700px 以上且竖向足够高）：内容居中、最宽 480px；视频最宽 960px */
+/* 平板竖着、电脑小窗口（700px 以上且竖向足够高）：一栏，最宽 680px，两边留白 */
+.idle{display:none}
 @media(min-width:700px) and (min-height:480px){
-  #home{max-width:480px}
-  .sheet{max-width:480px}
-  .full.ear-full .full-in{max-width:480px}
-  .full.reader-full .full-in,.full.read-full .full-in{max-width:480px}
+  #home{max-width:680px}
+  .sheet,.full.ear-full .full-in{max-width:600px}
+  .full.reader-full .full-in,.full.read-full .full-in{max-width:680px}
   .full.watch-full .full-in{max-width:960px}
   .full.watch-full .stage,html:not(.wide) #tube{border-radius:16px}
+  .full.read-full .body{font-size:19px}
+  .read-full h2{font-size:30px}
+  .read-full .ld{font-size:22px}
+  .fd .cd p{font-size:17px}
+}
+
+/* 平板横着、13 寸竖着、电脑：两栏。左边一直是清单，右边是打开的那一条；数字和 shell 里的 two 一致 */
+@media(min-width:1000px) and (min-height:600px){
+  :root{--side:clamp(384px,38vw,480px)}
+  #home{width:var(--side);max-width:none;margin:0;border-right:1px solid var(--hair)}
+  .full,.full.ear-full,.idle{left:var(--side)}
+  .idle{position:fixed;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:var(--mute)}
+  .idle div{position:relative;width:min(56%,430px);aspect-ratio:215/150;color:light-dark(#8d99c4,#5468bd)}
+  .idle .art{width:100%}
+  .idle p{margin:0;font-size:17px}
+  .full.ear-full{background:var(--bg);justify-content:center}
+  .full.ear-full .full-in{background:none;border-radius:0;touch-action:auto}
+  .ear-full .ep h2{font-size:22px}
+  .ear-full .ep .why{font-size:16px}
+  .ear-full .sgs .r{font-size:18px;min-height:56px}
+  .fd .nt1.at{border-color:var(--ink)}
+  .fd .nt1.at .cd{background:var(--sf)}
+  .fd .nt1.at:first-of-type .cd{background:var(--navy)}
+  .veil{justify-content:flex-start}
+  .sheet{max-width:var(--side)}
+  .toast{left:calc(var(--side) / 2);width:calc(var(--side) - 40px)}
 }
 
 /* 矮屏：视频页去掉介绍那行，不用滚 */
@@ -412,11 +456,12 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
     <div class="pg" id="pg"></div>
     <div class="mini" id="mini" hidden></div>
     <nav class="tabs" id="tabs" aria-label="切换分类">
-      <button type="button" id="tab-t" data-tab="t" aria-current="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"/></svg><span>图文</span></button>
+      <button type="button" id="tab-t" data-tab="t" aria-current="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"/></svg><span>该看</span></button>
       <button type="button" id="tab-v" data-tab="v" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM10.5 9.5v5l4-2.5z"/></svg><span>视频</span></button>
       <button type="button" id="tab-p" data-tab="p" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v6H4zM17 14h3v6h-3z"/></svg><span>播客</span></button>
     </nav>
   </div>
+  <div id="idle" class="idle"></div>
   <div id="full" class="full" hidden></div>
   <div id="tube" inert><div class="cell"></div></div>
   <div id="veil" class="veil" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
@@ -425,14 +470,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-57.js?r=5.7"></script>
-<script defer src="listen-57.js?r=5.7"></script>
-<script defer src="watch-57.js?r=5.7"></script>
-<script defer src="queue-57.js?r=5.7"></script>
+<script defer src="shell-58.js?r=5.8"></script>
+<script defer src="listen-58.js?r=5.8"></script>
+<script defer src="watch-58.js?r=5.8"></script>
+<script defer src="queue-58.js?r=5.8"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-57.js','listen-57.js','watch-57.js','queue-57.js'];
+  var qs=q?'?'+q:'',FS=['shell-58.js','listen-58.js','watch-58.js','queue-58.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -440,7 +485,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-57.js'&&typeof App==='object')||(f==='listen-57.js'&&typeof App==='object'&&App.ep)||(f==='watch-57.js'&&typeof App==='object'&&App.vid)||(f==='queue-57.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-58.js'&&typeof App==='object')||(f==='listen-58.js'&&typeof App==='object'&&App.ep)||(f==='watch-58.js'&&typeof App==='object'&&App.vid)||(f==='queue-58.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
