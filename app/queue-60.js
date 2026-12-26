@@ -292,7 +292,7 @@
     const playId = App.ep.playingId(), loud = App.ep.playing() && playId;
     if (loud) held = true;
     /* 说过喜欢、有用但还没放完的，细条里还接着；不喜欢的、收走的不再推 */
-    const l0 = lane => listOf(lane, true).map(x => { const v = rate(x.key); return { ...x, done: x.fin || (x.hid && !(v.like > 0 || v.use > 0) && !(x.pos >= 1 && offs()[x.key]?.w === 'fin')) }; });
+    const l0 = lane => listOf(lane, true).map(x => { const v = rate(x.key); return { ...x, done: x.fin || (x.hid && (!(v.like > 0 || v.use > 0) || v.like < 0 || v.use < 0) && !(x.pos >= 1 && offs()[x.key]?.w === 'fin')) }; });
     const ep = held && l0('p').find(x => x.key === 'ep:' + playId);
     if (ep && (loud || !ep.done)) return ep;
     const fallbackKey = lane() === 'v' ? store.get('curv', '') : (App.ep.last() || store.get('curp', ''));
@@ -527,7 +527,7 @@
     if (!x || (!FEED && now - latelyAt < 300)) return;
     const back = want && wantIt(x);
     if (want && !back) return;
-    const r = rate(keyFor(x)), was = x.key ? offs()[x.key] : seen()[id];
+    const r = rate(keyFor(x)), was = snap(x);
     if (x.key) putOff(x, 'off');
     else { const s = seen(); s[id] = { ...x, at: now, ...(want ? { want: 1 } : {}) }; keep(s); }
     lately = [...(now - latelyAt < 5000 && !want && !lately[0]?.back ? lately : []), { id, was, back, x, r }];
@@ -538,7 +538,7 @@
     if (FEED && undoPos) undoPos.y = pgEl.querySelector('.fd')?.scrollTop || 0;
     const undo = () => {
       for (const i of lately) if (i.back) i.back();
-      for (const i of lately) { putBack(i.x, i.was); unlog(i.x); unrate(i.x, i.r); }
+      for (const i of [...lately].reverse()) { putBack(i.x, i.was); unlog(i.x); unrate(i.x, i.r); }
       const feed = lately.some(i => !i.x.key);
       lately = []; latelyAt = 0;
       if (FEED && feed) beforeUndo();
@@ -559,12 +559,19 @@
     wr('off', { ...offs(), [x.key]: { t: t || Date.now(), s: x.all ? [] : (x.segs || []).map(s => s.slice(0, 2)), w } });
     tookIs = null;
   }
-  function putBack(x, was) {
-    if (!x.key) { const s = seen(); if (was) s[x.id] = was; else delete s[x.id]; keep(s); return; }
-    const o = { ...offs() }, shut = { ...rd('shut') };
-    if (was) o[x.key] = was; else delete o[x.key];
-    wr('off', o); tookIs = null;
-    delete shut[kindOf(x.key) + ':' + x.topic]; wr('shut', shut); // 主题不再是全看完了
+  /* 收走前是什么样。同一条在「该看」和片单里各有一份，评一份两份都会收，撤回也要两份一起 */
+  function snap(x) {
+    const k = keyFor(x), s = seen(), ids = new Set((feedOf()?.items || []).filter(i => keyFor(i) === k).map(i => i.id));
+    if (!x.key) ids.add(x.id);
+    return { off: offs()[k], seen: [...ids].map(id => [id, s[id]]) };
+  }
+  function putBack(x, was = {}) {
+    const k = keyFor(x), o = { ...offs() }, s = seen(), l = lib().get(k);
+    if (was.off) o[k] = was.off; else delete o[k];
+    wr('off', o);
+    for (const [id, v] of was.seen || []) { if (v) s[id] = v; else delete s[id]; }
+    keep(s);
+    if (l) { const shut = { ...rd('shut') }; delete shut[kindOf(k) + ':' + l.topic]; wr('shut', shut); } // 主题不再是全看完了
   }
   const baseOf = x => { const k = keyFor(x); return k.startsWith('a:') && x.url ? 'u:' + x.url.replace(/#.*$/, '').replace(/[?&]utm_[^&]*/g, '').replace(/\/$/, '') : k; };
   function took() {
@@ -600,7 +607,7 @@
   /* 评过的收走。原来就不在清单里的返回 null，不用再说一遍 */
   function putAway(x, r) {
     if (!x.key && x.id === reading) { if (oneTap(x)) sawIt(x); else reading = ''; } // 正开着的文章等合上再收
-    const was = x.key ? offs()[x.key] : seen()[x.id];
+    const was = x.key ? offs()[x.key] : seen()[x.id], before = snap(x);
     if (x.key) { if (was && dup(x)) return null; putOff(x, 'rate'); }
     else {
       const s = seen(), old = gone(was) && !was.lapsed;
@@ -609,7 +616,7 @@
       if (old) return null;
       if (tab === ZONE_TAB[x.zone] && !topic) beforeOff(x.id, true);
     }
-    return () => { putBack(x, was); unrate(x, r); if (!x.key && !topic) beforeUndo(); draw(); };
+    return () => { putBack(x, before); unrate(x, r); if (!x.key && !topic) beforeUndo(); draw(); };
   }
   /* 右滑「想看」「想听」：视频进片单，播客那一集在「播客」里露出来。主题只进已有的和本人点过头的，不新建 */
   const OKT = ['动画和短片', 'AI 前沿', '看懂世界', '生物', '设计和好玩', '审美', 'AI 基础', '科技访谈'];
