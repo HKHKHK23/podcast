@@ -519,7 +519,7 @@
     const s = seen(), was = s[id];
     s[id] = { ...x, at: now, ...(want ? { want: 1 } : {}) };
     keep(s);
-    lately = [...(now - latelyAt < 5000 && !want && !lately[0]?.back ? lately : []), { id, was, back, x }];
+    lately = [...(now - latelyAt < 5000 && !want && !lately[0]?.back ? lately : []), { id, was, back, x, r: rate(keyFor(x)) }];
     if (FEED) beforeOff(id, lately.length === 1);
     latelyAt = now;
     if (wide1 === id) wide1 = '';
@@ -528,7 +528,7 @@
     const undo = () => {
       const o = seen();
       for (const i of lately) if (i.back) i.back();
-      for (const i of lately) { if (i.was) o[i.id] = i.was; else delete o[i.id]; unlog(i.x); }
+      for (const i of lately) { if (i.was) o[i.id] = i.was; else delete o[i.id]; unlog(i.x); unrate(i.x, i.r); }
       keep(o);
       lately = []; latelyAt = 0;
       if (FEED) beforeUndo();
@@ -596,7 +596,7 @@
   /* 长文章在这里看中文要点，不跳出去；想看原文再点最后一行 */
   function openRead(x, replaceNav) {
     const part = t => { const m = /^([^：。，]{1,5})：/.exec(t); return m ? `<h3>${esc(m[1])}</h3><p>${esc(t.slice(m[0].length))}</p>` : `<p>${esc(t)}</p>`; };
-    const more = x.more.some(Boolean) ? moreHtml([x.more[2] && ['可信吗', x.more[2]], x.more[1] && ['能用在哪', x.more[1]]])
+    const more = x.more.some(Boolean) ? moreHtml([['能用在哪', x.more[1]], ['可信吗', x.more[2]]])
       : x.text.slice(1).map(part).join('') + (x.why ? `<h3>能用在哪</h3><p>${esc(x.why)}</p>` : '');
     fullPage([x.by, x.pub && pubText(x.pub)], x.title, `<p class="ld">${esc(x.zh[0])}</p>` +
       (x.zh.length > 1 ? `<ul>${x.zh.slice(1).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '') + more +
@@ -731,6 +731,8 @@
     const d = feedOf();
     wr('feed', d || kept);
     if (!d) return;
+    /* 看过的里存的是当时的写法，趁这条还在清单里补成新的 */
+    { const s = seen(); let n = 0; for (const x of d.items) { const v = s[x.id]; if (v && x.one && (v.one !== x.one || String(v.more) !== String(x.more))) { s[x.id] = { ...v, one: x.one, more: x.more, odd: x.odd, img: x.img }; n++; } } if (n) keep(s); }
     /* 从 5.0 升上来：「今天」里没点掉、这边也没有的，收进历史 */
     const t = sheetOf(), s = seen(), now = new Set(d.items.map(x => x.id));
     const rest = t ? t.items.filter(x => !s[x.id] && !now.has(x.id) && fits(x)) : [];
@@ -833,7 +835,7 @@
   }
   const firstOf = t => { const m = /^[^。！？]{6,}[。！？]/.exec(t || ''); return m ? m[0] : t || ''; };
   function info(x) {
-    const k = keyFor(x), l = [x, x.key ? inFeed(k) : lib().get(k)].filter(Boolean), o = [x.id, k, ...l.map(i => i.id)].map(i => ones[i]).find(Boolean) || {};
+    const k = keyFor(x), l = (x.key ? [x, inFeed(k)] : [feedOf()?.items.find(i => i.id === x.id), x, lib().get(k)]).filter(Boolean) /* 看过的存的是当时的写法，清单里有新的先用新的 */, o = [x.id, k, ...l.map(i => i.id)].map(i => ones[i]).find(Boolean) || {};
     const get = n => l.map(i => i[n]).find(Boolean) || '', more = [...l.map(i => i.more), o.more].map(cleanMore).find(m => m.some(Boolean));
     const text = l.map(i => i.text).find(t => t?.length) || [get('ev') || get('gain')].filter(Boolean);
     return { one: s1(get('one') || o.one, 80) || firstOf(text[0]), more, text, why: get('why'), odd: s1(get('odd') || o.odd, 120), img: https(get('img') || o.img), by: get('by'), pub: get('pub'), lang: get('lang'), sub: get('sub'), dur: get('dur') };
@@ -869,17 +871,18 @@
     const doors = !canGo(x) ? '' : !m ? (z ? goTag(x, 'gr', '', `${svg('read')}<span>看中文要点</span>`) + (x.url ? `<a class="gr" data-a="in" data-k="${esc(keyFor(x))}" data-id="${esc(x.id)}" href="${esc(x.url)}" target="_blank" rel="noopener">${svg('chev')}<span>看原文${f.lang && !/^中文/.test(f.lang) ? '（' + esc(f.lang) + '）' : ''}</span></a>` : '') : goTag(x, 'gr', '', `${svg('chev')}<span>看原文${f.lang && !/^中文/.test(f.lang) ? '（' + esc(f.lang) + '）' : ''}</span>`))
       : l.length ? l.map((s, i) => row(s[2] || `第 ${i + 1} 段`, yt ? `${clock(s[0])} 到 ${clock(s[1])}` : App.span(s[1] - s[0]), i)).join('')
       : row(at?.pos >= 1 && !at.done ? `从 ${clock(at.pos)} 接着${w}` : `从头${w}`, x.dur ? lg(x.dur) : '');
-    return `<div class="mo">` +
-      (pic ? `<img class="pic" src="${esc(pic)}" alt="" referrerpolicy="no-referrer" decoding="async" onerror="${id ? `if(this.dataset.n)this.remove();else{this.dataset.n=1;this.src='https://i.ytimg.com/vi/${id[1]}/mqdefault.jpg'}` : 'this.remove()'}">` : App.art?.(x.topic) ? `<div class="pic ln">${App.art(x.topic)}</div>` : '') +
-      (f.odd ? `<h3>为什么推这条没见过的</h3><p>${esc(f.odd)}</p>` : '') +
-      says.filter(r => r[1]).map(([h, t]) => (h ? `<h3>${esc(h)}</h3>` : '') + `<p>${esc(t)}</p>`).join('') +
+    const face = pic ? `<img class="pic" src="${esc(pic)}" alt="" referrerpolicy="no-referrer" decoding="async" onerror="${id ? `if(this.dataset.n)this.remove();else{this.dataset.n=1;this.src='https://i.ytimg.com/vi/${id[1]}/mqdefault.jpg'}` : 'this.remove()'}">` : App.art?.(x.topic) ? `<div class="pic ln">${App.art(x.topic)}</div>` : '';
+    const sec = ([h, t]) => (h ? `<h3>${esc(h)}</h3>` : '') + `<p>${esc(t)}</p>`, [lead, ...rest] = says.filter(r => r[1]);
+    /* 先接着说讲了什么，再放图：图放前面会把字顶到屏幕外 */
+    return `<div class="mo">` + (lead ? sec(lead) : '') + face +
+      [f.odd && ['为什么推这条没见过的', f.odd], ...rest].filter(Boolean).map(sec).join('') +
       (from ? `<p class="fr">${esc(from)}</p>` : '') + `<div class="grs">${doors}</div>` + fbHtml(x) + '</div>';
   }
   function cardHtml(x, o = {}) {
     const k = keyFor(x), f = info(x), on = opens === x.id + (o.at || ''), m = mediaOf(x), yt = isYt(x), done = !!x.key && x.done;
     shown.set(x.id, x);
     const mine = App.two() && !o.at && x.id === reading, r = rate(k), said = [r.like && (r.like > 0 ? '喜欢' : '不喜欢'), r.use && (r.use > 0 ? '有用' : '没用')].filter(Boolean).join('，');
-    const line = [o.when, o.word || (done && (m === '播客' ? '听完了' : '看完了')), said, !done && !o.word && timeText(x)].filter(Boolean).join('，') || timeText(x);
+    const line = [o.when, o.word || (done && (m === '播客' ? '听完了' : '看完了')), !done && !o.word && timeText(x), said].filter(Boolean).join('，') || timeText(x);
     const word = (!m ? '打开' : m === '播客' ? '开始听' : yt ? '去 YouTube 看' : '开始看') + '：' + x.title;
     return `<article class="nt1${on ? ' ex' : ''}${mine ? ' at' : ''}${done ? ' ok' : ''}${o.cur ? ' cur' : ''}" data-id="${esc(x.id)}" data-k="${esc(k)}" style="${col(x.topic)}">` +
       (o.feed ? '<i class="un" aria-hidden="true"></i>' : '') +
@@ -905,7 +908,10 @@
     sc.scrollTop += e.querySelector('.tx9').getBoundingClientRect().top - y;
     if (opens) {
       const r = e.getBoundingClientRect(), s = sc.getBoundingClientRect();
-      sc.scrollTop += Math.max(0, Math.min(r.bottom - s.bottom + 8, r.top - s.top));
+      /* 点的那条留在原处；只有下面连正文头两行都露不出来，才慢慢往上带到刚好露出 */
+      const h = [...e.querySelectorAll('.mo h3')].find(t => t.textContent === '讲了什么'), t = h?.nextElementSibling || e.querySelector('.mo p,.mo .grs'), q = t.getBoundingClientRect();
+      const by = Math.min(Math.min(q.bottom, q.top + 2 * (parseFloat(getComputedStyle(t).lineHeight) || 26)) - s.bottom + 8, r.top - s.top);
+      if (by > 1) sc.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     if (sc.classList.contains('fd')) mark(sc);
     e.querySelector('.tx9').focus({ preventScroll: true });
@@ -952,6 +958,11 @@
     if (pend?.k === k) pend = null;
     draw();
     if (sheet.topName() === 'hist') sheet.refresh();
+  }
+  /* 撤回收走时，收走以后顺手点的评价也退回原样 */
+  function unrate(x, was) {
+    const k = keyFor(x), now = rate(k);
+    for (const w of ['like', 'use']) if ((now[w] || 0) !== (was[w] || 0)) { wr('fb', { ...rd('fb'), [k]: { ...rate(k), [w]: was[w] || 0, t: Date.now() } }); log(w, x, was[w] || 0); }
   }
   function askBar(x, head, undo) {
     const r = rate(keyFor(x)), l = undo ? FB.filter(f => f[1] < 0) : FB;
@@ -1117,7 +1128,7 @@
     if (box.dataset.k === k) return;
     box.dataset.k = k;
     box.setAttribute('style', col(t));
-    box.innerHTML = `<div>${App.art(t) || ''}</div><p>点左边任意一条，在这里打开</p>`;
+    box.innerHTML = `<div>${App.art(t) || ''}</div><p>点左边圆钮，在这里打开</p>`;
   }
 
   App.changed = draw;
