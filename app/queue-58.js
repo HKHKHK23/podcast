@@ -608,12 +608,15 @@
   function openToday(x, replaceNav) {
     if (!x) return;
     const e = epOf(x), r = zhOf(x);
-    if (inside(x)) replaceNav = App.takeOver(replaceNav);
-    if (FEED && inside(x)) reading = x.id;
+    const here = inside(x);
+    if (here) replaceNav = App.takeOver(replaceNav); // 这一步会收走右边刚看过的那条，新的一条要等它之后再记
+    noteOpen(x.id);
+    if (FEED && here) { reading = x.id; opening = true; }
     if (r) openRead(r, replaceNav);
     else if (e) openItem(e.key, { replaceNav, stay: true });
     else if (partPage(x)) App.openSegs(x, replaceNav, () => sawIt(x));
     else if (x.url) { held = false; App.vid.openLink(x, { replaceNav }); }
+    opening = false;
   }
   /* 要跳去 YouTube 的几段：点哪行从哪段开头跳 */
   App.openSegs = (x, replaceNav, went) => {
@@ -712,7 +715,7 @@
     return [...l.filter(x => !s[x.id]?.past), ...l.filter(x => s[x.id]?.past)];
   }
   /* 「该看」里怎样算看过：文章点开、跳去 YouTube、片段放完。视频和播客点开了没放完的留在原位 */
-  let reading = '';
+  let reading = '', opening = false; // opening：正在打开，页面还没换好
   const oneTap = x => !x.media || (!partPage(x) && !epOf(x) && App.vid.linkKind(x.url) !== 'in');
   function sawIt(x, more = { read: 1 }) {
     const s = seen();
@@ -735,7 +738,7 @@
   }
   /* 看着的那条关掉以后才从清单拿走，下一条补到它的位置 */
   function doneReading() {
-    if (!reading || App.fullMode()) return;
+    if (!reading || opening || App.fullMode()) return;
     const id = reading;
     reading = '';
     offPage(id);
@@ -1014,8 +1017,7 @@
       const x = (FEED ? cardsOn() : live()).find(i => i.id === b.dataset.id);
       if (!x) return;
       if (App.two() && reading === x.id && App.fullMode()) return; // 右边开着的就是它
-      noteOpen(x.id);
-      if (b.tagName !== 'A') openToday(x);
+      if (b.tagName === 'A') noteOpen(x.id); else openToday(x);
       if (FEED && !inside(x)) setTimeout(() => { offPage(x.id); draw(); }, 400); // 跳走的：等跳过去再收，正点着的链接不能先没了
       else if (FEED && App.two()) draw();
     }
