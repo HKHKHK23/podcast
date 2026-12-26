@@ -334,7 +334,7 @@
   function landed() {
     if (!aim) return true;
     if (au.readyState < 1 || au.seeking) return false;
-    if (au.currentTime >= aim - 3) { if (au.readyState > 2) aim = 0; return true; }
+    if (au.currentTime >= aim - 3) { if (au.readyState > 2 || au.currentTime > aim + .3) aim = 0; return true; } // Safari 放着时 readyState 也可能停在 2，看时间真的在走就算到了
     if (++aimed > 12) { aim = 0; return true; }
     au.currentTime = aim;
     return false;
