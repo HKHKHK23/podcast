@@ -456,7 +456,7 @@
   const rd = k => mem[k] || store.get(k, null);
   const wr = (k, v) => { if (store.set(k, v)) delete mem[k]; else mem[k] = v; };
   const londonDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const dayOf = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+  const LONDON = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }), dayOf = ms => LONDON.format(ms);
   const dayText = d => { const t = new Date(d + 'T12:00:00Z'); return `${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日，周${'日一二三四五六'[t.getUTCDay()]}`; };
   const s1 = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
   const https = u => /^https:\/\/[^\s"'<>]{4,900}$/.test(u || '') ? u : '';
@@ -777,6 +777,7 @@
     ses ||= {};
     if (!ses[zone]) {
       const l = left(zone), n = SIZE[zone], g = [];
+      if (zone === '图文' && seen()[pos[zone]?.k]?.past) delete pos[zone]; // 正看着的那张排到后面去了，就从头开始，不跟着跳到底
       for (let i = 0; i < l.length; i += n) g.push(l.slice(i, i + n));
       const at = g.findIndex(b => b.some(x => x.id === pos[zone]?.k));
       ses[zone] = { g, reach: Math.max(2, at + 2), dwell: {}, done: new Set() };
@@ -1129,7 +1130,7 @@
       const all = rows.map((x, i) => [histMap[x.key] || 0, vids[i]]), have = new Set(rows.map(x => x.id));
       const op = FEED ? opened() : {};
       if (FEED || (vMode && TODAY)) for (const x of Object.values(seen())) {
-        if (FEED && !gone(x)) continue; // 今天滑过的还在清单里
+        if (FEED && x.past && !gone(x)) continue; // 今天滑过的还在清单里
         if (FEED && (x.zone || (x.type === '看' ? '视频' : x.type === '听' ? '播客' : '图文')) !== ZONE[tab]) continue;
         if (App.vid.linkKind(x.url) === 'in' && have.has(App.vid.linkId(x.url))) continue;
         all.push([x.at, linkTag(x, 'class="r hist-r" data-h="td"',
