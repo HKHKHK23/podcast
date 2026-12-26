@@ -1,51 +1,50 @@
 {
  "v": 1,
- "date": "2026-12-24",
+ "date": "2026-12-26",
  "items": [
   {
-   "id": "yt-mh9vt-T2h9I",
-   "type": "听",
-   "topic": "AI 前沿",
-   "title": "AI 操作电脑比人快，会改变什么",
-   "by": "硅谷101播客 E265",
-   "lang": "中文字幕",
-   "dur": 5399,
-   "text": [
-    "两位投资人说，现在能用说话让 AI 操作电脑，代价是把电脑权限让给它，微信还会挡住这类操作。他们的看法偏乐观。",
-    "全长 1 小时 30 分钟，中文。先听 0:00 到 21:27。"
-   ],
-   "url": "https://www.youtube.com/watch?v=mh9vt-T2h9I",
-   "act": "去 YouTube 听"
-  },
-  {
-   "id": "yt-h_eoe--f5Jk",
+   "id": "yt-FaxbxdI64UM",
    "type": "看",
-   "topic": "生物",
-   "title": "HIV 可怕在哪：它专门攻击免疫系统本身",
-   "by": "Kurzgesagt",
+   "topic": "设计和好玩",
+   "title": "踩湿沙，脚边为什么反而变干",
+   "by": "Steve Mould",
    "lang": "英文",
-   "dur": 959,
+   "dur": 865,
    "text": [
-    "它让免疫细胞把自己带进淋巴结，感染负责指挥的 T 细胞，再藏进 DNA 潜伏多年。现在多种药合用，感染者能活得接近常人，但还治不好。",
-    "全长 16 分钟，英文，没有中文字幕。最值得看 5:33 到 10:36，点过去直接到这一段。"
+    "踩下去，脚旁边的沙粒被挤得错开，颗粒之间的空隙变大，水就被吸了下去，所以看着变干。他用压了会变色的软圆片，把看不见的「力」拍了出来。",
+    "全长 14 分 25 秒，英文，只有自动生成的英文字幕。最值得看 9:22 到 11:56 讲湿沙，点过去直接到这一段。字幕全部读完，没有看画面。",
+    "要打折扣：真沙子是立体的，他用平面圆片类推。12:44 到 14:14 是广告，可以跳过。"
    ],
-   "url": "https://www.youtube.com/watch?v=h_eoe--f5Jk&t=333s",
+   "url": "https://www.youtube.com/watch?v=FaxbxdI64UM&t=562s",
    "act": "去 YouTube 看"
   },
   {
-   "id": "yt-Ghu6Od2nCuA",
-   "type": "看",
-   "topic": "AI 前沿",
-   "title": "Claude Code 的负责人自己怎么用 Claude",
-   "by": "Lex Fridman 播客",
+   "id": "ae-risk-level",
+   "type": "读",
+   "topic": "看懂世界",
+   "title": "冒险要分两件事：多容易出事，多大可能出事",
+   "by": "Aeon · 哲学家 Duncan Pritchard",
    "lang": "英文",
-   "dur": 9229,
    "text": [
-    "负责人 Boris Cherny 说，他不再先写详细计划，只给一句大范围的话，比如「让代码库保持健康」。他还常边走边用手机语音交代。",
-    "全长 2 小时 34 分钟，英文，没有中文字幕。只看 18:28 到 29:15，点过去直接到这一段。"
+    "徒手爬酋长岩的 Alex Honnold，手一滑就会死，可是他练得够久，真掉下来的可能很小。作者说这是两件事：出事有多容易，和出事有多可能。练习和准备降低的是后一个，前一个还在那里。",
+    "证据：作者是加州大学尔湾分校的哲学教授，专门研究知识和风险。全文读完，两个概念的分法、攀岩和 F1 赛车两个例子都对过原文。",
+    "要打折扣：这是哲学论证，靠举例，没有实验和数据。作者自己也说，读者可能不认同 Honnold 值得冒这个险。"
    ],
-   "url": "https://www.youtube.com/watch?v=Ghu6Od2nCuA&t=1108s",
-   "act": "去 YouTube 看"
+   "url": "https://aeon.co/essays/to-flourish-you-need-the-right-theory-of-risk"
+  },
+  {
+   "id": "fw-meta-glasses",
+   "type": "读",
+   "topic": "看懂世界",
+   "title": "荷兰禁售 Meta 智能眼镜：旁人不知道被拍",
+   "by": "The Firewall 基金会（原告），另对照 PBS、TNW",
+   "lang": "英文",
+   "text": [
+    "12 月 24 日，阿姆斯特丹法院要求 Meta 马上停止在荷兰卖带摄像头的智能眼镜，也不许用没有合法依据的录像练 AI。主要理由：眼镜看着和普通眼镜一样，被拍的人往往不知道。",
+    "证据：读了原告的说明，再用 PBS 和 The Next Web 两家报道对过日期、罚款和 Meta 的回应。判决书原文打不开，没读到。",
+    "要打折扣：主要来源是打赢官司的一方。这是临时裁决，Meta 说不同意，会上诉；上诉期间禁令照样有效。"
+   ],
+   "url": "https://www.thefirewall.eu/en/articles/offlimits-en-the-firewall-winnen-kort-geding-rechter-verbiedt-meta-bril-per-direct"
   }
  ]
 }
