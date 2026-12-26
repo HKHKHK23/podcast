@@ -1,7 +1,7 @@
 // 用法：node app/test.js   （截图放 SHOTS 环境变量指定目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const queueMod = require('./queue-59.js');
+const queueMod = require('./queue-60.js');
 const ROOT = path.join(__dirname, '..'), out = process.env.SHOTS || path.join(os.tmpdir(), 'appshots');
 fs.mkdirSync(out, { recursive: true });
 let bad = 0, total = 0;
@@ -188,12 +188,12 @@ function findV30AppDir() {
   const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
   const swVer = (swSrc.match(/const\s+VER\s*=\s*'([^']+)'/) || [])[1] || '';
-  const scriptVers = ['shell-59.js', 'listen-59.js', 'watch-59.js', 'queue-59.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
-  ok(swVer === '5.9' && scriptVers.every(v => v === '5.9'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 5.9`);
+  const scriptVers = ['shell-60.js', 'listen-60.js', 'watch-60.js', 'queue-60.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
+  ok(swVer === '6.0' && scriptVers.every(v => v === '6.0'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 6.0`);
 
-  const verNo = '-' + swVer.replace('.', '') + '.js', mixed = ['index.html', 'sw.js', 'shell-59.js', 'listen-59.js', 'watch-59.js', 'queue-59.js'].flatMap(f => (fs.readFileSync(path.join(__dirname, f), 'utf8').match(/\b(?:shell|listen|watch|queue|art)-\d+\.js/g) || []).filter(n => !n.endsWith(verNo)).map(n => f + '：' + n));
+  const verNo = '-' + swVer.replace('.', '') + '.js', mixed = ['index.html', 'sw.js', 'shell-60.js', 'listen-60.js', 'watch-60.js', 'queue-60.js'].flatMap(f => (fs.readFileSync(path.join(__dirname, f), 'utf8').match(/\b(?:shell|listen|watch|queue|art)-\d+\.js/g) || []).filter(n => !n.endsWith(verNo)).map(n => f + '：' + n));
   ok(!mixed.length, '脚本文件名都是这一版的，断网时存的和用的是同一份 ' + mixed);
-  const allAppSrc = ['index.html', 'sw.js', 'shell-59.js', 'listen-59.js', 'watch-59.js', 'queue-59.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const allAppSrc = ['index.html', 'sw.js', 'shell-60.js', 'listen-60.js', 'watch-60.js', 'queue-60.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   ok(!/scroll-snap|scrollLock|\bdeck\b|ArrowRight|ArrowLeft|全部视频|全部播客/.test(allAppSrc), '第 11 步：源码中无 scroll-snap、deck、scrollLock、键盘左右换条与「全部」弹层残留');
   ok(typeof queueMod.continueItem === 'function' && typeof queueMod.nextOfTopic === 'function' && typeof queueMod.historyItems === 'function', 'queue.js 导出 4.0 纯函数');
 
@@ -254,7 +254,7 @@ function findV30AppDir() {
       // 进「审美」主题页截图
       await p.locator('#pg .tp', { hasText: '审美' }).tap();
       await p.waitForSelector('#pg .nt1');
-      ok(await p.evaluate(() => !document.body.textContent.includes('AI 基础') && document.querySelectorAll('#pg .ls .nt1').length === 5), '视频主题页只列视频，5 条都在清单里，细条里有一条时不再另放大卡');
+      ok(await p.evaluate(() => !document.body.textContent.includes('AI 基础') && document.querySelectorAll('#pg .ls .nt1').length === 4), '视频主题页只列视频，没看过的 4 条都在，看完的那条收走了');
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, 'n_进一个主题.png') });
 
@@ -286,7 +286,7 @@ function findV30AppDir() {
       // 进「AI 基础」主题页截图
       await p.locator('#pg .tp', { hasText: 'AI 基础' }).tap();
       await p.waitForSelector('#pg .nt1');
-      ok(await p.evaluate(want => !document.body.textContent.includes('黑泽明') && [...document.querySelectorAll('#pg .ls .nt1 b em')].map(e => e.textContent).join() === want && document.querySelectorAll('#pg .cur').length === 1, epsData.map(e => e.n).sort((x, y) => x - y).join()), '播客主题页只列播客，各集按顺序不缺号，只标出 1 条正在听的');
+      ok(await p.evaluate(want => !document.body.textContent.includes('黑泽明') && [...document.querySelectorAll('#pg .ls .nt1 b em')].map(e => e.textContent).join() === want && document.querySelectorAll('#pg .cur').length === 1, epsData.map(e => e.n).filter(n => n !== 1).sort((x, y) => x - y).join()), '播客主题页只列播客，没听过的按顺序都在，只标出 1 条正在听的');
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(out, 'n_播客主题.png') });
 
@@ -642,8 +642,11 @@ function findV30AppDir() {
       await p.goBack();
       await p.waitForTimeout(200);
       ok(await p.locator('#full').isHidden() && /审美/.test(await p.textContent('#bar')), '在下一条里返回，先到主题清单');
-      // 现在黑泽明在清单里是已看完状态，点它重看
-      await p.locator('#pg .ls .nt1', { hasText: '黑泽明' }).locator('.in').tap();
+      // 黑泽明看完了，从清单收走；要重看到「看过」里点
+      ok(!await p.locator('#pg .ls .nt1', { hasText: '黑泽明' }).count(), '6.0：看完的从清单收走');
+      await p.tap('#bar [data-a=up]');
+      await openHist(p);
+      await p.locator('#sheet .nt1', { hasText: '黑泽明' }).locator('.in').tap();
       await p.waitForSelector('#full .stage iframe');
       const rewatchSrc = await p.getAttribute('#full .stage iframe', 'src');
       await p.tap('#full .hd button:has-text("返回")');
@@ -1097,7 +1100,7 @@ function findV30AppDir() {
         ok(false, '从 3.0 升级：未找到 材料/起点/podcast/app（按要求打印 FAIL 不跳过）');
       } else {
         const norm = s => s.replace(/\r/g, '');
-        const NEW_JS = Object.fromEntries(['shell-59.js', 'listen-59.js', 'watch-59.js', 'queue-59.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
+        const NEW_JS = Object.fromEntries(['shell-60.js', 'listen-60.js', 'watch-60.js', 'queue-60.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
         const V30_JS = Object.fromEntries(['shell.js', 'listen.js', 'watch.js', 'queue.js'].map(f => [f, norm(fs.readFileSync(path.join(V30_APP, f), 'utf8'))]));
 
         let upMode = 'v3.0', killRe = null;
@@ -1107,15 +1110,15 @@ function findV30AppDir() {
           if (killRe && killRe.test(urlPath)) return q.socket.destroy();
           const h = { 'cache-control': 'public, max-age=600' };
 
-          if (upMode === 'v5.9-broken') {
-            if (urlPath === '/podcast/app/queue-59.js' && qs === '?r=5.9') { r.writeHead(500); return r.end('broken'); }
+          if (upMode === 'v6.0-broken') {
+            if (urlPath === '/podcast/app/queue-60.js' && qs === '?r=6.0') { r.writeHead(500); return r.end('broken'); }
             if (urlPath === '/podcast/app/' || urlPath === '/podcast/app/index.html') {
               r.writeHead(200, { ...h, 'content-type': 'text/html; charset=utf-8' });
-              return r.end(htmlSrc.replaceAll('?r=5.9', '?r=5.9'));
+              return r.end(htmlSrc.replaceAll('?r=6.0', '?r=6.0'));
             }
             if (urlPath === '/podcast/app/sw.js') {
               r.writeHead(200, { ...h, 'content-type': 'text/javascript; charset=utf-8' });
-              return r.end(swSrc.replace("const VER = '5.9'", "const VER = '5.9'"));
+              return r.end(swSrc.replace("const VER = '6.0'", "const VER = '6.0'"));
             }
           }
 
@@ -1144,7 +1147,7 @@ function findV30AppDir() {
         await cdp.send('Debugger.enable');
         let ran = {}, pending = [];
         cdp.on('Debugger.scriptParsed', e => {
-          if (!/\/app\/(?:shell|listen|watch|queue)(?:-59)?\.js/.test(e.url)) return;
+          if (!/\/app\/(?:shell|listen|watch|queue)(?:-60)?\.js/.test(e.url)) return;
           const n = new URL(e.url).pathname.split('/').pop();
           pending.push(cdp.send('Debugger.getScriptSource', { scriptId: e.scriptId }).then(r => { ran[n] = norm(r.scriptSource); }).catch(() => {}));
         });
@@ -1235,7 +1238,7 @@ function findV30AppDir() {
           // 等 4.0 SW 激活并删掉旧 3.0 缓存
           ok(await waitAsync(p, async () => {
             const urls = (await (await caches.open('app-shell')).keys()).map(k => k.url);
-            return ['shell-59.js', 'listen-59.js', 'watch-59.js', 'queue-59.js'].every(f => urls.some(u => u.endsWith(`${f}?r=5.9`))) &&
+            return ['shell-60.js', 'listen-60.js', 'watch-60.js', 'queue-60.js'].every(f => urls.some(u => u.endsWith(`${f}?r=6.0`))) &&
               !urls.some(u => u.includes('?r=3.0'));
           }, null, 12000), '从 3.0 升级：4.0 全套存好后，旧 3.0 JS 已从 app-shell 清掉');
 
@@ -1254,7 +1257,7 @@ function findV30AppDir() {
 
           // 5. 模拟发 5.9 存到一半失败 -> 断网仍完整保留 4.0
           await c.setOffline(false);
-          upMode = 'v5.9-broken';
+          upMode = 'v6.0-broken';
           await p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); });
           await p.waitForTimeout(500);
           await c.setOffline(true);
@@ -1279,7 +1282,7 @@ function findV30AppDir() {
 
           p2.errs.length = 0;
           upMode = 'v4.0';
-          killRe = /\/app\/(?:watch|queue)-59\.js$/;
+          killRe = /\/app\/(?:watch|queue)-60\.js$/;
           await p2.reload({ timeout: 15000 });
           ok(await wait(p2, () => !document.getElementById('boot')?.hidden && /正在更新/.test(document.getElementById('boot')?.textContent || '')), '从 3.0 升级（中途断网）：恢复脚本提示「正在更新，请稍等」不白屏');
           killRe = null;

@@ -96,8 +96,7 @@ const srv = http.createServer((q, r) => {
       await p.screenshot({ path: path.join(OUT, '去YouTube.png') });
       await p.tap('#full .hd button:has-text("返回")');
       const [m] = await Promise.all([c.waitForEvent('page'), p.tap('.nt1:has-text("第三条") .in')]);
-      ok(/aaaaaaaaaa3/.test(m.url()), '以后点一条直接去 YouTube'); await m.close();
-      const [k] = await Promise.all([c.waitForEvent('page'), p.tap('[data-a=fin]')]); ok(/aaaaaaaaaa1/.test(k.url()), '「看完了，下一条」直接去下一条'); await k.close();
+      ok(/aaaaaaaaaa3/.test(m.url()), '以后点一条直接去 YouTube'); await m.close(); await p.waitForTimeout(700); ok(await p.locator('#full').isHidden() && !await p.locator('.nt1:has-text("第三条")').count(), '不多开一页，去过的收走');
       ok(await p.locator('button:has-text("在这里放")').count() === 0, '没有「在这里放」');
       ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
     }
@@ -114,8 +113,8 @@ const srv = http.createServer((q, r) => {
 ok(await p.locator('.nt1').count() === 3 && await p.locator('.nt1 .mo').count() === 0 && (await p.$$eval('.nt1 small', e => e.map(x => x.textContent))).every(t => /^视频.*YouTube$/.test(t)), '几条一个样子，写明是 YouTube'); await p.locator('.nt1 .tx9').first().tap(); await p.waitForTimeout(500); ok((await p.textContent('.mo')).includes(EV), '展开后证据显示全'); await p.locator('.nt1 .tx9').nth(1).tap(); await p.waitForTimeout(500); ok(await p.locator('.mo').count() === 1 && (await p.textContent('.mo')).includes('<b>第二段</b>'), '展开另一条，前一条收起；证据当文字');
       ok(await p.evaluate(() => { const e = document.querySelector('.ls'); return e.scrollWidth <= e.clientWidth; }), '不能左右滑');
       const [n] = await Promise.all([c.waitForEvent('page'), p.tap('.ls .in')]); ok(/aaaaaaaaaa1&t=125s/.test(n.url()), '从 2:05 开始'); await n.close();
-      const [k] = await Promise.all([c.waitForEvent('page'), p.tap('[data-a=fin]')]); await k.close(); await p.tap('#full .hd button:has-text("返回")'); await p.waitForTimeout(300); ok(await p.locator('.nt1.ok .mo').count() === 0, '看完的不再显示证据');
-      const [m] = await Promise.all([c.waitForEvent('page'), p.tap('.nt1.ok .in')]); ok(/&t=125s/.test(m.url()), '看完再点，还是从推荐那一秒'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
+      await p.waitForTimeout(700); ok(await p.locator('.nt1').count() === 2, '去过的收走'); await p.tap('#bar [data-a=up]'); await p.waitForTimeout(300); await p.tap('#bar [data-a=hist]'); await p.waitForTimeout(300);
+      const [m] = await Promise.all([c.waitForEvent('page'), p.tap('#sheet .nt1 .in')]); ok(/&t=125s/.test(m.url()), '看完再点，还是从推荐那一秒'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
       for (const x of PICKS.items) { delete x.ev; x.url = x.url.replace(/&t=.*/, ''); }
     }
     { /* iPhone 用 youtube:// */

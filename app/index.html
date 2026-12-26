@@ -178,7 +178,7 @@ article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);backgro
 .td .nt1.on,.td .nt1:not([data-k]){border-radius:20px;background:var(--sf);border-left:5px solid var(--c)}
 .td .nt1.on{background:var(--c)}
 .cd{position:relative;background:var(--bg)}
-.fd .cd{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:is(.fd,.swl) .cd{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hd9{display:flex;align-items:center;gap:6px}
 .tx9{flex:1;padding:14px 6px 14px 0}
 .cd .tx9 b{margin:0;font-size:18px;line-height:1.35;font-weight:700}
@@ -212,12 +212,12 @@ article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);backgro
 .fb button{text-align:center;border-radius:12px;background:var(--sf);font-size:15px;font-weight:600}
 .fb [aria-pressed=true]{background:var(--act);color:var(--on)}
 .read-full .fb{margin-top:18px;padding-top:18px}
-.fd .un{position:absolute;inset:0;display:none;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 20px;font-style:normal;background:light-dark(#d9deec,#22307a);color:var(--ink)}
-.fd .sw .un{display:flex}
-.fd .un b,.fd .un small{color:inherit;margin:0;line-height:1.4}
-.fd .sw.yes .un{align-items:flex-start;background:light-dark(#cfe6da,#1d3d2d)}
-.fd .sw.rdy .un{background:light-dark(#5b6178,#4b578f);color:#fff}
-.fd .sw.yes.rdy .un{background:#1f7a48;color:#fff}
+:is(.fd,.swl) .un{position:absolute;inset:0;display:none;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 20px;font-style:normal;background:light-dark(#d9deec,#22307a);color:var(--ink)}
+:is(.fd,.swl) .sw .un{display:flex}
+:is(.fd,.swl) .un b,:is(.fd,.swl) .un small{color:inherit;margin:0;line-height:1.4}
+:is(.fd,.swl) .sw.yes .un{align-items:flex-start;background:light-dark(#cfe6da,#1d3d2d)}
+:is(.fd,.swl) .sw.rdy .un{background:light-dark(#5b6178,#4b578f);color:#fff}
+:is(.fd,.swl) .sw.yes.rdy .un{background:#1f7a48;color:#fff}
 .alt{position:absolute;right:8px;bottom:8px;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .alt:focus-visible{width:auto;height:44px;clip-path:none;padding:0 14px;border-radius:12px;background:var(--act);color:var(--on)}
 .fnd{margin:4px 0 6px}
@@ -492,14 +492,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-59.js?r=5.9"></script>
-<script defer src="listen-59.js?r=5.9"></script>
-<script defer src="watch-59.js?r=5.9"></script>
-<script defer src="queue-59.js?r=5.9"></script>
+<script defer src="shell-60.js?r=6.0"></script>
+<script defer src="listen-60.js?r=6.0"></script>
+<script defer src="watch-60.js?r=6.0"></script>
+<script defer src="queue-60.js?r=6.0"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-59.js','listen-59.js','watch-59.js','queue-59.js'];
+  var qs=q?'?'+q:'',FS=['shell-60.js','listen-60.js','watch-60.js','queue-60.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -507,7 +507,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-59.js'&&typeof App==='object')||(f==='listen-59.js'&&typeof App==='object'&&App.ep)||(f==='watch-59.js'&&typeof App==='object'&&App.vid)||(f==='queue-59.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-60.js'&&typeof App==='object')||(f==='listen-60.js'&&typeof App==='object'&&App.ep)||(f==='watch-60.js'&&typeof App==='object'&&App.vid)||(f==='queue-60.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
