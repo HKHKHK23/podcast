@@ -173,37 +173,59 @@ ul{list-style:none;margin:0;padding:0}
 .nt1 p{margin:0;padding:0 20px 4px 15px;font-size:16px;line-height:1.5}
 .nt1 .ta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 6px 15px;font-size:17px;font-weight:700;text-decoration:none}
 .nt1 .ta svg{width:20px;height:20px}
-/* 往下刷：新内容一张接一张，分批的地方一行小字。整张卡片点开，往左收走，往右想看，底下的颜色和字说明松手会怎样 */
-.fd .nt1{border:1.5px solid var(--hair);background:var(--bg)}
-.fd .cd{display:block;width:100%;position:relative;background:var(--bg);padding:16px 18px 18px;text-decoration:none;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.fd .cd p{padding:0;margin:6px 0 0}
-.fd button.cd:active,.fd a.cd:active{background:light-dark(#eef0f6,#101c52)}
-.fd .nt1.sw .cd:active{background:var(--bg)}
-.fd b+p{margin-top:8px}
-.fd .nd{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:15px;color:var(--mute)}
-.fd .nt1 small em{display:inline-block;margin-right:10px;font-style:normal;font-size:19px;line-height:1.1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.fd .nt1:first-of-type .cd small em{color:#fff;font-size:22px}
-.fd .nd svg{width:18px;height:18px;color:var(--ink)}
+/* 一条内容（5.9）：三个页签、主题清单、「看过」都用它。文字展开说明，右边圆钮直接打开；往左收走、往右想看，底下的颜色和字说明松手会怎样 */
+article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);background:none;overflow:hidden}
+.td .nt1.on,.td .nt1:not([data-k]){border-radius:20px;background:var(--sf);border-left:5px solid var(--c)}
+.td .nt1.on{background:var(--c)}
+.cd{position:relative;background:var(--bg)}
+.fd .cd{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hd9{display:flex;align-items:center;gap:6px}
+.tx9{flex:1;padding:14px 6px 14px 0}
+.cd .tx9 b{margin:0;font-size:18px;line-height:1.35;font-weight:700}
+.cd .tx9 em{font-style:normal;margin-right:8px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cd .tx9 p{margin:4px 0 0;padding:0;font-size:16px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cd .tx9 small{margin-top:5px;font-variant-numeric:tabular-nums}
+.cd .tx9 small i{font-style:normal;font-weight:700;color:light-dark(#0b7355,#6fd3ae);margin-right:8px}
+.in{flex:none;width:64px;min-height:72px;display:grid;place-items:center;align-self:stretch;margin-right:-8px;color:#fff;position:relative}
+.in::before{content:'';grid-area:1/1;width:46px;height:46px;border-radius:50%;background:var(--c)}
+.in svg{grid-area:1/1;position:relative;width:21px;height:21px}
+.in:active::before{filter:brightness(.8)}
+.nt1.ok b,.nt1.ok p{color:var(--mute)}
+.nt1.cur .tx9 b{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:5px}
+.nt1.at .cd{background:var(--sf);border-radius:12px;padding-left:10px}
+/* 展开的说明 */
+.mo{padding:0 0 14px}
+.mo .pic{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--sf)}
+.mo .ln{aspect-ratio:auto;height:84px;background:var(--c);color:var(--t);position:relative;overflow:hidden}
+.cd .mo h3{margin:12px 0 2px;font-size:14px;line-height:1.4;color:var(--mute);font-weight:600}
+.cd .mo p{margin:0;padding:0;font-size:16px;line-height:1.6}
+.cd .mo p+p{margin-top:8px}
+.cd .mo p.fr{margin-top:12px;font-size:14px;color:var(--mute)}
+.grs{margin-top:10px}
+.gr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:4px 0;border-top:1px solid var(--hair);font-size:16px;font-weight:600;text-decoration:none}
+.gr svg{width:20px;height:20px;color:light-dark(var(--c),var(--ink))}
+.gr span{flex:1;line-height:1.35}
+.cd .gr small{flex:none;margin:0;font-weight:400;font-variant-numeric:tabular-nums}
+.fb{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--hair);padding-top:8px;gap:6px}
+.fb button{text-align:center;border-radius:12px;background:var(--sf);font-size:15px;font-weight:600}
+.fb [aria-pressed=true]{background:var(--act);color:var(--on)}
+.read-full .fb{margin-top:18px;padding-top:18px}
 .fd .un{position:absolute;inset:0;display:none;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 20px;font-style:normal;background:light-dark(#d9deec,#22307a);color:var(--ink)}
 .fd .sw .un{display:flex}
 .fd .un b,.fd .un small{color:inherit;margin:0;line-height:1.4}
 .fd .sw.yes .un{align-items:flex-start;background:light-dark(#cfe6da,#1d3d2d)}
 .fd .sw.rdy .un{background:light-dark(#5b6178,#4b578f);color:#fff}
 .fd .sw.yes.rdy .un{background:#1f7a48;color:#fff}
-.fd .alt{position:absolute;right:8px;bottom:8px;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.fd .alt:focus-visible{width:auto;height:44px;clip-path:none;padding:0 14px;border-radius:12px;background:var(--act);color:var(--on)}
-.fd .wy{color:var(--mute)}
-/* 最上面一条最大、深蓝底 */
-.fd .nt1:first-of-type{border-color:var(--navy)}
-.fd .nt1:first-of-type .cd,.fd .nt1.sw:first-of-type .cd:active{background:var(--navy);color:#fff;padding:20px 20px 22px}
-.fd .nt1:first-of-type .cd b{font-size:24px;line-height:1.3;margin-top:6px}
-.fd .nt1:first-of-type .cd small,.fd .nt1:first-of-type .wy,.fd .nt1:first-of-type .nd{color:#c3ccf2}
-.fd .nt1:first-of-type .nd svg{color:#fff}
-.fd .nt1:first-of-type:not(.sw) .cd:active{background:light-dark(#0c2070,#2a42ba)}
+.alt{position:absolute;right:8px;bottom:8px;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.alt:focus-visible{width:auto;height:44px;clip-path:none;padding:0 14px;border-radius:12px;background:var(--act);color:var(--on)}
+.fnd{margin:4px 0 6px}
 .fd{position:relative;overflow-anchor:none}
 .fd>*{flex:none}
 .sep{margin:0;padding:16px 0;text-align:center;color:var(--mute);font-size:15px}
-.sep.l{padding:10px 0 0;text-align:start}
+.sep.l,.sep[data-b]{padding:14px 0 2px;text-align:start}
+.sep.thin{padding:0;height:0}
+.td.fd{gap:0}
+.fd .sep+.tp{margin-top:8px}
 .fd .tp{height:150px}
 .fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .fin b{font-size:26px}
@@ -368,6 +390,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 .toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);width:calc(100% - 40px);max-width:440px;background:light-dark(#0b1230,#33459f);color:#fff;border-radius:14px;padding:4px 16px;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:8;font-size:15px;box-shadow:0 4px 16px #0004}
 .toast.in-sheet{top:calc(8px + env(safe-area-inset-top))!important}
 .toast span{padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast [aria-pressed=true]{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:3px}
 .toast button{color:#fff;font-weight:700;min-height:44px;padding:0 6px;flex:none;white-space:nowrap}
 
 /* 启动恢复提示 */
@@ -401,7 +424,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   .full.read-full .body{font-size:19px}
   .read-full h2{font-size:30px}
   .read-full .ld{font-size:22px}
-  .fd .cd p{font-size:17px}
+  .cd .tx9 p,.cd .mo p{font-size:17px}
 }
 
 /* 平板横着、13 寸竖着、电脑：两栏。左边一直是清单，右边是打开的那一条；数字和 shell 里的 two 一致 */
@@ -418,9 +441,6 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   .ear-full .ep h2{font-size:22px}
   .ear-full .ep .why{font-size:16px}
   .ear-full .sgs .r{font-size:18px;min-height:56px}
-  .fd .nt1.at{border-color:var(--ink)}
-  .fd .nt1.at .cd{background:var(--sf)}
-  .fd .nt1.at:first-of-type .cd{background:var(--navy)}
   .veil{justify-content:flex-start}
   .sheet{max-width:var(--side)}
   .toast{left:calc(var(--side) / 2);width:calc(var(--side) - 40px)}
@@ -470,14 +490,14 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-58.js?r=5.8"></script>
-<script defer src="listen-58.js?r=5.8"></script>
-<script defer src="watch-58.js?r=5.8"></script>
-<script defer src="queue-58.js?r=5.8"></script>
+<script defer src="shell-59.js?r=5.9"></script>
+<script defer src="listen-59.js?r=5.9"></script>
+<script defer src="watch-59.js?r=5.9"></script>
+<script defer src="queue-59.js?r=5.9"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-58.js','listen-58.js','watch-58.js','queue-58.js'];
+  var qs=q?'?'+q:'',FS=['shell-59.js','listen-59.js','watch-59.js','queue-59.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -485,7 +505,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-58.js'&&typeof App==='object')||(f==='listen-58.js'&&typeof App==='object'&&App.ep)||(f==='watch-58.js'&&typeof App==='object'&&App.vid)||(f==='queue-58.js'&&ok()))return loadSeq(i+1);
+    if((f==='shell-59.js'&&typeof App==='object')||(f==='listen-59.js'&&typeof App==='object'&&App.ep)||(f==='watch-59.js'&&typeof App==='object'&&App.vid)||(f==='queue-59.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

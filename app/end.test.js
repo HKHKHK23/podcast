@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => {
     await c.route(/youtube/, r => r.abort());
     await c.addInitScript(() => localStorage.setItem('app-heard', '{"AI 基础":1}'));
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(6000);
-    await p.goto(`http://127.0.0.1:${srv.address().port}/podcast/app/`); await p.tap('#tab-p'); await p.tap('.tp'); await p.locator('.ls [data-a=go]').first().tap();
+    await p.goto(`http://127.0.0.1:${srv.address().port}/podcast/app/`); await p.tap('#tab-p'); await p.tap('.tp'); await p.locator('.ls .in').first().tap();
     await p.waitForFunction(() => { const a = document.getElementById('au'); return !a.paused && a.duration; }); return { p, c };
   };
   const reader = async (p, m) => { await p.tap('#docbtn'); const s = p.locator(`#reader-seg [data-m=${m}]`); if (await s.getAttribute('aria-pressed') !== 'true') await s.tap(); };

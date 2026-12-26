@@ -24,7 +24,7 @@ const idx = root => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root
   const open = async (at = 120) => {
     eps = OLD; delay = 0; const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, colorScheme: 'dark' });
     await c.route(/youtube/, r => r.abort()); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(8000);
-    await p.goto(U); await p.tap('#tab-p'); await p.tap('.tp'); await p.locator('.ls [data-a=go]').first().tap();
+    await p.goto(U); await p.tap('#tab-p'); await p.tap('.tp'); await p.locator('.ls .in').first().tap();
     await p.waitForFunction(() => { const a = document.getElementById('au'); return !a.paused && a.duration; });
     await p.waitForFunction(async rev => { const c = await caches.open('app-audio'); return (await c.keys()).some(k => /ai-01.*mp3/.test(k.url) && k.url.includes(rev)); }, o.rev, { timeout: 20000 });
     await p.evaluate(t => { document.getElementById('au').currentTime = t; }, at); await p.waitForTimeout(600); return { p, c };

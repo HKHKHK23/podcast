@@ -1,10 +1,10 @@
 /* 断网能打开：网页文件先问网上，3 秒没回就用上次存的；播客从 app-audio 里取，按 Range 切给播放器。
    只管 app/ 这一层，不碰上一层的 ../sw.js 和它的缓存。发新版时与 index.html 同步改 VER；
    同版本号返修时改 REV 让浏览器识别 sw.js 字节变化，触发重新 install 并绕过 HTTP 缓存整套原子刷新 app-shell。 */
-const VER = '5.8', REV = '5.8';
+const VER = '5.9', REV = '5.9';
 const SHELL = 'app-shell', AUDIO = 'app-audio';
-const JS = ['shell-58.js', 'art-58.js', 'listen-58.js', 'watch-58.js', 'queue-58.js'].map(f => `${f}?r=${VER}`);
-const FILES = ['./', ...JS, 'picks2.json', 'icon-180.png'];
+const JS = ['shell-59.js', 'art-59.js', 'listen-59.js', 'watch-59.js', 'queue-59.js'].map(f => `${f}?r=${VER}`);
+const FILES = ['./', ...JS, 'picks2.json', 'one.json', 'icon-180.png'];
 
 /* 先把新的一套全部拉下来再一起写进 app-shell；中途断网绝不覆盖旧的一套 */
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -46,7 +46,7 @@ async function shell(e, key, isHtml) {
     if (r.ok) {
       if (isHtml) {
         const txt = await r.clone().text();
-        if (txt.includes(`shell-58.js?r=${VER}`)) await c.put(key, r.clone());
+        if (txt.includes(`shell-59.js?r=${VER}`)) await c.put(key, r.clone());
       } else {
         await c.put(key, r.clone());
       }
