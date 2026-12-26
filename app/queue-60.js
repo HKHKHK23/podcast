@@ -1039,6 +1039,7 @@
     if (pend?.k === k) pend = null;
     const undo = now ? putAway(x, r0) : null;
     draw();
+    if (undo && undoPos) undoPos.y = pgEl.querySelector('.fd')?.scrollTop || 0; // 撤回时回到评之前的位置
     if (undo) askBar(x, '收进看过', undo, w);
     if (sheet.topName() === 'hist') sheet.refresh();
   }
