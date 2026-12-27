@@ -273,14 +273,14 @@
   },
   {
    "id": "phil-01",
-   "rev": "488dfbf268",
+   "rev": "2f994915ba",
    "json": "episodes/phil-01.json",
    "audio": "episodes/phil-01.mp3",
    "mime": "audio/mpeg",
    "size": 8387619,
-   "show": "哲学基础",
+   "show": "看懂世界",
    "n": 1,
-   "title": "哲学在问什么",
+   "title": "哲学基础 1：哲学在问什么",
    "date": "2026-12-27",
    "duration": 698.9,
    "marks": [
