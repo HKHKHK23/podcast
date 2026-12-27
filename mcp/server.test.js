@@ -47,6 +47,10 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   ok(A.saved && B.position === 1, '加了两条，新的在前'); ok(/已经有/.test((await c.use('save_item', base)).error), '同一条不会加两次');
   { const v = { ...base, title: '同一个视频', id: undefined, media: undefined, dur: 900, segs: [[100, 200, '甲']], url: 'https://www.youtube.com/watch?v=abcdefghijk' }, a = await c.use('save_item', v), b1 = await c.use('save_item', { ...v, url: 'https://youtu.be/abcdefghijk' }), b2 = await c.use('save_item', { ...v, id: 'other-part', url: 'https://youtu.be/abcdefghijk', segs: [[400, 500, '乙']] }); ok(a.saved && /已经有/.test(b1.error) && b2.saved, '同一个视频换种网址写法不会重复放，另一段可以放 ' + [a.error, b1.error, b2.error]); for (const id of [a.saved, b2.saved]) await c.use('remove_item', { place: 'feed', id }); }
   ok((await c.use('save_item', { place: 'feed', id: A.saved, position: 1, title: '甲改' })).position === 1, '改标题、挪到第 1');
+  { /* 一份清单分三页：次序按同一页数，删掉不影响别的 */
+    const v = { ...base, title: '视频一', dur: 60, url: 'https://www.youtube.com/watch?v=bbbbbbbbbb1' }, a = await c.use('save_item', v), b2 = await c.use('save_item', { ...v, title: '视频二', url: 'https://www.youtube.com/watch?v=bbbbbbbbbb2', position: 2 }), l = (await c.use('list_items', { place: 'feed' })).items;
+    ok(a.page === '视频' && b2.page === '视频' && b2.position === 2 && A.page === '文章' && l.map(x => x.page + x.position + x.title).join() === '视频1视频一,视频2视频二,文章1甲改,文章2乙' || l.map(x => x.page + x.position + x.title).sort().join() === '文章1甲改,文章2乙,视频1视频一,视频2视频二', '清单里写着在哪一页、排第几：' + JSON.stringify([a.position, b2, l.map(x => x.page + x.position + x.title)]));
+    for (const x of [a, b2]) await c.use('remove_item', { place: 'feed', id: x.saved }); }
   const V = await c.use('save_item', { place: 'video', topic: '园艺', title: '修枝', one: '先剪枯枝。', more, url: 'https://www.youtube.com/watch?v=aaaaaaaaaa1', dur: 300, by: '演示频道' }); ok(V.saved === 'yt:aaaaaaaaaa1:1', '加视频');
   const P = await c.use('save_item', { place: 'podcast', topic: '做菜', title: '外面的节目', one: '讲盐。', more, url: 'https://example.com/a.mp3', dur: 1800, chapters: [[0, '开场'], [60, '什么时候放盐']] }); ok(P.saved, '加别人的播客 ' + (P.error || ''));
   const mp3 = T + '/say.mp3'; execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=300:duration=12', '-b:a', '64k', mp3]);
@@ -57,7 +61,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   await p.locator('.nt1', { hasText: '乙' }).locator('.tx9').tap(); await p.waitForTimeout(500); await shot('4_展开');
   await p.locator('.nt1', { hasText: '乙' }).locator('[data-w=like][data-v="1"]').tap(); await p.waitForTimeout(4500);
   await p.tap('#tab-v'); await p.waitForTimeout(400); await shot('5_视频'); ok((await tiles()).join() === '阳台种菜', '「视频」页：' + await tiles());
-  await p.tap('#tab-p'); await p.waitForTimeout(400); await shot('6_播客'); ok((await tiles()).join() === '做菜', '「播客」页：浅底色配深字');
+  await p.tap('#tab-p'); await p.waitForTimeout(400); await shot('6_播客'); ok((await tiles()).join() === '做菜', '「播客」页：' + await tiles());
   await p.locator('.tp').first().tap(); await p.waitForTimeout(500); await p.locator('.nt1 .in').first().tap(); await p.waitForTimeout(1500); await shot('7_放自己的播客'); ok(await p.evaluate(() => { const a = document.getElementById('au'); return !a.paused && a.currentTime > .2; }), '自己录的那集放得出来');
 
   /* 反馈 */
