@@ -1,7 +1,7 @@
 // 用法：OLD=<git archive 9baf1e6 解出来的 app 文件夹> node app/test.js   （截图放 SHOTS 环境变量指定目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const queueMod = require('./queue-63.js');
+const queueMod = require('./queue-64.js');
 const ROOT = path.join(__dirname, '..'), out = process.env.SHOTS || path.join(os.tmpdir(), 'appshots');
 fs.mkdirSync(out, { recursive: true });
 let bad = 0, total = 0;
@@ -189,14 +189,14 @@ function findV30AppDir() {
   const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
   const swVer = (swSrc.match(/const\s+VER\s*=\s*'([^']+)'/) || [])[1] || '';
-  const scriptVers = ['shell-63.js', 'listen-63.js', 'watch-63.js', 'queue-63.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
-  ok(swVer === '6.3' && scriptVers.every(v => v === '6.3'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 6.3`);
+  const scriptVers = ['shell-64.js', 'listen-64.js', 'watch-64.js', 'queue-64.js'].map(f => (htmlSrc.match(new RegExp(`src="${f}\\?r=([^"]+)"`)) || [])[1] || '');
+  ok(swVer === '6.4' && scriptVers.every(v => v === '6.4'), `第 14 步版本一致：index.html 4 个脚本（${scriptVers.join(',')}）与 sw.js VER（${swVer}）均为 6.4`);
 
-  const verNo = '-' + swVer.replace('.', '') + '.js', mixed = ['index.html', 'sw.js', 'shell-63.js', 'listen-63.js', 'watch-63.js', 'queue-63.js'].flatMap(f => (fs.readFileSync(path.join(__dirname, f), 'utf8').match(/\b(?:shell|listen|watch|queue|art)-\d+\.js/g) || []).filter(n => !n.endsWith(verNo)).map(n => f + '：' + n));
+  const verNo = '-' + swVer.replace('.', '') + '.js', mixed = ['index.html', 'sw.js', 'shell-64.js', 'listen-64.js', 'watch-64.js', 'queue-64.js'].flatMap(f => (fs.readFileSync(path.join(__dirname, f), 'utf8').match(/\b(?:shell|listen|watch|queue|art)-\d+\.js/g) || []).filter(n => !n.endsWith(verNo)).map(n => f + '：' + n));
   ok(!mixed.length, '脚本文件名都是这一版的，断网时存的和用的是同一份 ' + mixed);
-  { const has = f => t => fs.readFileSync(path.join(__dirname, f), 'utf8').includes(`'${t}': `), bare = [...new Set(epsData.map(e => e.show))].filter(t => !has('art-63.js')(t) || !fs.readFileSync(path.join(__dirname, 'config.js'), 'utf8').includes(`"name": "${t}"`));
+  { const has = f => t => fs.readFileSync(path.join(__dirname, f), 'utf8').includes(`'${t}': `), bare = [...new Set(epsData.map(e => e.show))].filter(t => !has('art-64.js')(t) || !fs.readFileSync(path.join(__dirname, 'config.js'), 'utf8').includes(`"name": "${t}"`));
     ok(!bare.length, '自己做的每一档都有自己的线条画和颜色 ' + bare); }
-  const allAppSrc = ['index.html', 'sw.js', 'shell-63.js', 'listen-63.js', 'watch-63.js', 'queue-63.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const allAppSrc = ['index.html', 'sw.js', 'shell-64.js', 'listen-64.js', 'watch-64.js', 'queue-64.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   ok(!/scroll-snap|scrollLock|\bdeck\b|ArrowRight|ArrowLeft|全部视频|全部播客/.test(allAppSrc), '第 11 步：源码中无 scroll-snap、deck、scrollLock、键盘左右换条与「全部」弹层残留');
   ok(typeof queueMod.continueItem === 'function' && typeof queueMod.nextOfTopic === 'function' && typeof queueMod.historyItems === 'function', 'queue.js 导出 4.0 纯函数');
 
@@ -1103,7 +1103,7 @@ function findV30AppDir() {
         ok(false, '从 3.0 升级：未找到 材料/起点/podcast/app（按要求打印 FAIL 不跳过）');
       } else {
         const norm = s => s.replace(/\r/g, '');
-        const NEW_JS = Object.fromEntries(['shell-63.js', 'listen-63.js', 'watch-63.js', 'queue-63.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
+        const NEW_JS = Object.fromEntries(['shell-64.js', 'listen-64.js', 'watch-64.js', 'queue-64.js'].map(f => [f, norm(fs.readFileSync(path.join(__dirname, f), 'utf8'))]));
         const V30_JS = Object.fromEntries(['shell.js', 'listen.js', 'watch.js', 'queue.js'].map(f => [f, norm(fs.readFileSync(path.join(V30_APP, f), 'utf8'))]));
 
         let upMode = 'v3.0', killRe = null;
@@ -1114,14 +1114,14 @@ function findV30AppDir() {
           const h = { 'cache-control': 'public, max-age=600' };
 
           if (upMode === 'v6.0-broken') {
-            if (urlPath === '/podcast/app/queue-63.js' && qs === '?r=6.3') { r.writeHead(500); return r.end('broken'); }
+            if (urlPath === '/podcast/app/queue-64.js' && qs === '?r=6.4') { r.writeHead(500); return r.end('broken'); }
             if (urlPath === '/podcast/app/' || urlPath === '/podcast/app/index.html') {
               r.writeHead(200, { ...h, 'content-type': 'text/html; charset=utf-8' });
-              return r.end(htmlSrc.replaceAll('?r=6.3', '?r=6.3'));
+              return r.end(htmlSrc.replaceAll('?r=6.4', '?r=6.4'));
             }
             if (urlPath === '/podcast/app/sw.js') {
               r.writeHead(200, { ...h, 'content-type': 'text/javascript; charset=utf-8' });
-              return r.end(swSrc.replace("const VER = '6.3'", "const VER = '6.3'"));
+              return r.end(swSrc.replace("const VER = '6.4'", "const VER = '6.4'"));
             }
           }
 
@@ -1150,7 +1150,7 @@ function findV30AppDir() {
         await cdp.send('Debugger.enable');
         let ran = {}, pending = [];
         cdp.on('Debugger.scriptParsed', e => {
-          if (!/\/app\/(?:shell|listen|watch|queue)(?:-63)?\.js/.test(e.url)) return;
+          if (!/\/app\/(?:shell|listen|watch|queue)(?:-64)?\.js/.test(e.url)) return;
           const n = new URL(e.url).pathname.split('/').pop();
           pending.push(cdp.send('Debugger.getScriptSource', { scriptId: e.scriptId }).then(r => { ran[n] = norm(r.scriptSource); }).catch(() => {}));
         });
@@ -1241,7 +1241,7 @@ function findV30AppDir() {
           // 等 4.0 SW 激活并删掉旧 3.0 缓存
           ok(await waitAsync(p, async () => {
             const urls = (await (await caches.open('app-shell')).keys()).map(k => k.url);
-            return ['shell-63.js', 'listen-63.js', 'watch-63.js', 'queue-63.js'].every(f => urls.some(u => u.endsWith(`${f}?r=6.3`))) &&
+            return ['shell-64.js', 'listen-64.js', 'watch-64.js', 'queue-64.js'].every(f => urls.some(u => u.endsWith(`${f}?r=6.4`))) &&
               !urls.some(u => u.includes('?r=3.0'));
           }, null, 12000), '从 3.0 升级：4.0 全套存好后，旧 3.0 JS 已从 app-shell 清掉');
 
@@ -1285,7 +1285,7 @@ function findV30AppDir() {
 
           p2.errs.length = 0;
           upMode = 'v4.0';
-          killRe = /\/app\/(?:watch|queue)-63\.js$/;
+          killRe = /\/app\/(?:watch|queue)-64\.js$/;
           await p2.reload({ timeout: 15000 });
           ok(await wait(p2, () => !document.getElementById('boot')?.hidden && /正在更新/.test(document.getElementById('boot')?.textContent || '')), '从 3.0 升级（中途断网）：恢复脚本提示「正在更新，请稍等」不白屏');
           killRe = null;

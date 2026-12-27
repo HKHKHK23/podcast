@@ -55,6 +55,14 @@ function all() {
 const slug = (s, t) => (String(s).toLowerCase().replace(/https?:\/\/(www\.)?/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'item') + '-' + createHash('sha1').update(String(t)).digest('hex').slice(0, 6);
 /* App 记反馈时用的键 */
 const keyOf = (place, x) => place === 'podcast' ? 'ep:' + x.id : place === 'video' ? 'vid:' + videoId(x.url) : x.ep ? 'ep:' + x.ep : x.media && x.url && plays(videoId(x.url)) ? 'vid:' + videoId(x.url) : 'a:' + x.id;
+/* 是不是同一条：同一集、同一个视频（网址写法不同也算）、同一个网址；片段一半以上是新的不算 */
+const sameThing = (x, y) => {
+  const k = z => z.ep ? 'ep:' + z.ep : z.url ? videoId(z.url) || z.url.replace(/#.*$/, '').replace(/[?&]utm_[^&]*/g, '').replace(/\/$/, '') : '', a = x.segs || [], b = [...(y.segs || [])].sort((p, q) => p[0] - q[0]);
+  if (!k(x) || k(x) !== k(y)) return false;
+  if (!a.length || !b.length) return true;
+  let hit = 0; for (const [s, e] of a) { let at = s; for (const [c, d] of b) { const f = Math.max(at, c), t = Math.min(e, d); if (t > f) { hit += t - f; at = t; } } }
+  return hit * 2 >= a.reduce((n, [s, e]) => n + e - s, 0);
+};
 const pathsOf = e => [e.json, ...(e.ext ? [] : [e.audio])].filter(f => /^episodes\/[\w./-]+$/.test(f || '') && !f.includes('..'));
 
 /* ---------- 查错 ---------- */
@@ -185,6 +193,7 @@ function saveEpisode(a, conf) {
     g.splice(a.position === undefined ? g.length : Math.min(Math.max(1, a.position), g.length + 1) - 1, 0, e);
     g.forEach((x, i) => { x[x.ext ? 'ord' : 'n'] = i + 1; });
   }
+  if (audio) delete e.fix; // 声音换了，旧声音的更正就不用了
   if (audio) { fs.mkdirSync(at('episodes'), { recursive: true }); fs.writeFileSync(at(e.audio), audio); e.size = audio.length; }
   if (doc) {
     const text = JSON.stringify(mine ? { v: 1, id: e.id, ...doc, show: e.show, n: e.n, title: e.title, date: e.date, duration: e.duration, summary: doc.summary || e.one, quiz: doc.quiz || [], builtin: true } : { title: e.title, duration: e.duration, ...doc }, null, 1);
@@ -280,7 +289,7 @@ function joinRemote(branch) {
   /* 在另一个文件夹里合，合好了才换进来；没合成，本机一个字不动 */
   git('worktree', 'add', '-q', '--detach', tmp, ours); ROOT = tmp;
   try {
-    for (const f of [OWN, EXT]) if ([base, ours, theirs].every(c => has(c, f))) { const [b, o, t] = [base, ours, theirs].map(c => show(c, f).episodes); for (const e of o) { const y = t.find(i => i.id === e.id); if (y && !b.some(i => i.id === e.id) && !same([e.audio, e.rev], [y.audio, y.rev])) no(`两边各放了一集不同的播客，id 都叫 ${e.id}（「${e.title}」和「${y.title}」）。请把本机这集删掉，换个 id 再放`); } }
+    for (const f of [OWN, EXT]) if ([base, ours, theirs].every(c => has(c, f))) { const [b, o, t] = [base, ours, theirs].map(c => show(c, f).episodes); for (const e of o) { const y = t.find(i => i.id === e.id); if (y && !b.some(i => i.id === e.id) && (e.ext && y.ext ? e.audio !== y.audio : !same([e.audio, e.rev], [y.audio, y.rev]))) no(`两边各放了一集不同的播客，id 都叫 ${e.id}（「${e.title}」和「${y.title}」）。请把本机这集删掉，换个 id 再放`); } }
     const out = Object.entries(MERGE).filter(([f]) => [base, ours, theirs].every(c => has(c, f))).map(([f, m]) => [f, m(show(base, f), show(ours, f), show(theirs, f))]);
     try { git('merge', '--no-commit', '--no-ff', theirs); } catch (e) { if (!tryGit('rev-parse', '--verify', '--quiet', 'MERGE_HEAD')) throw e; }
     for (const [f, v] of out) if (f === CONFIG) saveConfig(v, config0(ours)); else write(f, v);
@@ -352,7 +361,7 @@ const TOOLS = [
       need(x, [...FULL, ['topic', '主题']]); if (!x.url && !x.ep && !(x.zh || []).length) no('还缺 url、ep 或 zh，不然点不开');
       if (a.media !== undefined) x.media = a.media; else if (!old || a.url !== undefined || a.ep !== undefined) x.media = x.ep ? '播客' : x.url && plays(videoId(x.url)) ? '视频' : ''; if (!x.media) delete x.media;
       if (!old) Object.assign(x, { id: a.id || slug(x.url || x.ep || 'note', x.url || x.ep || x.title), zone: '图文', add: today(conf.tz) });
-      if (!old && l.some(y => y.id === x.id || (x.url && y.url === x.url))) no('「该看」里已经有这一条：' + x.title);
+      if (!old && l.some(y => y.id === x.id || sameThing(x, y))) no('「该看」里已经有这一条：' + (l.find(y => y.id === x.id || sameThing(x, y)).title || x.title) + '。要改它就写上 id；同一个视频或同一集推没看过的另一段，在 segs 里写清楚');
       d.date = later(d.date, conf.tz);
     }
     setPos(l, x, a.position); write(a.place === 'feed' ? FEED : PICKS, d);

@@ -1,9 +1,9 @@
 /* 断网能打开：网页文件先问网上，3 秒没回就用上次存的；播客从 app-audio 里取，按 Range 切给播放器。
    只管 app/ 这一层，不碰上一层的 ../sw.js 和它的缓存。发新版时与 index.html 同步改 VER；
    同版本号返修时改 REV 让浏览器识别 sw.js 字节变化，触发重新 install 并绕过 HTTP 缓存整套原子刷新 app-shell。 */
-const VER = '6.3', REV = '6.3';
+const VER = '6.4', REV = '6.4';
 const SHELL = 'app-shell', AUDIO = 'app-audio';
-const JS = ['config.js', 'shell-63.js', 'art-63.js', 'listen-63.js', 'watch-63.js', 'queue-63.js'].map(f => `${f}?r=${VER}`);
+const JS = ['config.js', 'shell-64.js', 'art-64.js', 'listen-64.js', 'watch-64.js', 'queue-64.js'].map(f => `${f}?r=${VER}`);
 const FILES = ['./', ...JS, 'picks2.json', 'one.json', 'icon-180.png'];
 
 /* 先把新的一套全部拉下来再一起写进 app-shell；中途断网绝不覆盖旧的一套 */
@@ -17,7 +17,10 @@ self.addEventListener('install', e => e.waitUntil((async () => {
     return [url, new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers })];
   }));
   const c = await caches.open(SHELL);
-  await Promise.all(pairs.map(([url, r]) => c.put(url, r)));
+  /* 网页放最后写：前面有一个没存下，旧网页和旧程序还是配套的，断网照样能开 */
+  const [page, ...rest] = pairs;
+  await Promise.all(rest.map(([url, r]) => c.put(url, r)));
+  await c.put(...page);
   await self.skipWaiting();
 })()));
 
@@ -46,7 +49,7 @@ async function shell(e, key, isHtml) {
     if (r.ok) {
       if (isHtml) {
         const txt = await r.clone().text();
-        if (txt.includes(`shell-63.js?r=${VER}`)) await c.put(key, r.clone());
+        if (txt.includes(`shell-64.js?r=${VER}`)) await c.put(key, r.clone());
       } else {
         await c.put(key, r.clone());
       }

@@ -100,6 +100,16 @@ ul{list-style:none;margin:0;padding:0}
 .full.ear-full{background:#0008;justify-content:flex-end}
 .ear-full .full-in{flex:none;max-height:100%;background:light-dark(#fff,#0a1547);border-radius:26px 26px 0 0;padding-top:8px;touch-action:none}
 #ear-back{display:flex;align-items:center;gap:2px;align-self:flex-start;margin-left:max(12px,env(safe-area-inset-left));padding-right:24px;font-weight:600;font-size:16px}
+.fix{margin:10px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));font-size:15px;line-height:1.55}
+.fix summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:600;list-style:none;cursor:pointer}
+.fix summary::-webkit-details-marker{display:none}
+.fix summary svg{transition:transform .15s}
+.fix[open] summary svg{transform:rotate(90deg)}
+.fix ol{margin:0;padding-left:1.3em}
+.fix li{margin:0 0 8px}
+.fix p{margin:0;font-size:13px;color:var(--mute)}
+#fix{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y}
+.reader .fix{margin:0 0 20px}
 .ear-stage{padding:4px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 .ep{display:flex;gap:14px;align-items:flex-start}
 .ep>i{width:52px;height:52px;border-radius:14px;background:var(--c);color:var(--t);display:grid;place-items:center;flex:none;font:700 24px/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif}
@@ -492,15 +502,15 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="config.js?r=6.3"></script>
-<script defer src="shell-63.js?r=6.3"></script>
-<script defer src="listen-63.js?r=6.3"></script>
-<script defer src="watch-63.js?r=6.3"></script>
-<script defer src="queue-63.js?r=6.3"></script>
+<script defer src="config.js?r=6.4"></script>
+<script defer src="shell-64.js?r=6.4"></script>
+<script defer src="listen-64.js?r=6.4"></script>
+<script defer src="watch-64.js?r=6.4"></script>
+<script defer src="queue-64.js?r=6.4"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['config.js','shell-63.js','listen-63.js','watch-63.js','queue-63.js'];
+  var qs=q?'?'+q:'',FS=['config.js','shell-64.js','listen-64.js','watch-64.js','queue-64.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -508,7 +518,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='config.js'&&window.CONF)||(f==='shell-63.js'&&typeof App==='object')||(f==='listen-63.js'&&typeof App==='object'&&App.ep)||(f==='watch-63.js'&&typeof App==='object'&&App.vid)||(f==='queue-63.js'&&ok()))return loadSeq(i+1);
+    if((f==='config.js'&&window.CONF)||(f==='shell-64.js'&&typeof App==='object')||(f==='listen-64.js'&&typeof App==='object'&&App.ep)||(f==='watch-64.js'&&typeof App==='object'&&App.vid)||(f==='queue-64.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};
