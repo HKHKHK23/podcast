@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""画主题卡片上的线条画，写进 app/art-60.js。用法：python3 tools/line_art.py
+"""画主题卡片上的线条画，写进 app/art-61.js。用法：python3 tools/line_art.py
 像手画的：每一笔有轻重（中间粗、两头收尖）、有一点抖，重要的线再描一遍，不完全重合。加新主题就在 ART 里加一个画法。"""
 import math, pathlib, random
 import numpy as np
@@ -144,15 +144,32 @@ def book(p):  # 翻开的书
         p.line([(83, y - 1), (103, y - 3), (124, y + 4)], 1.5); p.line([(148, y + 4), (168, y - 3), (188, y - 1)], 1.5)
 
 
+def shelf(p):  # 几本立着的书，最后一本斜靠着
+    p.line([(62, 129), (130, 127), (207, 129)], 2.8, taper=.05)
+    for x, w, top in ((72, 21, 36), (95, 17, 24), (114, 24, 44)):
+        p.twice([(x, 126), (x + .5, top)], 2.5, curve=False); p.line([(x, top), (x + w, top - 1), (x + w, 126)], 2.4, curve=False)
+        p.line([(x + 3, top + 14), (x + w - 3, top + 13)], 1.5); p.line([(x + 3, top + 20), (x + w - 3, top + 19)], 1.5); p.line([(x + 3, 113), (x + w - 3, 112)], 1.5)
+    p.twice([(174, 126), (142, 41)], 2.6, curve=False); p.line([(142, 41), (164, 33), (196, 118), (174, 126)], 2.6, curve=False, taper=.04)
+    p.line([(149, 53), (166, 47)], 1.5); p.line([(151, 59), (168, 53)], 1.5); p.line([(170, 109), (187, 103)], 1.5)
+    p.line([(103, 24), (103, 12), (108, 17), (112, 11), (112, 23)], 1.8, curve=False)
+
+
+def ask(p):  # 一个大问号，旁边绕着小圈
+    p.twice([(113, 52), (112, 31), (128, 15), (150, 13), (169, 25), (171, 46), (159, 61), (146, 72), (141, 87), (141, 101)], 3.4)
+    p.ring(141, 122, 6.5, 6.5, 2.8); p.ring(141, 122, 2.5, 2.5, 1.5)
+    for x, y, r in ((85, 44, 8), (72, 68, 4.5), (195, 74, 8), (186, 98, 4.5), (92, 100, 5.5)):
+        p.ring(x, y, r, r * .95, 1.9)
+
+
 def spiral(p):  # 其他主题
     p.line([(142 + (5 + 2.05 * t) * math.cos(t), 75 + (5 + 1.95 * t) * math.sin(t)) for t in np.linspace(0, 6.6 * PI, 60)], 2.7, taper=.06)
 
 
-ART = {'AI 前沿': ai_new, '看懂世界': globe, '动画和短片': ball, '科技访谈': mic, '生物': leaf, '设计和好玩': plane, '审美': flower, 'AI 基础': book, '': spiral}
+ART = {'AI 前沿': ai_new, '看懂世界': globe, '动画和短片': ball, '科技访谈': mic, '生物': leaf, '设计和好玩': plane, '审美': flower, 'AI 基础': book, '': spiral, '推荐书': shelf, '哲学基础': ask}
 
 if __name__ == '__main__':
     out = ['/* 主题卡片上的线条画，由 tools/line_art.py 画出来，别手改 */', "'use strict';", 'App.art = (() => {', '  const A = {']
     for n, (k, f) in enumerate(ART.items()):
         p = Pen(41 + n); f(p); out.append(f"    '{k}': '{''.join(p.out)}',")
     out += ['  };', '  return t => `<svg class="art" viewBox="0 0 215 150" aria-hidden="true"><path d="${A[t] || A[\'\']}"/></svg>`;', '})();', '']
-    pathlib.Path(__file__).resolve().parent.parent.joinpath('app/art-60.js').write_text('\n'.join(out), 'utf8')
+    pathlib.Path(__file__).resolve().parent.parent.joinpath('app/art-61.js').write_text('\n'.join(out), 'utf8')

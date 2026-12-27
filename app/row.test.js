@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
   const j = /app\/feed\.json$/.test(f) ? feed : /app\/one\.json$/.test(f) ? ones : /shows\.json$/.test(f) ? { v: 1, episodes: eps } : /episodes\/index\.json$/.test(f) ? { episodes: [] } : /picks2\.json$/.test(f) ? { v: 1, items: [{ url: 'https://film.test/two.mp4', title: '片单一', dur: 6, topic: '审美' }, { url: YT, title: '片单二', dur: 900, topic: '审美', segs: SEG }, { url: 'https://film.test/three.mp4', title: '片单三', dur: 6, topic: '审美' }] } : null;
   if (j) { r.writeHead(200, { 'content-type': T['.json'] }); return r.end(JSON.stringify(j)); }
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  let b = fs.readFileSync(f); if (form && /queue-60\.js$/.test(f)) b = String(b).replace("FORM = { url: '', field: '' }", `FORM = { url: '${form}', field: 'entry.1' }`);
+  let b = fs.readFileSync(f); if (form && /queue-61\.js$/.test(f)) b = String(b).replace("FORM = { url: '', field: '' }", `FORM = { url: '${form}', field: 'entry.1' }`);
   r.writeHead(200, { 'content-type': T[path.extname(f)] || 'text/plain', 'cache-control': 'no-store' }); r.end(b);
 });
 const serve = (buf, type) => r => { const m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range || ''), h = { 'content-type': type, 'accept-ranges': 'bytes' }; if (!m) return r.fulfill({ status: 200, headers: h, body: buf }); const a = +m[1], z = Math.min(m[2] ? +m[2] : buf.length - 1, buf.length - 1); return r.fulfill({ status: 206, headers: { ...h, 'content-range': `bytes ${a}-${z}/${buf.length}` }, body: buf.subarray(a, z + 1) }); };
