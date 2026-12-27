@@ -4,7 +4,8 @@
    接法：把「node 本文件的完整路径」加进你的 AI 的 MCP 设置，见 README「让你的 AI 来改」。 */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), { execFileSync } = require('child_process'), { createHash } = require('crypto');
-const ROOT = path.resolve(__dirname, '..'), at = (...p) => path.join(ROOT, ...p);
+let ROOT = path.resolve(__dirname, '..'); // 合并时临时指到另一个文件夹，见 joinRemote
+const at = (...p) => path.join(ROOT, ...p);
 const DATA = at('.data'), FB = path.join(DATA, 'feedback.jsonl');
 const UPSTREAM = /[/:]HKHKHK23\/podcast(\.git)?\/?$/i;
 
@@ -138,7 +139,9 @@ function saveEpisode(a, conf) {
   const own = read(OWN), ext = read(EXT), old = [...own.episodes, ...ext.episodes].find(e => e.id === a.id), notes = [];
   const mine = old ? !old.ext : a.script !== undefined || a.audio_file !== undefined;
   if (old && !old.ext && a.url !== undefined) no('这一集的声音在仓库里，不能改成外面的网址；要换就先删掉再加');
-  const e = old || { id: a.id || slug(a.url || 'ep', a.url || a.audio_file || a.title), ...(mine ? {} : { ext: true }) };
+  /* 自己做的一集，id 按声音和文稿的内容算：文件同名、内容不同的两集不会撞 */
+  const e = old || { id: a.id || (mine ? 'ep-' + createHash('sha1').update(a.audio_file && fs.existsSync(path.resolve(a.audio_file)) ? fs.readFileSync(path.resolve(a.audio_file)) : '').update(String(a.script)).digest('hex').slice(0, 10) : slug(a.url || 'ep', a.url || a.title)), ...(mine ? {} : { ext: true }) };
+  if (!old && [...own.episodes, ...ext.episodes].some(x => x.id === e.id)) no(`「播客」里已经有这一集，id 是 ${e.id}；要改它就写上 id`);
   if (!/^[a-z0-9-]{3,60}$/.test(e.id)) no('id 只能用小写字母、数字和连字符，3 到 60 个字符');
   if (a.topic !== undefined) e.show = a.topic;
   words(e, a);
@@ -271,9 +274,13 @@ const parseConf = s => JSON.parse(s.slice(s.indexOf('window.CONF =') + 13).trim(
 function joinRemote(branch) {
   git('fetch', 'origin', branch); const theirs = git('rev-parse', 'FETCH_HEAD');
   let base = tryGit('merge-base', 'HEAD', theirs); if (!base) { git('fetch', '--unshallow', 'origin'); base = git('merge-base', 'HEAD', theirs); }
-  const show = (c, f) => { const s = git('show', `${c}:${f}`); return f === CONFIG ? parseConf(s) : JSON.parse(s); };
+  const main = ROOT, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'my-feed-')), show = (c, f) => { const s = git('show', `${c}:${f}`); return f === CONFIG ? parseConf(s) : JSON.parse(s); };
   const has = (c, f) => !!tryGit('rev-parse', '--verify', '--quiet', `${c}:${f}`), ours = git('rev-parse', 'HEAD');
+  const names = has(theirs, CONFIG) ? show(theirs, CONFIG).topics.map(t => t.name).join('、') : '';
+  /* 在另一个文件夹里合，合好了才换进来；没合成，本机一个字不动 */
+  git('worktree', 'add', '-q', '--detach', tmp, ours); ROOT = tmp;
   try {
+    for (const f of [OWN, EXT]) if ([base, ours, theirs].every(c => has(c, f))) { const [b, o, t] = [base, ours, theirs].map(c => show(c, f).episodes); for (const e of o) { const y = t.find(i => i.id === e.id); if (y && !b.some(i => i.id === e.id) && !same([e.audio, e.rev], [y.audio, y.rev])) no(`两边各放了一集不同的播客，id 都叫 ${e.id}（「${e.title}」和「${y.title}」）。请把本机这集删掉，换个 id 再放`); } }
     const out = Object.entries(MERGE).filter(([f]) => [base, ours, theirs].every(c => has(c, f))).map(([f, m]) => [f, m(show(base, f), show(ours, f), show(theirs, f))]);
     try { git('merge', '--no-commit', '--no-ff', theirs); } catch (e) { if (!tryGit('rev-parse', '--verify', '--quiet', 'MERGE_HEAD')) throw e; }
     for (const [f, v] of out) if (f === CONFIG) saveConfig(v, config0(ours)); else write(f, v);
@@ -288,9 +295,10 @@ function joinRemote(branch) {
       if (f.startsWith('episodes/') && !used.has(f)) git('rm', '-q', '-f', '--', f); else git('checkout', has(ours, f) ? ours : theirs, '--', f);
     }
     for (const f of used) if (!fs.existsSync(at(f))) git('checkout', has(ours, f) ? ours : theirs, '--', f);
-    const p = problems(); if (p.length) no('合起来以后有问题：\n' + p.join('\n'));
-    git('add', '-A', '--', ...Object.keys(MERGE), 'episodes'); git('commit', '-q', '-m', '接上另一份副本放的内容');
-  } catch (e) { tryGit('merge', '--abort'); throw e; }
+    const p = problems(); if (p.length) no('合起来以后有问题：\n' + p.join('\n') + (p.some(m => /不在主题列表里/.test(m)) ? '\nGitHub 那份的主题改过了，现在有：' + names + '。请先用 save_topic 在本机加上其中一个，把内容挪过去再发布' : ''));
+    git('add', '-A', '--', ...Object.keys(MERGE), 'episodes'); git('commit', '-q', '-m', '接上另一份副本放的内容'); const done = git('rev-parse', 'HEAD');
+    ROOT = main; git('merge', '-q', '--ff-only', done);
+  } finally { ROOT = main; tryGit('worktree', 'remove', '--force', tmp); fs.rmSync(tmp, { recursive: true, force: true }); tryGit('worktree', 'prune'); }
 }
 const config0 = c => { const s = git('show', `${c}:${CONFIG}`); return s.slice(0, s.indexOf('window.CONF =')); };
 /* 本机没有改动时，先更新到 GitHub 上最新的；没联网、有改动就照旧用本机的 */
