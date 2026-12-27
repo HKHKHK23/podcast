@@ -1,4 +1,4 @@
-// 用法：node app/test.js   （截图放 SHOTS 环境变量指定目录）
+// 用法：OLD=<git archive 9baf1e6 解出来的 app 文件夹> node app/test.js   （截图放 SHOTS 环境变量指定目录）
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const queueMod = require('./queue-62.js');

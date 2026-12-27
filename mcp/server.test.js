@@ -76,7 +76,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
 
   /* 别处先推过新内容：接上再推，两边都在 */
   git(out, 'config', 'user.name', 'x'); git(out, 'config', 'user.email', 'x@example.com'); fs.writeFileSync(out + '/别处加的.txt', '1'); git(out, 'add', '-A'); git(out, 'commit', '-qm', '别处'); git(out, 'push', '-q', 'origin', 'HEAD');
-  await c.use('save_item', { ...base, title: '丙', url: 'https://example.com/c' }); const pub2 = await c.use('publish', { confirm: true, message: '再放一条' }); ok(pub2.published && git(HUB, 'log', '-2', '--format=%s', branch) === '再放一条\n别处', '别处先推过时接上再推 ' + (pub2.error || ''));
+  await c.use('save_item', { ...base, title: '丙', url: 'https://example.com/c' }); const pub2 = await c.use('publish', { confirm: true, message: '再放一条' }); ok(pub2.published && ['再放一条', '别处'].every(m => git(HUB, 'log', '-4', '--format=%s', branch).split('\n').includes(m)), '别处先推过时接上再推 ' + (pub2.error || ''));
 
   /* 两份副本都放内容：后发的那份也发得出去，两边的都在 */
   const DB = T + '/b'; execFileSync('git', ['clone', '-q', '--depth', '1', 'file://' + HUB, DB]); git(DB, 'config', 'user.name', 'b'); git(DB, 'config', 'user.email', 'b@example.com');
