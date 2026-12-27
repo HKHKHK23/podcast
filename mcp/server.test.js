@@ -17,7 +17,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   execFileSync('git', ['clone', '-q', HUB, ME]); git(ME, 'config', 'user.name', 'demo'); git(ME, 'config', 'user.email', 'demo@example.com');
   const c = client(ME), i = await c.ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } }); c.tell('notifications/initialized');
   ok(i.result.protocolVersion === '2025-06-18' && i.result.capabilities.tools, '握手'); const { tools } = (await c.ask('tools/list')).result;
-  ok(tools.length === 13 && tools.every(t => t.description && t.inputSchema.type === 'object' && !('run' in t)), `列出 ${tools.length} 个工具`);
+  ok(tools.length === 12 && tools.every(t => t.description && t.inputSchema.type === 'object' && !('run' in t)), `列出 ${tools.length} 个工具`);
   ok((await c.ask('nope')).error.code === -32601 && (await c.ask('tools/call', { name: 'nope' })).error.code === -32602, '不认识的方法和工具照规矩报错');
   const g0 = await c.use('get_app', {}); ok(!g0.problems.length && g0.topics.length > 5, '原来的内容查不出问题 ' + g0.problems);
 
