@@ -10,7 +10,8 @@ const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, q.url.split('?')[0].replace(/^\/podcast/, '')); if (/[\\/]$/.test(f)) f += 'index.html';
   if (/app\/(today|feed)\.json$/.test(f)) f += '.none';
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  const b = fs.readFileSync(f), h = { 'content-type': T[path.extname(f)] || 'text/plain', 'accept-ranges': 'bytes' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
+  let b = fs.readFileSync(f); if (/episodes\/index\.json$/.test(f)) b = Buffer.from(JSON.stringify({ ...JSON.parse(b), episodes: JSON.parse(b).episodes.filter(e => e.show === 'AI 基础') })); // 只测这一档
+  const h = { 'content-type': T[path.extname(f)] || 'text/plain', 'accept-ranges': 'bytes' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
   if (!m) { r.writeHead(200, h); return r.end(b); }
   const a = +m[1], z = m[2] ? Math.min(+m[2], b.length - 1) : b.length - 1;
   r.writeHead(206, { ...h, 'content-range': `bytes ${a}-${z}/${b.length}`, 'content-length': z - a + 1 }); r.end(b.subarray(a, z + 1));

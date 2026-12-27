@@ -252,6 +252,20 @@
     401.27,
     475.62
    ]
+  },
+  {
+   "id": "taste-01",
+   "rev": "644dfb7b94",
+   "json": "episodes/taste-01.json",
+   "audio": "episodes/taste-01.mp3",
+   "mime": "audio/mpeg",
+   "size": 9488063,
+   "show": "审美",
+   "n": 1,
+   "title": "品味怎么练，怎么用它做出自己的产品",
+   "date": "2026-12-26",
+   "duration": 790.12,
+   "marks": []
   }
  ]
 }

@@ -18,6 +18,7 @@ const srv = http.createServer((q, r) => {
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   let b = fs.readFileSync(f);
+  if (/episodes[\\/]index\.json$/.test(f)) b = Buffer.from(JSON.stringify({ ...JSON.parse(b), episodes: JSON.parse(b).episodes.filter(e => e.show === 'AI 基础') })); // 只测这一档，以后上新的单集不影响
   if (path.basename(f) === 'index.html') b = Buffer.from(b.toString('utf8').replace('</body>', `<!-- VER:${serverVer} --></body>`));
   const ext = path.extname(f);
   const h = { 'content-type': T[ext] || 'text/plain', 'accept-ranges': 'bytes', ...(ext !== '.mp3' ? { 'cache-control': 'no-store' } : {}) };

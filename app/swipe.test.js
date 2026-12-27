@@ -71,7 +71,7 @@ const srv = http.createServer((q, r) => {
     { const { p, c } = await open({ calm: 1 }); await drag(p, 'a0', -200); ok(!(await ids(p)).includes('a0'), '系统设了减少动画时直接收走'); await c.close(); }
     { const { p, c } = await open({ w: 844, h: 390 }); await drag(p, 'a0', -200); ok(!(await ids(p)).includes('a0'), '横屏也能划'); await shot(p, '8_横屏'); await c.close(); }
     { /* 整套听完：三种旧数据 */
-      const ALL = JSON.parse(fs.readFileSync(path.join(ROOT, 'episodes/index.json'), 'utf8')); const eps = (Array.isArray(ALL) ? ALL : ALL.episodes), done = Object.fromEntries(eps.map(e => [e.id, { t: 0, d: e.duration, done: true, hit: [] }]));
+      const ALL = JSON.parse(fs.readFileSync(path.join(ROOT, 'episodes/index.json'), 'utf8')); const eps = ALL.episodes.filter(e => e.show === 'AI 基础'), done = Object.fromEntries(eps.map(e => [e.id, { t: 0, d: e.duration, done: true, hit: [] }]));
       shows = { v: 1, heard: ['AI 基础'], episodes: [newEp, ...real.episodes] };
       const mid = { [eps[2].id]: { t: 200, d: eps[2].duration, done: false, hit: [0], got: { 0: true }, pick: { 0: 1 } } };
       for (const [name, pos] of [['没听过', {}], ['听一半', mid], ['全听完', done]]) { const { p, c } = await open({ seed: { 'app-pos': pos, 'app-tab': 'p' } }); await p.tap('#tab-p'); await p.waitForTimeout(200); ok(!await tile(p, 'AI 基础') && await tile(p, '科技访谈'), name + '：AI 基础不在主页了'); const q = await get(p, 'pos'); ok(eps.every(e => q[e.id]?.done), name + '：14 集都算听完'); if (name === '听一半') { ok(q[eps[2].id].t === 200 && q[eps[2].id].got[0] === true, '停的位置和答过的题没动'); ok(await p.evaluate(() => App.ep.totalDue()) === 0, '没答的题不催'); }
