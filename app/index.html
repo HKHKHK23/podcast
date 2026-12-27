@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>信息源输入</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="今天该看的文章、视频、播客，排好了次序，一条接一条。">
+<meta name="description" content="该看的文章、视频、播客，一样一页，各自排好次序，一条接一条。">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -25,9 +25,10 @@
   --act:light-dark(#001150,#f3f5ff);
   --on:light-dark(#fff,#001150);
   --navy:light-dark(#001150,#1b2f9c);
-  --ok:light-dark(#2f9e5c,#2f9e5c);
   --no:light-dark(#c2334c,#d6455d);
-  --due:light-dark(#9a6200,#f0b429);
+  /* 全 App 只有一个强调色，只给正在放的、进度和「没见过的」；主题不分颜色，靠字和线条画认 */
+  --ac:light-dark(#2f4fd0,#8ea8ff);
+  --btn:light-dark(#e1e6f6,#22307a);
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -66,18 +67,18 @@ ul{list-style:none;margin:0;padding:0}
 .mini small{font-size:14px;line-height:1.35;color:var(--mute);font-variant-numeric:tabular-nums}
 #reader-mini{padding-bottom:env(safe-area-inset-bottom)}
 #reader-mini div{flex:1}
-.mini u{position:absolute;left:0;top:0;height:2px;background:var(--c)}
+.mini u{position:absolute;left:0;top:0;height:2px;background:var(--ac)}
 
 /* 主题块区：主题多到放不下时只有主题区能滚 */
 .tps{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tps::-webkit-scrollbar{display:none}
-.tp{flex:0 1 150px;min-height:92px;border-radius:20px;background:var(--c);color:var(--t);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;width:100%}
+.tp{flex:0 1 150px;min-height:92px;border-radius:20px;background:var(--sf);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;width:100%}
 .tp b{font-size:26px;line-height:1.15;letter-spacing:-.01em;position:relative}
 .tp p{margin:0;font-size:16px;position:relative}
 .art{position:absolute;right:0;top:0;height:100%;width:auto;aspect-ratio:215/150;fill:currentColor;pointer-events:none}
 
 /* 主题页大卡与清单区 */
-.nx{flex:none;border-radius:22px;background:var(--c);color:var(--t);padding:16px 20px;display:flex;flex-direction:column;gap:8px;width:100%;overflow:hidden}
+.nx{flex:none;border-radius:22px;background:var(--sf);padding:16px 20px;display:flex;flex-direction:column;gap:8px;width:100%;overflow:hidden}
 .nx small{font-size:15px}
 .nx b{font-size:21px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .nx span{display:flex;align-items:center;gap:8px;font-weight:700}
@@ -88,7 +89,7 @@ ul{list-style:none;margin:0;padding:0}
 .ls .r span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}
 .ls .r{padding:4px 0}
 .ls .cur span,.ls .cur small{font-weight:700;color:var(--ink)}
-.ls .cur .tx9 em{background:var(--c);color:var(--t);border-radius:7px;display:inline-block;min-width:24px;margin:0 8px 0 0;line-height:24px;text-align:center;font-weight:700}
+.ls .cur .tx9 em{background:var(--ac);color:var(--on);border-radius:7px;display:inline-block;min-width:24px;margin:0 8px 0 0;line-height:24px;text-align:center;font-weight:700}
 .ls .nx{margin:8px 0}
 .nx p{margin:0;font-size:16px;line-height:1.5}
 .ls .r.ev{flex-wrap:wrap;row-gap:4px;padding:12px 0;text-align:start}
@@ -112,10 +113,10 @@ ul{list-style:none;margin:0;padding:0}
 .reader .fix{margin:0 0 20px}
 .ear-stage{padding:4px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 .ep{display:flex;gap:14px;align-items:flex-start}
-.ep>i{width:52px;height:52px;border-radius:14px;background:var(--c);color:var(--t);display:grid;place-items:center;flex:none;font:700 24px/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif}
+.ep>i{width:52px;height:52px;border-radius:14px;background:var(--btn);display:grid;place-items:center;flex:none;font:700 24px/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif}
 .ep h2{margin:3px 0 0;font-size:18px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ep .why{margin:4px 0 0;font-size:14px;line-height:1.45;min-height:1.45em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ep .note{color:var(--due);white-space:normal}
+.ep .note{color:var(--ac);white-space:normal}
 
 /* 值得看、值得听的几段 */
 #parts:not(:empty),.sgs.yt{padding-top:10px}
@@ -133,7 +134,7 @@ ul{list-style:none;margin:0;padding:0}
 .sgs.yt .r small{display:block;margin-top:4px}
 
 /* 启动恢复提示的卡片 */
-.post{border-radius:24px;background:var(--c,#44464d);color:var(--t,#fff);padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}
+.post{border-radius:24px;background:var(--sf);padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}
 .post h2{font-size:33px;line-height:1.22;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .post p{margin:0;font-size:17px;line-height:1.5}
 
@@ -145,22 +146,22 @@ ul{list-style:none;margin:0;padding:0}
 .out{text-decoration:none}
 
 /* 播客进度条与控制 */
-#undo{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:-6px 0 2px;font-size:15px;font-weight:600;color:var(--due);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#undo{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:-6px 0 2px;font-size:15px;font-weight:600;color:var(--ac);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sl{position:relative;height:44px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;margin:-6px 0 -4px;display:flex;align-items:center}
 #seek{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;display:block;background:linear-gradient(to right,var(--ink) var(--p,0%),var(--hair) var(--p,0%)) center/100% 4px no-repeat;pointer-events:none}
 #seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink)}
 #seek::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
 #dots{position:absolute;inset:0;pointer-events:none}
 #dots i{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
-#dots b{position:absolute;top:50%;height:4px;margin-top:6px;border-radius:2px;background:light-dark(#5a78e6,#7f9bff)}
-#dots i.yes{background:var(--ok);border-color:var(--ok)}
+#dots b{position:absolute;top:50%;height:4px;margin-top:6px;border-radius:2px;background:var(--ac)}
+#dots i.yes{background:var(--ac);border-color:var(--ac)}
 #dots i.not{border-color:var(--no)}
 .tm{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:-4px;font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;margin-top:2px}
 .ctl button{min-height:48px;font-weight:600;font-size:16px;text-align:center}
 .ctl .pl{width:60px;height:60px;border-radius:50%;background:var(--act);color:var(--on);display:grid;place-items:center;margin:0 auto}
 .ctl .pl svg{width:28px;height:28px}
-.ctl .due{color:var(--due)}
+.ctl .due{color:var(--ac)}
 
 /* 底部入口 */
 .tabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px max(0px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
@@ -171,8 +172,7 @@ ul{list-style:none;margin:0;padding:0}
 .day{color:var(--mute);font-size:16px;white-space:nowrap}
 #home[data-low].has-toast .pg{padding-top:8px;padding-bottom:66px}
 .td{flex:1;display:flex;flex-direction:column;gap:10px}
-.nt1{flex:none;position:relative;border-radius:20px;overflow:hidden;background:var(--sf);border-left:5px solid var(--c)}
-.nt1.on{background:var(--c);color:var(--t)}
+.nt1{flex:none;position:relative;border-radius:20px;overflow:hidden;background:var(--sf)}
 .nt1 .tt{display:block;width:100%;padding:12px 60px 14px 15px}
 .nt1 small{display:block;font-size:14px;line-height:1.4;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nt1.on small{color:inherit}
@@ -185,8 +185,8 @@ ul{list-style:none;margin:0;padding:0}
 .nt1 .ta svg{width:20px;height:20px}
 /* 一条内容（5.9）：三个页签、主题清单、「看过」都用它。文字展开说明，右边圆钮直接打开；往左收走、往右想看，底下的颜色和字说明松手会怎样 */
 article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);background:none;overflow:hidden;overflow:clip}
-.td .nt1.on,.td .nt1:not([data-k]){border-radius:20px;background:var(--sf);border-left:5px solid var(--c)}
-.td .nt1.on{background:var(--c)}
+.td .nt1.on,.td .nt1:not([data-k]){border-radius:20px;background:var(--sf)}
+.td .nt1.on{background:var(--btn)}
 .cd{position:relative;background:var(--bg)}
 :is(.fd,.swl) .cd{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hd9{display:flex;align-items:center;gap:6px}
@@ -196,18 +196,18 @@ article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);backgro
 .cd .tx9 p{margin:4px 0 0;padding:0;font-size:16px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .nt1.ex .tx9 p{display:block}
 .cd .tx9 small{margin-top:5px;white-space:normal;font-variant-numeric:tabular-nums}
-.cd .tx9 small i{font-style:normal;font-weight:700;color:light-dark(#0b7355,#6fd3ae);margin-right:8px}
-.in{flex:none;width:64px;min-height:72px;display:grid;place-items:center;align-self:stretch;margin-right:-8px;color:var(--t);position:relative}
-.in::before{content:'';grid-area:1/1;width:46px;height:46px;border-radius:50%;background:var(--c)}
+.cd .tx9 small i{font-style:normal;font-weight:700;color:var(--ac);margin-right:8px}
+.in{flex:none;width:64px;min-height:72px;display:grid;place-items:center;align-self:stretch;margin-right:-8px;position:relative}
+.in::before{content:'';grid-area:1/1;width:46px;height:46px;border-radius:50%;background:var(--btn)}
 .in svg{grid-area:1/1;position:relative;width:21px;height:21px}
 .in:active::before{filter:brightness(.8)}
 .nt1.ok b,.nt1.ok p{color:var(--mute)}
-.nt1.cur .tx9 b{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:5px}
+.nt1.cur .tx9 b{text-decoration:underline;text-decoration-color:var(--ac);text-decoration-thickness:3px;text-underline-offset:5px}
 .nt1.at .cd{background:var(--sf);border-radius:12px;padding-left:10px}
 /* 展开的说明 */
 .mo{padding:0 0 14px}
 .mo .pic{display:block;margin-top:12px;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--sf)}
-.mo .ln{aspect-ratio:auto;height:84px;background:var(--c);color:var(--t);position:relative;overflow:hidden}
+.mo .ln{aspect-ratio:auto;height:84px;position:relative;overflow:hidden}
 .cd .mo h3{margin:12px 0 2px;font-size:14px;line-height:1.4;color:var(--mute);font-weight:600}
 .cd .mo p{margin:0;padding:0;font-size:16px;line-height:1.6}
 .cd .mo p+p{margin-top:8px}
@@ -215,7 +215,7 @@ article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);backgro
 .cd .mo p.fr{margin-top:12px;font-size:14px;color:var(--mute)}
 .grs{margin-top:10px}
 .gr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:4px 0;border-top:1px solid var(--hair);font-size:16px;font-weight:600;text-decoration:none}
-.gr svg{width:20px;height:20px;color:light-dark(var(--c),var(--ink))}
+.gr svg{width:20px;height:20px;color:var(--ink)}
 .gr span{flex:1;line-height:1.35}
 .cd .gr small{flex:none;margin:0;font-weight:400;font-variant-numeric:tabular-nums}
 .fb{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--hair);padding-top:8px;gap:6px}
@@ -225,9 +225,9 @@ article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);backgro
 :is(.fd,.swl) .un{position:absolute;inset:0;display:none;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 20px;font-style:normal;background:light-dark(#d9deec,#22307a);color:var(--ink)}
 :is(.fd,.swl) .sw .un{display:flex}
 :is(.fd,.swl) .un b,:is(.fd,.swl) .un small{color:inherit;margin:0;line-height:1.4}
-:is(.fd,.swl) .sw.yes .un{align-items:flex-start;background:light-dark(#cfe6da,#1d3d2d)}
+:is(.fd,.swl) .sw.yes .un{align-items:flex-start;background:light-dark(#d9deec,#22307a)}
 :is(.fd,.swl) .sw.rdy .un{background:light-dark(#5b6178,#4b578f);color:#fff}
-:is(.fd,.swl) .sw.yes.rdy .un{background:#1f7a48;color:#fff}
+:is(.fd,.swl) .sw.yes.rdy .un{background:#2f4fd0;color:#fff}
 .alt{position:absolute;right:8px;bottom:8px;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .alt:focus-visible{width:auto;height:44px;clip-path:none;padding:0 14px;border-radius:12px;background:var(--act);color:var(--on)}
 .fnd{margin:4px 0 6px}
@@ -237,8 +237,12 @@ article.nt1{border-radius:0;border:0;border-bottom:1px solid var(--hair);backgro
 .sep.l,.sep[data-b]{padding:14px 0 2px;text-align:start}
 .sep.thin{padding:0;height:0}
 .td.fd{gap:0}
-.fd .sep+.tp{margin-top:8px}
-.fd .tp{height:150px}
+/* 清单中间的主题：两格一排，小一号，不和上面的清单抢 */
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 6px}
+.tg .tp{height:104px;min-height:0;padding:12px 14px;border-radius:16px}
+.tg .tp b{font-size:18px}
+.tg .tp p{font-size:14px;color:var(--mute)}
+.tg .art{top:auto;bottom:0;height:66%}
 .fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .fin b{font-size:26px}
 .fin span{color:var(--mute);font-size:15px}
@@ -385,10 +389,10 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 .o{display:flex;gap:10px;align-items:center;width:100%;background:var(--sf);border-radius:12px;padding:12px 14px;margin:8px 0;min-height:48px;line-height:1.45;font-size:16px;opacity:1}
 .o em{font-style:normal;font-weight:700;color:var(--mute);width:20px;flex:none;display:grid;place-items:center}
 .o svg{width:18px;height:18px}
-.o.y{outline:2px solid var(--ok)}.o.y em{color:var(--ok)}
+.o.y{outline:2px solid var(--ac)}.o.y em{color:var(--ac)}
 .o.n{outline:2px solid var(--no)}.o.n em{color:var(--no)}
 .q .why{font-size:15px;color:var(--mute);margin:8px 0 4px;line-height:1.5}
-.q .why b{color:var(--ok)}.q .why b.x{color:var(--no)}
+.q .why b{color:var(--ac)}.q .why b.x{color:var(--no)}
 .q .qfoot{display:flex;justify-content:space-between;gap:16px}
 .msg{color:var(--mute);padding:20px 0;margin:0}
 
@@ -470,8 +474,6 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 @media(max-height:479px){
   .tps{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
   .tps .tp{flex:none;height:min(150px,calc(50dvh - 66px));min-height:84px;padding-top:12px;padding-bottom:12px;width:calc(50% - 5px)}
-  .tps.fd>*{width:100%}
-  .tps.fd>.tp{width:calc(50% - 5px)}
   .full.ear-full{background:var(--bg)}
   .bar{min-height:calc(44px + env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top))}
   .tabs{padding:2px max(0px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
@@ -488,7 +490,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
     <div class="pg" id="pg"></div>
     <div class="mini" id="mini" hidden></div>
     <nav class="tabs" id="tabs" aria-label="切换分类">
-      <button type="button" id="tab-t" data-tab="t" aria-current="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"/></svg><span>该看</span></button>
+      <button type="button" id="tab-t" data-tab="t" aria-current="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"/></svg><span>文章</span></button>
       <button type="button" id="tab-v" data-tab="v" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM10.5 9.5v5l4-2.5z"/></svg><span>视频</span></button>
       <button type="button" id="tab-p" data-tab="p" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v6H4zM17 14h3v6h-3z"/></svg><span>播客</span></button>
     </nav>
@@ -502,15 +504,15 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="config.js?r=6.4"></script>
-<script defer src="shell-64.js?r=6.4"></script>
-<script defer src="listen-64.js?r=6.4"></script>
-<script defer src="watch-64.js?r=6.4"></script>
-<script defer src="queue-64.js?r=6.4"></script>
+<script defer src="config.js?r=6.5"></script>
+<script defer src="shell-65.js?r=6.5"></script>
+<script defer src="listen-65.js?r=6.5"></script>
+<script defer src="watch-65.js?r=6.5"></script>
+<script defer src="queue-65.js?r=6.5"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['config.js','shell-64.js','listen-64.js','watch-64.js','queue-64.js'];
+  var qs=q?'?'+q:'',FS=['config.js','shell-65.js','listen-65.js','watch-65.js','queue-65.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -518,7 +520,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='config.js'&&window.CONF)||(f==='shell-64.js'&&typeof App==='object')||(f==='listen-64.js'&&typeof App==='object'&&App.ep)||(f==='watch-64.js'&&typeof App==='object'&&App.vid)||(f==='queue-64.js'&&ok()))return loadSeq(i+1);
+    if((f==='config.js'&&window.CONF)||(f==='shell-65.js'&&typeof App==='object')||(f==='listen-65.js'&&typeof App==='object'&&App.ep)||(f==='watch-65.js'&&typeof App==='object'&&App.vid)||(f==='queue-65.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

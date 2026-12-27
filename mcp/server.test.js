@@ -23,7 +23,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
 
   /* 原仓库里不许清空、不许发布 */
   git(ME, 'remote', 'set-url', 'origin', T + '/没有权限/HKHKHK23/podcast.git'); // 样子像原仓库、但推不上去的地址；别写真网址，这台电脑可能真有权限
-  const fresh = { confirm: true, name: '晚饭后', tz: 'Asia/Shanghai', topics: [{ name: '做菜', color: '#ffd166', art: '生物' }, { name: '园艺', color: '#0b7355' }] };
+  const fresh = { confirm: true, name: '晚饭后', tz: 'Asia/Shanghai', topics: [{ name: '做菜', art: '生物' }, { name: '园艺' }] };
   ok(/Fork/.test((await c.use('start_fresh', fresh)).error), '接在原仓库上不许清空');
   { const h = git(ME, 'rev-parse', 'HEAD'), e = (await c.use('publish', { confirm: true, message: 'x' })).error; ok(/Fork/.test(e) && git(ME, 'rev-parse', 'HEAD') === h, '没有原仓库的权限：推不上去，也没留下提交：' + String(e).slice(0, 60)); } git(ME, 'remote', 'set-url', 'origin', HUB);
   ok(/confirm/.test((await c.use('start_fresh', { ...fresh, confirm: false })).error), '没得到同意不清空');
@@ -52,12 +52,12 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   const mp3 = T + '/say.mp3'; execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=300:duration=12', '-b:a', '64k', mp3]);
   const O = await c.use('save_item', { place: 'podcast', id: 'my-01', topic: '做菜', one: '自己录的一集。', more, audio_file: mp3, script: '# 盐什么时候放\n> 先说结论。\n## 开头\nA: 今天只讲一件事，盐什么时候放。\nA: 先看两种锅。\n## 来源\n- [1] 演示来源 | 2027-01-01 | https://example.com/s | 网页' }); ok(O.saved === 'my-01' && O.notes, '加自己录的播客 ' + (O.error || ''));
   await c.use('save_item', { place: 'podcast', id: 'my-01', position: 1 }); ok((await c.use('list_items', { place: 'podcast' })).items.map(x => x.id).join() === 'my-01,' + P.saved, '播客挪到第 1');
-  await c.use('save_topic', { name: '园艺', new_name: '阳台种菜', color: '#8a2f5f', art: '设计和好玩', position: 1 }); ok(!(await c.use('check', {})).problems.length, '改主题名，内容一起跟着改');
-  await go('t'); await shot('3_该看'); ok((await titles()).map(t => t.replace(/^\d+/, '')).join() === '甲改,乙', '「该看」照给的次序：' + await titles());
+  await c.use('save_topic', { name: '园艺', new_name: '阳台种菜', art: '设计和好玩', position: 1 }); ok(!(await c.use('check', {})).problems.length, '改主题名，内容一起跟着改');
+  await go('t'); await shot('3_文章'); ok((await titles()).map(t => t.replace(/^\d+/, '')).join() === '甲改,乙', '「文章」照给的次序：' + await titles());
   await p.locator('.nt1', { hasText: '乙' }).locator('.tx9').tap(); await p.waitForTimeout(500); await shot('4_展开');
   await p.locator('.nt1', { hasText: '乙' }).locator('[data-w=like][data-v="1"]').tap(); await p.waitForTimeout(4500);
   await p.tap('#tab-v'); await p.waitForTimeout(400); await shot('5_视频'); ok((await tiles()).join() === '阳台种菜', '「视频」页：' + await tiles());
-  await p.tap('#tab-p'); await p.waitForTimeout(400); await shot('6_播客'); ok((await tiles()).join() === '做菜' && await p.$eval('.tp', e => /#ffd166/.test(e.getAttribute('style')) && /#1c1607/.test(e.getAttribute('style'))), '「播客」页：浅底色配深字');
+  await p.tap('#tab-p'); await p.waitForTimeout(400); await shot('6_播客'); ok((await tiles()).join() === '做菜', '「播客」页：浅底色配深字');
   await p.locator('.tp').first().tap(); await p.waitForTimeout(500); await p.locator('.nt1 .in').first().tap(); await p.waitForTimeout(1500); await shot('7_放自己的播客'); ok(await p.evaluate(() => { const a = document.getElementById('au'); return !a.paused && a.currentTime > .2; }), '自己录的那集放得出来');
 
   /* 反馈 */

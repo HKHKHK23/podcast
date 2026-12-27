@@ -47,7 +47,7 @@ function videoId(u) {
 const plays = id => /^(yt|ted|file):/.test(id);
 
 /* ---------- 三个地方的内容 ---------- */
-const PLACES = { feed: '该看', video: '视频', podcast: '播客' };
+const PLACES = { feed: '清单', video: '视频主题', podcast: '播客主题' };
 function all() {
   const feed = read(FEED), picks = read(PICKS), own = read(OWN), ext = read(EXT);
   return { feed, picks, own, ext, eps: [...own.episodes, ...ext.episodes] };
@@ -72,19 +72,18 @@ function problems() {
   try { new Intl.DateTimeFormat('en', { timeZone: conf.tz }); } catch (e) { out.push(`时区写错了：${conf.tz}`); }
   for (const t of conf.topics || []) {
     if (!t.name || T.has(t.name)) out.push(`主题没名字或重名：${t.name || '（空）'}`); T.add(t.name);
-    if (!/^#[0-9a-f]{6}$/i.test(t.color || '')) out.push(`主题「${t.name}」的颜色要写成 #rrggbb`);
     if (t.art && !pics.includes(t.art)) out.push(`主题「${t.name}」用的线条画不存在：${t.art}`);
   }
   const eps = new Set(a.eps.map(e => e.id)), topic = (w, t, n) => { if (!T.has(t)) out.push(`${w}「${n}」的主题「${t || '空'}」不在主题列表里`); };
   const twice = (w, l) => { const s = new Set(); for (const k of l) { if (s.has(k)) out.push(`${w}有两条一样的：${k}`); s.add(k); } };
   if (!/^\d{4}-\d\d-\d\d$/.test(a.feed.date || '')) out.push('feed.json 的 date 不对');
   for (const x of a.feed.items) {
-    topic('该看', x.topic, x.title);
-    if (!x.id || !x.title || !(x.one || (x.text || []).length)) out.push(`该看「${x.title || x.id}」缺标题或一句话`);
-    if (x.ep && !eps.has(x.ep)) out.push(`该看「${x.title}」指向的播客不存在：${x.ep}`);
-    if (!x.ep && !/^https:\/\//.test(x.url || '') && !(x.zh || []).length) out.push(`该看「${x.title}」没有 https 网址，也没有要点，点不开`);
+    topic('清单', x.topic, x.title);
+    if (!x.id || !x.title || !(x.one || (x.text || []).length)) out.push(`清单「${x.title || x.id}」缺标题或一句话`);
+    if (x.ep && !eps.has(x.ep)) out.push(`清单「${x.title}」指向的播客不存在：${x.ep}`);
+    if (!x.ep && !/^https:\/\//.test(x.url || '') && !(x.zh || []).length) out.push(`清单「${x.title}」没有 https 网址，也没有要点，点不开`);
   }
-  twice('该看', a.feed.items.map(x => x.id));
+  twice('清单', a.feed.items.map(x => x.id));
   for (const x of a.picks.items) { topic('视频', x.topic, x.title); if (!videoId(x.url)) out.push(`视频「${x.title}」的网址认不出来：${x.url}`); if (x.cc && !fs.existsSync(at('app', x.cc))) out.push(`视频「${x.title}」的字幕文件不在：${x.cc}`); }
   twice('视频', a.picks.items.map(x => videoId(x.url)));
   for (const e of a.eps) {
@@ -100,11 +99,15 @@ function problems() {
 /* ---------- 改 ---------- */
 const str = (v, n, w) => { v = String(v).trim(); if (v.length > n) no(`${w}最多 ${n} 个字，现在 ${v.length} 个，请改短`); return v; };
 const link = (v, w) => /^https:\/\/[^\s"'<>]{4,900}$/.test(v) ? v : no(`${w}要是 https:// 开头的网址：${v}`);
-function setPos(l, x, position) {
+/* same：只在同一页的几条里数第几 */
+function setPos(l, x, position, same = () => true) {
   const i = l.indexOf(x); if (i >= 0 && position === undefined) return;
   if (i >= 0) l.splice(i, 1);
-  l.splice(position === undefined ? 0 : Math.min(Math.max(1, position), l.length + 1) - 1, 0, x);
+  const peers = l.filter(same), next = position === undefined ? l[0] : peers[Math.max(1, position) - 1];
+  l.splice(next ? l.indexOf(next) : peers.length ? l.indexOf(peers.at(-1)) + 1 : l.length, 0, x);
 }
+/* 清单里的一条在 App 的哪一页。和 app/queue-*.js 的 cleanItem 一样分 */
+const pageOf = x => x.media || (x.zone === '图文' ? '文章' : x.zone);
 function segsOk(s, dur) {
   if (s.length > 4) no('片段最多 4 段');
   s.forEach(([a, b], i) => { if (!(a >= 0 && b > a) || (i && a < s[i - 1][1]) || (dur && b > dur + 1)) no('片段要从小到大、不重叠、不超出总长，写成 [开始秒, 结束秒, 讲什么]'); });
@@ -211,7 +214,7 @@ function feedback(text) {
   const DID = { open: '打开过', done: '看完了', off: '没看就收走', past: '滑过没点开', want: '留着想看' };
   if (text !== undefined) {
     let j; try { j = JSON.parse(text); } catch (e) { no('这段不是从 App「更多」→「搬到另一台设备」→「复制全部内容」复制的'); }
-    const d = j.today || no('这段里没有「该看」的记录');
+    const d = j.today || no('这段里没有清单的记录');
     for (const [k, r] of Object.entries(d.fb || {})) for (const w of ['like', 'use']) if (r[w]) add(k, w, r[w], +r.t || 0);
     for (const [id, x] of Object.entries(d.seen || {})) { const k = keyOf('feed', { ...x, id }); if (!name.has(k)) name.set(k, { title: x.title, topic: x.topic }); if (!x.rate) add(k, 'did', x.want ? 'want' : x.fin || x.read ? 'done' : x.lapsed ? 'past' : 'off', +x.at || 0); }
   } else if (fs.existsSync(FB)) for (const line of fs.readFileSync(FB, 'utf8').split('\n')) {
@@ -319,7 +322,7 @@ function refresh() {
 }
 
 /* ---------- 工具 ---------- */
-const S = { type: 'string' }, N = { type: 'number' }, I = { type: 'integer', minimum: 1 }, PLACE = { type: 'string', enum: Object.keys(PLACES), description: 'feed＝「该看」（第一页，排好次序的总清单），video＝「视频」页，podcast＝「播客」页' };
+const S = { type: 'string' }, N = { type: 'number' }, I = { type: 'integer', minimum: 1 }, PLACE = { type: 'string', enum: Object.keys(PLACES), description: 'feed＝排好次序推给本人的清单，App 自己分页：文章进「文章」，视频进「视频」，播客进「播客」；video＝「视频」页里按主题长期留着的，podcast＝「播客」页里按主题长期留着的' };
 const tool = (name, title, description, properties, required, hints, run) => ({ name, title, description, inputSchema: { type: 'object', properties, required, additionalProperties: false }, annotations: { title, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false, ...hints }, run });
 const TOOLS = [
   tool('get_app', '看现状', '先调用这个。返回 App 的名字、时区、全部主题（次序、颜色、线条画、各有几条）、可选的线条画，和现在查出的问题。本机没有改动时，会先更新到 GitHub 上最新的内容。', {}, [], { idempotentHint: true, openWorldHint: true }, () => {
@@ -335,7 +338,7 @@ const TOOLS = [
     place: PLACE, id: { ...S, description: '改已有的那条时写' }, title: S, topic: { ...S, description: '要是已有的主题' }, one: { ...S, description: '一句话说清它讲什么，80 字以内' },
     more: { type: 'array', items: S, minItems: 3, maxItems: 3, description: '三句：讲了什么、能用在哪、可信吗' }, url: S, ep: S, by: { ...S, description: '作者或来源' }, lang: { ...S, description: '如 中文、英文' }, media: { type: 'string', enum: ['视频', '播客', ''], description: '只用于 feed；YouTube、TED、mp4 和 ep 会自动认' },
     pub: { ...S, description: '原文发布日期，如 2027-01-05' }, dur: { ...N, description: '总长，秒' }, segs: { type: 'array', maxItems: 4, items: { type: 'array', minItems: 2, maxItems: 3 }, description: '只看这几段：[[开始秒, 结束秒, "讲什么"], …]' }, zh: { type: 'array', maxItems: 12, items: S, description: '要点，每条 400 字以内；用自己的话概括，不要整篇搬原文' },
-    odd: { ...S, description: '为什么这是平时碰不到的内容；写了会标「没见过的」' }, position: { ...I, description: '排第几，从 1 数。新加时不写：feed 和 video 放到第 1，原来的往后挪；podcast 放到这个主题的最后' },
+    odd: { ...S, description: '为什么这是平时碰不到的内容；写了会标「没见过的」' }, position: { ...I, description: '排第几，从 1 数；feed 只在同一页的几条里数。新加时不写：feed 和 video 放到第 1，原来的往后挪；podcast 放到这个主题的最后' },
     script: { ...S, description: '自己做的播客文稿。每行一句：# 标题 / > 一句话简介 / ## 章节名 / A: 说的话 / ## 来源 / - [1] 标题 | 日期 | https://网址 | 类型' }, audio_file: { ...S, description: '本机 mp3 的完整路径' }, line_times: { type: 'array', items: N, description: '每句开始的秒数，和文稿句数一样多' }, chapters: { type: 'array', items: { type: 'array', minItems: 2, maxItems: 2 }, description: '别人节目的章节：[[秒, "标题"], …]' }
   }, ['place'], { idempotentHint: true }, a => {
     const { conf } = config();
@@ -343,7 +346,7 @@ const TOOLS = [
     if (a.pub !== undefined && (!/^\d{4}(-\d\d){0,2}$/.test(a.pub) || isNaN(Date.parse(a.pub)))) no('pub 要写成 2027-01-05 这样');
     const only = (l, w) => { const b = l.filter(k => a[k] !== undefined); if (b.length) no(`${b.join('、')} 只用于${w}`); };
     if (a.place !== 'podcast') only(['script', 'audio_file', 'line_times', 'chapters'], '播客');
-    if (a.place !== 'feed') only(['ep', 'zh', 'media'], '「该看」');
+    if (a.place !== 'feed') only(['ep', 'zh', 'media'], '清单（place 写 feed）');
     if (a.place === 'podcast') { if (a.pub && a.pub.length < 10) no('播客的 pub 要写到哪一天'); return saveEpisode(a, conf); }
     const d = read(a.place === 'feed' ? FEED : PICKS), l = d.items, old = a.id ? l.find(x => idIn(a.place, x) === a.id) : null;
     if (a.id && !old && (a.place === 'video' || !/^[\w-]{3,80}$/.test(a.id))) no('没有这一条：' + a.id);
@@ -352,24 +355,25 @@ const TOOLS = [
     if (a.topic !== undefined) x.topic = a.topic; if (a.url !== undefined) x.url = link(a.url, '网址'); if (a.pub !== undefined) x.pub = a.pub; if (a.dur !== undefined) x.dur = a.dur;
     if (a.place === 'video') {
       need(x, [...FULL, ['topic', '主题'], ['url', '网址']]);
-      const id = videoId(x.url) || no('「视频」页只收 YouTube、TED、mp4、哔哩哔哩、Vimeo 的网址：' + x.url);
+      const id = videoId(x.url) || no('视频主题只收 YouTube、TED、mp4、哔哩哔哩、Vimeo 的网址：' + x.url);
       if (l.some(y => y !== x && videoId(y.url) === id)) no('已经有这个视频：' + id);
       d.old = (d.old || []).filter(i => i !== id); if (was && was !== id) d.old.push(was);
     } else {
-      if (a.ep !== undefined) { if (!all().eps.some(e => e.id === a.ep)) no('「播客」页里没有这一集：' + a.ep); x.ep = a.ep; }
+      if (a.ep !== undefined) { if (!all().eps.some(e => e.id === a.ep)) no('播客主题里没有这一集：' + a.ep); x.ep = a.ep; }
       if (a.zh !== undefined) x.zh = a.zh.map(t => str(t, 400, '要点每条')).filter(Boolean);
       need(x, [...FULL, ['topic', '主题']]); if (!x.url && !x.ep && !(x.zh || []).length) no('还缺 url、ep 或 zh，不然点不开');
       if (a.media !== undefined) x.media = a.media; else if (!old || a.url !== undefined || a.ep !== undefined) x.media = x.ep ? '播客' : x.url && plays(videoId(x.url)) ? '视频' : ''; if (!x.media) delete x.media;
       if (!old) Object.assign(x, { id: a.id || slug(x.url || x.ep || 'note', x.url || x.ep || x.title), zone: '图文', add: today(conf.tz) });
-      if (!old && l.some(y => y.id === x.id || sameThing(x, y))) no('「该看」里已经有这一条：' + (l.find(y => y.id === x.id || sameThing(x, y)).title || x.title) + '。要改它就写上 id；同一个视频或同一集推没看过的另一段，在 segs 里写清楚');
+      if (!old && l.some(y => y.id === x.id || sameThing(x, y))) no('清单里已经有这一条：' + (l.find(y => y.id === x.id || sameThing(x, y)).title || x.title) + '。要改它就写上 id；同一个视频或同一集推没看过的另一段，在 segs 里写清楚');
       d.date = later(d.date, conf.tz);
     }
-    setPos(l, x, a.position); write(a.place === 'feed' ? FEED : PICKS, d);
-    return { saved: idIn(a.place, x), place: a.place, title: x.title, topic: x.topic, position: l.indexOf(x) + 1 };
+    const same = y => a.place !== 'feed' || pageOf(y) === pageOf(x);
+    setPos(l, x, a.position, same); write(a.place === 'feed' ? FEED : PICKS, d);
+    return { saved: idIn(a.place, x), place: a.place, ...(a.place === 'feed' ? { page: pageOf(x) } : {}), title: x.title, topic: x.topic, position: l.filter(same).indexOf(x) + 1 };
   }),
   tool('list_items', '列内容', '按页面上的次序列出内容。写了 id 就给那一条的全部字段。', { place: PLACE, topic: S, id: S }, ['place'], { readOnlyHint: true }, a => {
-    const l = listOf(a.place); if (a.id) return l.find(x => idIn(a.place, x) === a.id) || no('没有这一条：' + a.id);
-    return { place: PLACES[a.place], items: l.filter(x => !a.topic || (x.topic || x.show) === a.topic).map((x, i) => ({ position: i + 1, id: idIn(a.place, x), topic: x.topic || x.show, title: x.title, one: x.one || '', url: x.ext || !x.show ? x.url || x.audio || '' : '' })) };
+    const n = {}, l = listOf(a.place); if (a.id) return l.find(x => idIn(a.place, x) === a.id) || no('没有这一条：' + a.id);
+    return { place: PLACES[a.place], items: l.filter(x => !a.topic || (x.topic || x.show) === a.topic).map(x => { const p = a.place === 'feed' ? pageOf(x) : ''; return { position: n[p] = (n[p] || 0) + 1, ...(p ? { page: p } : {}), id: idIn(a.place, x), topic: x.topic || x.show, title: x.title, one: x.one || '', url: x.ext || !x.show ? x.url || x.audio || '' : '' }; }) };
   }),
   tool('remove_item', '删一条内容', '删掉一条。自己做的播客会连声音文件一起删。看过的人那边，记录还在「看过」里。', { place: PLACE, id: S }, ['place', 'id'], { destructiveHint: true }, a => {
     const d = all(), hit = l => { const i = l.findIndex(x => idIn(a.place, x) === a.id); return i < 0 ? null : l.splice(i, 1)[0]; };
@@ -408,7 +412,7 @@ const TOOLS = [
     }
     return { ok: !p.length && !dead.length, problems: p, ...(a.links ? { links_checked: total, links_bad: dead, note: dead.length ? '404、410 多半是真的没了；403、429 多半是网站挡程序访问；「没连上」可能是这台电脑的网络不放行。后两种请本人点开确认。' : '' } : {}) };
   }),
-  tool('save_topic', '加或改一个主题', '没有这个名字就新建，有就改。改名时，这个主题下的内容一起跟着改。', { name: S, new_name: S, color: { ...S, description: '卡片底色，#rrggbb；字的颜色会自动选深或浅' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；写空字符串就是一圈螺旋线' }, position: { ...I, description: '排第几，从 1 数' } }, ['name'], { idempotentHint: true }, a => {
+  tool('save_topic', '加或改一个主题', '没有这个名字就新建，有就改。改名时，这个主题下的内容一起跟着改。', { name: S, new_name: S, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；写空字符串就是一圈螺旋线' }, position: { ...I, description: '排第几，从 1 数' } }, ['name'], { idempotentHint: true }, a => {
     const { head, conf } = config(), r = topicInto(conf.topics, a);
     saveConfig({ ...conf, topics: r.topics }, head);
     if (r.from !== r.topic.name) {
@@ -444,7 +448,7 @@ const TOOLS = [
     saveConfig(conf, head); return { name: conf.name, tz: conf.tz, daily: !!conf.daily };
   }),
   tool('start_fresh', '清空，从头开始', '清空原作者的全部内容和主题，换成给的名字和主题，App 的功能都留着；daily 会变回 false。先问过本人再用，confirm 要写 true。在原仓库里会拒绝，要先 Fork 一份。清掉的文件还在 git 历史里。', {
-    confirm: { type: 'boolean' }, name: { ...S, description: 'App 的新名字，12 个字以内' }, tz: S, topics: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: S, color: { ...S, description: '#rrggbb' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；不写就是一圈螺旋线' } } } } }, ['confirm', 'name', 'topics'], { destructiveHint: true }, a => {
+    confirm: { type: 'boolean' }, name: { ...S, description: 'App 的新名字，12 个字以内' }, tz: S, topics: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: S, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；不写就是一圈螺旋线' } } } } }, ['confirm', 'name', 'topics'], { destructiveHint: true }, a => {
     if (a.confirm !== true) no('这一步会清空全部内容。本人同意后把 confirm 写成 true 再来。');
     if (isUpstream()) no('这是原作者的仓库，不能清空。请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。');
     if (tryGit('status', '--porcelain', '--', 'app', 'episodes')) no('这份仓库里有还没提交的改动，清空后找不回来。先提交（或撤掉）再来。');
@@ -464,20 +468,19 @@ function topicInto(topics, a) {
   const l = [...topics], i = l.findIndex(t => t.name === a.name), from = str(a.name, 12, '主题名') || no('主题名不能空'), name = a.new_name === undefined ? from : str(a.new_name, 12, '主题名') || no('主题名不能空');
   if (name === '自己加的') no('「自己加的」留给用的人自己加的视频，换个名字');
   if (name !== from && l.some(t => t.name === name)) no(`已经有「${name}」了；要合并就用 remove_topic 的 move_to`);
-  if (a.color !== undefined && !/^#[0-9a-f]{6}$/i.test(a.color)) no('颜色要写成 #rrggbb：' + a.color);
   if (a.art) a = { ...a, art: artOf(a.art) };
   if (a.art && !drawings().includes(a.art)) no(`没有「${a.art}」这幅线条画。可选：${drawings().join('、')}`);
   if (i < 0 && a.new_name !== undefined) no('没有这个主题：' + from);
-  const free = ['#0b7355', '#1d4fd8', '#9a5312', '#5b3fb0', '#c63a22', '#1f6f8b', '#8a2f5f', '#4d4a9c'], topic = { color: free.find(c => !l.some(t => t.color === c)) || free[0], art: '', ...l[i], name, ...(a.color ? { color: a.color } : {}), ...(a.art !== undefined ? { art: a.art } : {}) };
+  const topic = { art: '', ...l[i], name, ...(a.art !== undefined ? { art: a.art } : {}) };
   if (i >= 0) l[i] = topic; else l.push(topic);
   if (a.position !== undefined) setPos(l, topic, a.position);
-  return { topics: l.map(({ name, color, art }) => ({ name, color, art })), topic, from };
+  return { topics: l.map(({ name, art }) => ({ name, art })), topic, from };
 }
 const idIn = (place, x) => place === 'video' ? videoId(x.url) : x.id;
 const listOf = place => { const a = all(); return place === 'feed' ? a.feed.items : place === 'video' ? a.picks.items : config().conf.topics.flatMap(t => a.eps.filter(e => e.show === t.name).sort((x, y) => (x.n || x.ord || 1e6) - (y.n || y.ord || 1e6))); };
 
 /* ---------- MCP：一行一条 JSON-RPC ---------- */
-const GUIDE = '用这个接口把文章、视频、播客一条条放进本人的 App。三页：「该看」（feed，排好次序的总清单，平时都放这里）、「视频」、「播客」，内容按主题分。本人说「把这个放进来」时：get_app 看有哪些主题；真的打开内容看过；save_item 放进去（一句话、讲了什么、能用在哪、可信吗；视频和播客只有几段值得看时写 segs）；preview 给本人看；本人明确同意后才 publish。没看过的部分在「可信吗」里写明，网址不能编。自己找内容前先 read_feedback，照本人的喜欢和不喜欢来。只有本人想换成自己的一套时，才用 set_app、save_topic、start_fresh。';
+const GUIDE = '用这个接口把文章、视频、播客一条条放进本人的 App。三页：「文章」「视频」「播客」，同一条只在一页。平时都放 feed，App 按类型分到自己那一页，各页照次序排；place 写 video、podcast 的是长期按主题留着的。本人说「把这个放进来」时：get_app 看有哪些主题；真的打开内容看过；save_item 放进去（一句话、讲了什么、能用在哪、可信吗；视频和播客只有几段值得看时写 segs）；preview 给本人看；本人明确同意后才 publish。没看过的部分在「可信吗」里写明，网址不能编。自己找内容前先 read_feedback，照本人的喜欢和不喜欢来。只有本人想换成自己的一套时，才用 set_app、save_topic、start_fresh。';
 /* 照 inputSchema 查一遍参数，说清哪里不对 */
 function fits(s, v, w) {
   const is = { string: x => typeof x === 'string', number: x => Number.isFinite(x), integer: x => Number.isInteger(x), boolean: x => typeof x === 'boolean', array: Array.isArray, object: x => !!x && typeof x === 'object' && !Array.isArray(x) };
@@ -490,7 +493,7 @@ function fits(s, v, w) {
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 async function rpc(q) {
   switch (q.method) {
-    case 'initialize': return { protocolVersion: VERSIONS.includes(q.params?.protocolVersion) ? q.params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'my-feed', title: config().conf.name, version: '6.2.0' }, instructions: GUIDE };
+    case 'initialize': return { protocolVersion: VERSIONS.includes(q.params?.protocolVersion) ? q.params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'my-feed', title: config().conf.name, version: '6.5.0' }, instructions: GUIDE };
     case 'ping': return {};
     case 'tools/list': return { tools: TOOLS.map(({ run, ...t }) => t) };
     case 'tools/call': {

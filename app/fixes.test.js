@@ -12,13 +12,13 @@ const ONE = '一句话说清这条讲了什么，二十来个字就够了', MORE
 const X = (id, o) => ({ id, zone: '图文', topic: '科技访谈', pub: '2026-12-21', title: '标题' + id, by: '来源' + id, lang: '英文', text: ['旧的说明。'], why: '旧的用处。', url: 'https://example.com/' + id, zh: ['结论：一句。', '要点一。'], one: ONE, more: MORE, ...o });
 const YT = 'https://www.youtube.com/watch?v=h_eoe--f5Jk', SEG = [[1, 2, '甲段'], [3, 4, '乙段']];
 const EP = (id, o) => ({ id, ext: true, ord: 1, rev: '1', json: 'episodes/ext/none.json', audio: `https://pod.test/${id}.mp3`, show: '科技访谈', title: '节目' + id, date: '2026-12-20', duration: 6, ...o });
-let picks = null, feed, eps = [EP('e1', { one: ONE, more: MORE }), EP('e2'), EP('e3')], ones, form = '';
+let on = 't', picks = null, feed, eps = [EP('e1', { one: ONE, more: MORE }), EP('e2'), EP('e3')], ones, form = '';
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, q.url.split('?')[0]); if (/[\\/]$/.test(f)) f += 'index.html';
   const j = /app\/feed\.json$/.test(f) ? feed : /app\/one\.json$/.test(f) ? ones : /shows\.json$/.test(f) ? { v: 1, episodes: eps } : /episodes\/index\.json$/.test(f) ? { episodes: [] } : /picks2\.json$/.test(f) && picks ? picks : /picks2\.json$/.test(f) ? { v: 1, items: [{ url: 'https://film.test/two.mp4', title: '片单一', dur: 6, topic: '审美' }, { url: YT, title: '片单二', dur: 900, topic: '审美', segs: SEG }, { url: 'https://film.test/three.mp4', title: '片单三', dur: 6, topic: '审美' }, { url: 'https://www.youtube.com/watch?v=ccccccccccc', title: '片单四', dur: 600, topic: '审美' }] } : null;
   if (j) { r.writeHead(200, { 'content-type': T['.json'] }); return r.end(JSON.stringify(j)); }
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  let b = fs.readFileSync(f); if (form && /queue-64\.js$/.test(f)) b = String(b).replace("FORM = { url: '', field: '' }", `FORM = { url: '${form}', field: 'entry.1' }`);
+  let b = fs.readFileSync(f); if (form && /queue-65\.js$/.test(f)) b = String(b).replace("FORM = { url: '', field: '' }", `FORM = { url: '${form}', field: 'entry.1' }`);
   r.writeHead(200, { 'content-type': T[path.extname(f)] || 'text/plain', 'cache-control': 'no-store' }); r.end(b);
 });
 const serve = (buf, type) => r => { const m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range || ''), h = { 'content-type': type, 'accept-ranges': 'bytes' }; if (!m) return r.fulfill({ status: 200, headers: h, body: buf }); const a = +m[1], z = Math.min(m[2] ? +m[2] : buf.length - 1, buf.length - 1); return r.fulfill({ status: 206, headers: { ...h, 'content-range': `bytes ${a}-${z}/${buf.length}` }, body: buf.subarray(a, z + 1) }); };
@@ -28,7 +28,7 @@ const serve = (buf, type) => r => { const m = /bytes=(\d+)-(\d*)/.exec(r.request
     const c = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 664 }, hasTouch: true, isMobile: true, colorScheme: o.light ? 'light' : 'dark', serviceWorkers: 'block' }), sent = { posts: [], tries: 0, down: !!o.down, all: [] };
     await c.route(/^https:\/\//, r => { const u = r.request().url(); sent.all.push(u); if (/form\.test/.test(u)) { sent.tries++; if (sent.down) return r.abort(); sent.posts.push(JSON.parse(new URLSearchParams(r.request().postData()).get('entry.1'))); return r.fulfill({ status: 200, body: 'ok' }); } return /pod\.test/.test(u) ? serve(MP3, 'audio/mpeg')(r) : /film\.test/.test(u) ? serve(MP4, 'video/mp4')(r) : r.abort(); });
     await c.addInitScript(s => { if (!localStorage.seeded) { localStorage.seeded = 1; for (const [k, v] of Object.entries(s || {})) localStorage.setItem(k, JSON.stringify(v)); } window.OPENED = []; window.open = u => { OPENED.push(u); return null; }; }, o.seed);
-    const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(8000); await p.goto(U); await p.waitForTimeout(700); return { p, c, sent };
+    const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(8000); await p.goto(U); await p.waitForTimeout(700); await p.tap('#tab-' + on); await p.waitForTimeout(150); return { p, c, sent };
   };
   const row = (p, id) => p.locator(`#pg .nt1[data-id="${id}"]`), ids = p => p.$$eval('#pg .nt1', e => e.map(x => x.dataset.id).join()), get = (p, k) => p.evaluate(k => JSON.parse(localStorage['app-' + k] || 'null'), k), shot = (p, n) => p.screenshot({ path: path.join(OUT, n + '.png') });
   const toast = (p, t) => p.locator('#toast button', { hasText: new RegExp(`^${t}$`) }), words = async p => (await p.$$eval('#toast button', e => e.map(x => x.textContent))).join();
@@ -37,7 +37,8 @@ const serve = (buf, type) => r => { const m = /bytes=(\d+)-(\d*)/.exec(r.request
   const topic = async (p, t, name) => { await p.tap('#tab-' + t); await p.waitForTimeout(150); if (await p.locator('#bar .bk').count()) return; await p.locator('.tp', { hasText: name }).tap(); await p.waitForTimeout(250); };
   const past = async p => { if (await p.locator('#bar .bk').count()) { await p.tap('.bk'); await p.waitForTimeout(300); } await p.tap('.bar [data-a=hist]'); await p.waitForTimeout(250); if (await p.locator('[data-h=off]').count()) await p.tap('[data-h=off]'); const h = await p.$$eval('#sheet .nt1', e => e.map(x => x.querySelector('b').textContent + '|' + x.querySelector('small').textContent)); await p.goBack(); await p.waitForTimeout(250); return h.join('；'); };
   try {
-    const again = async p => { await p.reload(); await p.waitForTimeout(900); }, feedIs = (...l) => { feed = { v: 2, date: day(0), items: l }; }, A = [[0, 1, '旧的一段']], B = [[3, 4, '新的一段']];
+    /* 三页各放各的：考视频、播客时，陪衬的那条 a0 也用同一类，都在那一页上看 */
+    const again = async p => { await p.reload(); await p.waitForTimeout(900); await p.tap('#tab-' + on); await p.waitForTimeout(150); }, feedIs = (...l) => { const m = l[0].media; on = m === '视频' ? 'v' : m === '播客' ? 'p' : 't'; feed = { v: 2, date: day(0), items: l.map(x => m ? { ...x, media: m } : x) }; }, A = [[0, 1, '旧的一段']], B = [[3, 4, '新的一段']];
     const pod = (id, segs) => X(id, { media: '播客', ep: 'e1', dur: 6, zh: [], url: '', segs }), yt = (id, segs) => X(id, { media: '视频', zh: [], url: YT, dur: 900, segs }), end = p => p.waitForFunction(() => JSON.parse(localStorage['app-pos'] || '{}').e1?.done, null, { timeout: 15000 });
     ones = { v: 1, items: {} };
     { /* 同一集：听完一段，换编号推另一段 */
