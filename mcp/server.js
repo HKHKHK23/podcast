@@ -227,7 +227,6 @@ function serve(q, r) {
   }
   if (q.method !== 'GET' && q.method !== 'HEAD') return end(405);
   let rel; try { rel = decodeURIComponent(u.pathname); } catch (e) { return end(400); }
-  if (rel.includes('\0')) return end(400);
   if (rel === '/') return end(302, '', { location: '/app/' });
   if (rel.endsWith('/')) rel += 'index.html';
   const f = path.join(ROOT, rel);
@@ -243,7 +242,7 @@ function serve(q, r) {
 }
 async function preview({ lan = false, port = 8123 }) {
   if (web) { await new Promise(z => { web.close(z); web.closeAllConnections?.(); }); web = null; }
-  const open = p => new Promise((ok, bad) => { const s = http.createServer(serve); s.once('error', bad); s.listen(p, lan ? '0.0.0.0' : '127.0.0.1', () => ok(s)); });
+  const open = p => new Promise((ok, bad) => { const s = http.createServer((q, r) => { try { serve(q, r); } catch (e) { if (!r.headersSent) r.writeHead(400); r.end(); } }); s.once('error', bad); s.listen(p, lan ? '0.0.0.0' : '127.0.0.1', () => ok(s)); });
   web = await open(port).catch(e => e.code === 'EADDRINUSE' ? open(0) : Promise.reject(e));
   const n = web.address().port, ip = Object.values(os.networkInterfaces()).flat().find(i => i.family === 'IPv4' && !i.internal)?.address;
   return { url: `http://localhost:${n}/app/`, ...(lan && ip ? { phone_url: `http://${ip}:${n}/app/` } : {}), note: '改完内容刷新页面就能看到。在这里点的喜欢、不喜欢存在这台电脑的 .data/ 里，用 read_feedback 读。AI 关掉后这个网址就停。' + (lan ? '同一个 Wi-Fi 里的手机可以打开 phone_url。' : '') };

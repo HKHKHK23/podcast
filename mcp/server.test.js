@@ -110,6 +110,9 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
 
   /* 本机网址不外泄 */
   const get = async u => (await fetch(new URL(u, url))).status; ok(await get('/.data/feedback.jsonl') === 404 && await get('/.git/config') === 404 && await get('/..%2f..%2fetc/passwd') === 404 && await get('/a%00b.js') === 400 && await get('/app/') === 200, '本机网址打不开隐藏文件和仓库外的文件');
+  /* 怪请求只回错，不把整个接口弄停 */
+  for (const [m, u, h] of [['GET', '//'], ['GET', '//a:99999/'], ['GET', 'http://['], ['GET', '/%'], ['GET', '/a%00b.js'], ['POST', '/__feedback', { origin: 'null' }], ['POST', '/__feedback', { origin: 'x' }]]) await new Promise(z => { const q = require('http').request({ host: '127.0.0.1', port: new URL(url).port, method: m, path: u, headers: h || {} }, r => { r.resume(); r.on('end', z); }); q.on('error', z); q.end('p=1'); });
+  ok(await get('/app/') === 200 && !(await c.use('check', {})).problems.length, '7 种怪请求之后预览和接口都照常');
   ok((await fetch(new URL('/__feedback', url), { method: 'POST', headers: { origin: 'https://evil.example' }, body: 'p={}' })).status === 403, '别的网站不能往反馈里写'); ok(!errs.length, '页面 0 个报错 ' + errs);
   await b.close(); c.end(); fs.rmSync(T, { recursive: true, force: true }); console.log(bad ? `有 ${bad} 项没过` : '全过'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + e.stack); process.exit(1); });
