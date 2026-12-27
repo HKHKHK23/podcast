@@ -88,7 +88,7 @@ ul{list-style:none;margin:0;padding:0}
 .ls .r span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}
 .ls .r{padding:4px 0}
 .ls .cur span,.ls .cur small{font-weight:700;color:var(--ink)}
-.ls .cur em{background:var(--c);color:var(--t);border-radius:7px;width:24px;margin:0 -6px 0 0;line-height:24px;text-align:center;font-weight:700}
+.ls .cur .tx9 em{background:var(--c);color:var(--t);border-radius:7px;width:24px;margin:0 -6px 0 0;line-height:24px;text-align:center;font-weight:700}
 .ls .nx{margin:8px 0}
 .nx p{margin:0;font-size:16px;line-height:1.5}
 .ls .r.ev{flex-wrap:wrap;row-gap:4px;padding:12px 0;text-align:start}
@@ -492,14 +492,15 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="shell-61.js?r=6.1"></script>
-<script defer src="listen-61.js?r=6.1"></script>
-<script defer src="watch-61.js?r=6.1"></script>
-<script defer src="queue-61.js?r=6.1"></script>
+<script defer src="config.js?r=6.2"></script>
+<script defer src="shell-62.js?r=6.2"></script>
+<script defer src="listen-62.js?r=6.2"></script>
+<script defer src="watch-62.js?r=6.2"></script>
+<script defer src="queue-62.js?r=6.2"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['shell-61.js','listen-61.js','watch-61.js','queue-61.js'];
+  var qs=q?'?'+q:'',FS=['config.js','shell-62.js','listen-62.js','watch-62.js','queue-62.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -507,7 +508,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='shell-61.js'&&typeof App==='object')||(f==='listen-61.js'&&typeof App==='object'&&App.ep)||(f==='watch-61.js'&&typeof App==='object'&&App.vid)||(f==='queue-61.js'&&ok()))return loadSeq(i+1);
+    if((f==='config.js'&&window.CONF)||(f==='shell-62.js'&&typeof App==='object')||(f==='listen-62.js'&&typeof App==='object'&&App.ep)||(f==='watch-62.js'&&typeof App==='object'&&App.vid)||(f==='queue-62.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

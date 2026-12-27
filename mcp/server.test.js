@@ -1,0 +1,76 @@
+/* AI 接口从头走一遍：复制一份仓库 → 清空换成自己的 → 加内容、排次序 → 浏览器里看、点喜欢 → AI 读到 → 发布到临时仓库。
+   用法：NODE_PATH=$(npm root -g) node mcp/server.test.js   （要 playwright、git；SHOTS=文件夹 存截图） */
+const { spawn, execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), { chromium } = require('playwright');
+let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
+const T = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-')), HUB = T + '/hub.git', ME = T + '/my-feed', SRC = path.resolve(__dirname, '..');
+const git = (d, ...a) => execFileSync('git', a, { cwd: d, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+function client(dir) {
+  const p = spawn('node', [dir + '/mcp/server.js'], { cwd: os.tmpdir() }), wait = new Map(); let n = 0;
+  p.stderr.on('data', d => console.log('stderr ' + d));
+  require('readline').createInterface({ input: p.stdout }).on('line', l => { const m = JSON.parse(l); wait.get(m.id)?.(m); wait.delete(m.id); });
+  const ask = (method, params) => new Promise(z => { wait.set(++n, z); p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n'); });
+  return { ask, end: () => p.stdin.end(), tell: method => p.stdin.write(JSON.stringify({ jsonrpc: '2.0', method }) + '\n'), use: async (name, args) => { const { result: r } = await ask('tools/call', { name, arguments: args }); return r.isError ? { error: r.content[0].text } : r.structuredContent; } };
+}
+const more = ['讲了什么。', '能用在哪。', '可信吗。'];
+(async () => {
+  execFileSync('git', ['clone', '-q', '--bare', SRC, HUB]); const branch = git(HUB, 'symbolic-ref', '--short', 'HEAD');
+  execFileSync('git', ['clone', '-q', HUB, ME]); git(ME, 'config', 'user.name', 'demo'); git(ME, 'config', 'user.email', 'demo@example.com');
+  const c = client(ME), i = await c.ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } }); c.tell('notifications/initialized');
+  ok(i.result.protocolVersion === '2025-06-18' && i.result.capabilities.tools, '握手'); const { tools } = (await c.ask('tools/list')).result;
+  ok(tools.length === 13 && tools.every(t => t.description && t.inputSchema.type === 'object' && !('run' in t)), `列出 ${tools.length} 个工具`);
+  ok((await c.ask('nope')).error.code === -32601 && (await c.ask('tools/call', { name: 'nope' })).error.code === -32602, '不认识的方法和工具照规矩报错');
+  const g0 = await c.use('get_app', {}); ok(!g0.problems.length && g0.topics.length > 5, '原来的内容查不出问题 ' + g0.problems);
+
+  /* 原仓库里不许清空、不许发布 */
+  git(ME, 'remote', 'set-url', 'origin', 'https://github.com/HKHKHK23/podcast.git');
+  const fresh = { confirm: true, name: '晚饭后', tz: 'Asia/Shanghai', topics: [{ name: '做菜', color: '#ffd166', art: '生物' }, { name: '园艺', color: '#0b7355' }] };
+  ok(/Fork/.test((await c.use('start_fresh', fresh)).error) && /Fork/.test((await c.use('publish', { confirm: true, message: 'x' })).error), '接在原仓库上：不许清空，也不许发布'); git(ME, 'remote', 'set-url', 'origin', HUB);
+  ok(/confirm/.test((await c.use('start_fresh', { ...fresh, confirm: false })).error), '没得到同意不清空');
+  await c.use('set_app', { tz: 'Asia/Tokyo' }); ok(/还没提交/.test((await c.use('start_fresh', fresh)).error), '有没提交的改动时不清空'); git(ME, 'checkout', '--', '.');
+  /* 先开着原来的内容看过，再清空：旧片单不留在页面里 */
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'zh-CN' }), p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(e.message)); await p.route(u => !/localhost|127\.0\.0\.1/.test(u.hostname), r => r.abort());
+  const shot = n => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }), go = async t => { await p.reload(); await p.waitForTimeout(1300); if (t) { await p.tap('#tab-' + t); await p.waitForTimeout(400); } }, tiles = () => p.$$eval('.tp b', l => l.map(e => e.textContent)), titles = () => p.$$eval('#pg .nt1 .tx9 b', l => l.map(e => e.textContent));
+  const { url } = await c.use('preview', {}); await p.goto(url); await p.waitForTimeout(1500); await shot('1_原来的内容'); ok((await titles()).length > 0, '本机能打开原来的内容');
+  const r = await c.use('start_fresh', fresh); ok(!r.error && r.removed.feed > 0, '清空并换名：' + JSON.stringify(r));
+  ok(!fs.readdirSync(ME + '/episodes').some(f => /mp3/.test(f)) && !(await c.use('get_app', {})).problems.length, '旧的声音文件都删了，查不出问题');
+  await go('t'); await shot('2_清空后'); ok(await p.title() === '晚饭后' && !(await titles()).length && /还没有内容/.test(await p.textContent('#pg')), '清空后页面是空的，名字换了'); await go('v'); ok(!(await tiles()).length, '「视频」页没有旧主题');
+
+  /* 参数写错时说得清，文件不动 */
+  const base = { place: 'feed', topic: '做菜', title: '甲', one: '一句话甲', more, url: 'https://example.com/a' }, before = fs.readFileSync(ME + '/app/feed.json', 'utf8');
+  for (const [a, w] of [[{ ...base, topic: '太空' }, /没有「太空」/], [{ ...base, url: 'http://example.com' }, /https/], [{ ...base, one: '长'.repeat(81) }, /80/], [{ ...base, more: ['一句'] }, /more/], [{ place: 'feed', title: '缺' , topic: '做菜' }, /还缺/], [{ ...base, ep: 'nope' }, /没有这一集/], [{ ...base, segs: [[9, 3, 'x']], dur: 60 }, /片段/], [{ ...base, foo: 1 }, /foo/], [{ ...base, place: 'video' }, /只收/]]) { const e = (await c.use('save_item', a)).error; ok(w.test(e || ''), '写错会说清：' + e); }
+  ok(fs.readFileSync(ME + '/app/feed.json', 'utf8') === before, '写错时文件一个字没动');
+
+  /* 加内容、排次序 */
+  const A = await c.use('save_item', base), B = await c.use('save_item', { ...base, title: '乙', topic: '园艺', url: 'https://example.com/b', zh: ['要点一。', '要点二。'] });
+  ok(A.saved && B.position === 1, '加了两条，新的在前'); ok(/已经有/.test((await c.use('save_item', base)).error), '同一条不会加两次');
+  ok((await c.use('save_item', { place: 'feed', id: A.saved, position: 1, title: '甲改' })).position === 1, '改标题、挪到第 1');
+  const V = await c.use('save_item', { place: 'video', topic: '园艺', title: '修枝', one: '先剪枯枝。', more, url: 'https://www.youtube.com/watch?v=aaaaaaaaaa1', dur: 300, by: '演示频道' }); ok(V.saved === 'yt:aaaaaaaaaa1:1', '加视频');
+  const P = await c.use('save_item', { place: 'podcast', topic: '做菜', title: '外面的节目', one: '讲盐。', more, url: 'https://example.com/a.mp3', dur: 1800, chapters: [[0, '开场'], [60, '什么时候放盐']] }); ok(P.saved, '加别人的播客 ' + (P.error || ''));
+  const mp3 = T + '/say.mp3'; execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=300:duration=12', '-b:a', '64k', mp3]);
+  const O = await c.use('save_item', { place: 'podcast', id: 'my-01', topic: '做菜', one: '自己录的一集。', more, audio_file: mp3, script: '# 盐什么时候放\n> 先说结论。\n## 开头\nA: 今天只讲一件事，盐什么时候放。\nA: 先看两种锅。\n## 来源\n- [1] 演示来源 | 2027-01-01 | https://example.com/s | 网页' }); ok(O.saved === 'my-01' && O.notes, '加自己录的播客 ' + (O.error || ''));
+  await c.use('save_item', { place: 'podcast', id: 'my-01', position: 1 }); ok((await c.use('list_items', { place: 'podcast' })).items.map(x => x.id).join() === 'my-01,' + P.saved, '播客挪到第 1');
+  await c.use('save_topic', { name: '园艺', new_name: '阳台种菜', color: '#8a2f5f', art: '设计和好玩', position: 1 }); ok(!(await c.use('check', {})).problems.length, '改主题名，内容一起跟着改');
+  await go('t'); await shot('3_该看'); ok((await titles()).map(t => t.replace(/^\d+/, '')).join() === '甲改,乙', '「该看」照给的次序：' + await titles());
+  await p.locator('.nt1', { hasText: '乙' }).locator('.tx9').tap(); await p.waitForTimeout(500); await shot('4_展开');
+  await p.locator('.nt1', { hasText: '乙' }).locator('[data-w=like][data-v="1"]').tap(); await p.waitForTimeout(4500);
+  await p.tap('#tab-v'); await p.waitForTimeout(400); await shot('5_视频'); ok((await tiles()).join() === '阳台种菜', '「视频」页：' + await tiles());
+  await p.tap('#tab-p'); await p.waitForTimeout(400); await shot('6_播客'); ok((await tiles()).join() === '做菜' && await p.$eval('.tp', e => /#ffd166/.test(e.getAttribute('style')) && /#1c1607/.test(e.getAttribute('style'))), '「播客」页：浅底色配深字');
+  await p.locator('.tp').first().tap(); await p.waitForTimeout(500); await p.locator('.nt1 .in').first().tap(); await p.waitForTimeout(1500); await shot('7_放自己的播客'); ok(await p.evaluate(() => { const a = document.getElementById('au'); return !a.paused && a.currentTime > .2; }), '自己录的那集放得出来');
+
+  /* 反馈 */
+  let f = {}; for (let n = 0; n < 8 && !f.items?.length; n++) { f = await c.use('read_feedback', {}); if (!f.items.length) { await p.reload(); await p.waitForTimeout(5000); } }
+  ok(f.items?.some(x => x.title === '乙' && x.like === '喜欢' && x.topic === '阳台种菜'), 'AI 读到「喜欢」：' + JSON.stringify(f.items));
+  ok((await c.use('read_feedback', { text: await p.evaluate(() => JSON.stringify({ app: 1, today: App.today.dump() })) })).topics['阳台种菜'].喜欢 === 1, '从手机复制来的那段也能读'); ok(/复制全部内容/.test((await c.use('read_feedback', { text: '{' })).error), '贴错了会说');
+
+  /* 删、发布 */
+  ok(/move_to/.test((await c.use('remove_topic', { name: '做菜' })).error), '还有内容的主题不会直接删'); await c.use('remove_item', { place: 'podcast', id: P.saved }); await c.use('remove_item', { place: 'video', id: V.saved }); await go('v'); ok(!(await tiles()).length, '删掉的视频不在页面里了');
+  ok(/公开可见/.test((await c.use('publish', { confirm: false, message: '换成我的' })).error) && git(HUB, 'log', '-1', '--format=%s') !== '换成我的', '没得到同意不发布');
+  const pub = await c.use('publish', { confirm: true, message: '换成我的' }), out = T + '/live'; execFileSync('git', ['clone', '-q', HUB, out]);
+  ok(pub.published && git(HUB, 'log', '-1', '--format=%s', branch) === '换成我的' && /晚饭后/.test(fs.readFileSync(out + '/app/index.html', 'utf8')) && fs.existsSync(out + '/episodes/my-01.mp3') && !fs.existsSync(out + '/.data') && !fs.existsSync(out + '/episodes/ai-01-next-token.mp3'), '发布到自己的仓库，反馈没有跟着传上去 ' + (pub.error || ''));
+
+  /* 本机网址不外泄 */
+  const get = async u => (await fetch(new URL(u, url))).status; ok(await get('/.data/feedback.jsonl') === 404 && await get('/.git/config') === 404 && await get('/..%2f..%2fetc/passwd') === 404, '本机网址打不开隐藏文件和仓库外的文件');
+  ok((await fetch(new URL('/__feedback', url), { method: 'POST', headers: { origin: 'https://evil.example' }, body: 'p={}' })).status === 403, '别的网站不能往反馈里写'); ok(!errs.length, '页面 0 个报错 ' + errs);
+  await b.close(); c.end(); fs.rmSync(T, { recursive: true, force: true }); console.log(bad ? `有 ${bad} 项没过` : '全过'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('FAIL ' + e.stack); process.exit(1); });

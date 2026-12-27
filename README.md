@@ -1,23 +1,82 @@
-# 信源
+# 信息源输入
 
-手机上听的播客网页：https://hkhkhk23.github.io/podcast/ 。用 Safari 打开，加到主屏幕，就和 App 一样。
+把自己该看的文章、视频、播客放在一个网页 App 里，按主题分好、排好次序，一条接一条。没有推荐、没有广告位。用 Safari 打开，加到主屏幕，就和 App 一样。
 
-网页只负责列节目、播放、答题和看文稿。写稿和配音在外面做，做好后放进来。
+看样子：https://hkhkhk23.github.io/podcast/
 
-## 放进一期节目
+代码是开源的（MIT）。你可以复制一份，让自己的 AI 换成你喜欢的内容。
 
-**办法一：连 MCP。** `mcp/worker.js` 是一个 MCP 接口，部署在 Cloudflare Workers 免费版。能连 MCP 的 AI 写好稿、配好音，调用 `publish_episode` 就放进来了，网页打开就有。工具有四个：取上传地址、发布、列出、删除。写入要密钥，密钥只存在 Cloudflare，不进仓库。
+## 让你的 AI 来改
 
-**办法二：在电脑上。**
+需要：一个 GitHub 账号；电脑上装好 [Node](https://nodejs.org) 18 以上和 git；一个能在本机连 MCP（让 AI 调用外部工具的通用接口）的 AI 程序。
+
+1. 在这个页面右上角点 **Fork**，复制一份到你自己名下。
+2. 把你名下那一份取到电脑上，`你的用户名` 换成自己的：
+
+   ```
+   git clone --depth 1 https://github.com/你的用户名/podcast my-feed
+   ```
+
+3. 把它接到你的 AI。Claude Code 在 my-feed 的上一层文件夹里运行：
+
+   ```
+   claude mcp add my-feed -- node "$(pwd)/my-feed/mcp/server.js"
+   ```
+
+   其他用 `mcpServers` 设置文件的程序，加这一段，路径写完整：
+
+   ```json
+   { "mcpServers": { "my-feed": { "command": "node", "args": ["/完整路径/my-feed/mcp/server.js"] } } }
+   ```
+
+4. 对 AI 说一句你想要什么，例如：
+
+   > 用 my-feed 把这个 App 换成我的：名字叫「我的晚饭后」，主题要做菜和园艺，每个主题先找 3 条，核对过再放进去，然后打开给我看。
+
+5. 第一次发布：先在你那份仓库的 Settings → Pages 里，Branch 选 `main` 和 `/(root)`，点 Save。看过没问题，跟 AI 说「发布」。一两分钟后，你的 App 就在 `https://你的用户名.github.io/podcast/`。
+
+它在你自己电脑上跑，只改你那一份，不要任何钥匙；你说发布之前，什么都不会传出去。发布后的网页谁都能打开，不要放私人内容。提交里会带上你 git 里写的邮箱，不想公开就先用 GitHub 的 noreply 邮箱。
+
+### AI 能做什么
+
+| 工具 | 做什么 |
+|---|---|
+| `get_app` | 看现状：名字、主题、各有几条、有没有问题 |
+| `set_app` | 改 App 的名字、时区 |
+| `start_fresh` | 清空原来的内容和主题，从头开始（要本人同意；在原仓库里会拒绝） |
+| `save_topic`、`remove_topic` | 加、改名、换颜色、换线条画、排次序、去掉主题 |
+| `list_items`、`save_item`、`remove_item` | 加、改、删、排「该看」「视频」「播客」里的内容 |
+| `read_feedback` | 读你点的喜欢、不喜欢、有用、没用，下次照着调 |
+| `check` | 查错；可以顺便查网址还在不在 |
+| `preview` | 在本机打开看；同一个 Wi-Fi 里的手机也能看 |
+| `publish` | 提交并推到你自己的网址（要本人同意） |
+
+手机上点的喜欢和不喜欢只存在那台手机里。要给 AI 看，在 App 右上角点「更多」→「搬到另一台设备」→「复制全部内容」，把那段文字贴给 AI。
+
+App 的图标是 `icon-180.png`、`icon-512.png` 和 `app/` 里的同名文件，换成同样大小的图就行。界面文字是中文。
+
+### 内容放在哪
+
+| 文件 | 内容 |
+|---|---|
+| `app/config.js` | 名字、时区、主题的次序、颜色和线条画 |
+| `app/feed.json` | 「该看」总清单 |
+| `app/picks2.json` | 「视频」页 |
+| `episodes/shows.json` | 「播客」页里别人的节目，声音用节目自己公开的地址 |
+| `episodes/index.json` | 「播客」页里自己做的节目 |
+
+## 自己做一集播客
+
+已经有文稿和 mp3，让 AI 用 `save_item` 放进去就行。要从文稿配音、带题目、逐句亮字，用这个脚本：
 
 ```
 pip install edge-tts numpy          # 还需要 ffmpeg
 python tools/make_episode.py scripts/节目.md --publish
 ```
 
-推送到 main 后手机上就有。AI 基础这一档用本机 IndexTTS-2.5 录好（文稿里一行 `A:` 一个文件，可以是一整段），再用 `--engine files --lines 录音目录 --asr SenseVoice模型目录` 排停顿和上架；网页上自动按句分行。默认引擎是微软 Edge，声音偏机械，只用来试稿；其他引擎见脚本开头。
+AI 基础这一档用本机 IndexTTS-2.5 录好（文稿里一行 `A:` 一个文件，可以是一整段），再用 `--engine files --lines 录音目录 --asr SenseVoice模型目录` 排停顿和上架；网页上自动按句分行。默认引擎是微软 Edge，声音偏机械，只用来试稿；其他引擎见脚本开头。
 
-## 文稿格式
+### 文稿格式
 
 ```
 # 标题
@@ -40,7 +99,7 @@ B: 另一个人的话。
 - [1] 标题 | 日期 | 链接 | 类型
 ```
 
-- `@show` 相同的排在一起。写了 `@n`（第几集）的按集数排，播完自动接下一集；没写的新的在前。
+- `@show` 写主题名，要是 `app/config.js` 里有的。写了 `@n`（第几集）的按集数排，播完自动接下一集；没写的新的在前。
 - 题目可以不写。写了也不录进音频，播放不停。每集都有「题目」区，随时能做，不限时；播到了还没答的记进「待答」，首页有总数。
 - 问题后面写 `（停）` 会停约 2 秒，让人先在心里想；不显示，不念；一段里可以有几处，要写在句末标点后面。位置不对时写明是这段录音的第几秒，如 `（停 1.4）`。
 - `! 提示语` 是「自己讲一遍」，只显示在题目区。
@@ -56,7 +115,8 @@ B: 另一个人的话。
 ## 测试
 
 ```
-node tests/browser-test.js
+NODE_PATH=$(npm root -g) node mcp/server.test.js   # AI 接口：复制一份、换内容、发布到临时仓库
+NODE_PATH=$(npm root -g) node app/test.js          # App；同一文件夹里其余 *.test.js 同样跑
 ```
 
 节目内容只做信息整理，不构成投资或医疗建议。
