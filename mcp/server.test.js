@@ -22,7 +22,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   const g0 = await c.use('get_app', {}); ok(!g0.problems.length && g0.topics.length > 5, '原来的内容查不出问题 ' + g0.problems);
 
   /* 原仓库里不许清空、不许发布 */
-  git(ME, 'remote', 'set-url', 'origin', 'https://github.com/HKHKHK23/podcast.git');
+  git(ME, 'remote', 'set-url', 'origin', T + '/没有权限/HKHKHK23/podcast.git'); // 样子像原仓库、但推不上去的地址；别写真网址，这台电脑可能真有权限
   const fresh = { confirm: true, name: '晚饭后', tz: 'Asia/Shanghai', topics: [{ name: '做菜', color: '#ffd166', art: '生物' }, { name: '园艺', color: '#0b7355' }] };
   ok(/Fork/.test((await c.use('start_fresh', fresh)).error), '接在原仓库上不许清空');
   { const h = git(ME, 'rev-parse', 'HEAD'), e = (await c.use('publish', { confirm: true, message: 'x' })).error; ok(/Fork/.test(e) && git(ME, 'rev-parse', 'HEAD') === h, '没有原仓库的权限：推不上去，也没留下提交：' + String(e).slice(0, 60)); } git(ME, 'remote', 'set-url', 'origin', HUB);

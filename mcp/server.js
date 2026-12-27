@@ -312,7 +312,7 @@ const TOOLS = [
     if (!url) no('这份仓库没有连到 GitHub（没有 origin）。');
     const FILES = ['index.html', 'manifest.webmanifest', 'app', 'episodes', 'scripts'].filter(f => tryGit('ls-files', '--cached', '--others', '--exclude-standard', '--', f)), change = git('status', '--porcelain', '--', ...FILES).split('\n').filter(Boolean);
     if (a.confirm !== true) no(`将把 ${change.length} 个文件的改动推到 ${url}，公开可见。本人同意后把 confirm 写成 true 再来。`);
-    const say = e => String(e.stderr || e.message).trim().slice(0, 600), branch = git('rev-parse', '--abbrev-ref', 'HEAD'), denied = /denied|403|not found|could not read Username|authentication/i;
+    const say = e => String(e.stderr || e.message).trim().slice(0, 600), branch = git('rev-parse', '--abbrev-ref', 'HEAD'), denied = /denied|403|not found|could not read|authentication/i;
     try { git('push', '--dry-run', 'origin', 'HEAD:refs/heads/' + branch); } catch (e) { if (denied.test(say(e))) no('没有权限推到 ' + url + '，什么都没提交。' + (UPSTREAM.test(url) ? '这是原作者的仓库：请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。' : '请本人先在这台电脑上登录 GitHub。') + '\n' + say(e)); }
     if (change.length) { git('add', '-A', '--', ...FILES); git('commit', '-q', '-m', a.message.slice(0, 200), '--', ...FILES); }
     const push = () => git('push', 'origin', 'HEAD:refs/heads/' + branch);
