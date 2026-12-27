@@ -28,7 +28,8 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdi
 const tryGit = (...a) => { try { return git(...a); } catch (e) { return ''; } };
 const isUpstream = () => UPSTREAM.test(tryGit('remote', 'get-url', 'origin'));
 const drawings = () => { const f = fs.readdirSync(at('app')).filter(n => /^art-\d+\.js$/.test(n)).sort((a, b) => a.match(/\d+/) - b.match(/\d+/)).pop(); return [...fs.readFileSync(at('app', f), 'utf8').matchAll(/^ {4}'([^']+)': '/gm)].map(m => m[1]); };
-const LOOKS = { 'AI 前沿': '发光的星和线', 看懂世界: '地球仪', 动画和短片: '弹跳的小球', 科技访谈: '话筒', 生物: '叶子', 设计和好玩: '纸飞机', 审美: '花', 'AI 基础': '翻开的书', 推荐书: '一排立着的书', 哲学基础: '大问号' };
+const LOOKS = { 'AI 前沿': '发光的星和线', 看懂世界: '地球仪', 动画和短片: '弹跳的小球', 科技访谈: '话筒', 生物: '叶子', 设计和好玩: '纸飞机', 审美: '花', 'AI 基础': '翻开的书', 推荐书: '一排立着的书', 哲学基础: '大问号', 锅: '冒热气的锅', 音符: '音符', 山: '山和太阳' };
+const artOf = a => Object.keys(LOOKS).find(k => LOOKS[k] === a) || a; // 写画的样子（如「叶子」）也认
 
 /* ---------- 视频网址：和 App 里认网址的规则一致 ---------- */
 function videoId(u) {
@@ -250,7 +251,7 @@ const TOOLS = [
   tool('get_app', '看现状', '先调用这个。返回 App 的名字、时区、全部主题（次序、颜色、线条画、各有几条）、可选的线条画，和现在查出的问题。', {}, [], { readOnlyHint: true }, () => {
     const { conf } = config(), a = all(), n = (l, t, k = 'topic') => l.filter(x => x[k] === t).length;
     return { name: conf.name, tz: conf.tz, daily: !!conf.daily, original_repo: isUpstream(), topics: conf.topics.map(t => ({ ...t, feed: n(a.feed.items, t.name), video: n(a.picks.items, t.name), podcast: n(a.eps, t.name, 'show') })),
-      totals: { feed: a.feed.items.length, video: a.picks.items.length, podcast: a.eps.length }, drawings: Object.fromEntries(drawings().map(d => [d, LOOKS[d] || ''])), problems: problems() };
+      totals: { feed: a.feed.items.length, video: a.picks.items.length, podcast: a.eps.length }, drawings: drawings().map(d => ({ art: d, looks: LOOKS[d] || '' })), problems: problems() };
   }),
   tool('set_app', '改名字和时区', '改 App 的名字、时区。daily 只在每天都会加新内容时才设 true：设了以后清单看到底会写「明天早上有新的」。', { name: { ...S, description: '12 个字以内，手机主屏幕才显示得全' }, tz: { ...S, description: '如 Asia/Shanghai、Europe/London' }, daily: { type: 'boolean' } }, [], { idempotentHint: true }, a => {
     const { head, conf } = config();
@@ -264,8 +265,8 @@ const TOOLS = [
     }
     saveConfig(conf, head); return { name: conf.name, tz: conf.tz, daily: !!conf.daily };
   }),
-  tool('start_fresh', '清空，从头开始', '清空原作者的全部内容和主题，换成给的名字和主题，App 的功能都留着。先问过本人再用，confirm 要写 true。在原仓库里会拒绝，要先 Fork 一份。清掉的文件还在 git 历史里。', {
-    confirm: { type: 'boolean' }, name: { ...S, description: 'App 的新名字，12 个字以内' }, tz: S, topics: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: S, color: { ...S, description: '#rrggbb' }, art: { ...S, description: 'get_app 里 drawings 的一个名字；不写就是一圈螺旋线' } } } } }, ['confirm', 'name', 'topics'], { destructiveHint: true }, a => {
+  tool('start_fresh', '清空，从头开始', '清空原作者的全部内容和主题，换成给的名字和主题，App 的功能都留着；daily 会变回 false。先问过本人再用，confirm 要写 true。在原仓库里会拒绝，要先 Fork 一份。清掉的文件还在 git 历史里。', {
+    confirm: { type: 'boolean' }, name: { ...S, description: 'App 的新名字，12 个字以内' }, tz: S, topics: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: S, color: { ...S, description: '#rrggbb' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；不写就是一圈螺旋线' } } } } }, ['confirm', 'name', 'topics'], { destructiveHint: true }, a => {
     if (a.confirm !== true) no('这一步会清空全部内容。本人同意后把 confirm 写成 true 再来。');
     if (isUpstream()) no('这是原作者的仓库，不能清空。请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。');
     if (tryGit('status', '--porcelain', '--', 'app', 'episodes')) no('这份仓库里有还没提交的改动，清空后找不回来。先提交（或撤掉）再来。');
@@ -278,9 +279,9 @@ const TOOLS = [
     write(OWN, { v: old.own.v, episodes: [] }); write(EXT, { v: old.ext.v, episodes: [] }); write(ONE, { v: 1, items: {} });
     for (const f of ['episodes', 'app/subs', 'scripts']) if (fs.existsSync(at(f))) for (const n of fs.readdirSync(at(f))) if (!/^(index|shows)\.json$/.test(n)) fs.rmSync(at(f, n), { recursive: true });
     fs.rmSync(FB, { force: true });
-    return { name: config().conf.name, topics: topics.map(t => t.name), removed: { feed: old.feed.items.length, video: old.picks.items.length, podcast: old.eps.length }, next: '用 save_item 加内容，再用 preview 打开看。' };
+    return { name: config().conf.name, tz: zone, daily: false, topics: topics.map(t => t.name), removed: { feed: old.feed.items.length, video: old.picks.items.length, podcast: old.eps.length }, next: '用 save_item 加内容，再用 preview 打开看。' };
   }),
-  tool('save_topic', '加或改一个主题', '没有这个名字就新建，有就改。改名时，这个主题下的内容一起跟着改。', { name: S, new_name: S, color: { ...S, description: '卡片底色，#rrggbb；字的颜色会自动选深或浅' }, art: { ...S, description: 'get_app 里 drawings 的一个名字；写空字符串就是一圈螺旋线' }, position: { ...I, description: '排第几，从 1 数' } }, ['name'], { idempotentHint: true }, a => {
+  tool('save_topic', '加或改一个主题', '没有这个名字就新建，有就改。改名时，这个主题下的内容一起跟着改。', { name: S, new_name: S, color: { ...S, description: '卡片底色，#rrggbb；字的颜色会自动选深或浅' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；写空字符串就是一圈螺旋线' }, position: { ...I, description: '排第几，从 1 数' } }, ['name'], { idempotentHint: true }, a => {
     const { head, conf } = config(), r = topicInto(conf.topics, a);
     saveConfig({ ...conf, topics: r.topics }, head);
     if (r.from !== r.topic.name) {
@@ -314,7 +315,7 @@ const TOOLS = [
     place: PLACE, id: { ...S, description: '改已有的那条时写' }, title: S, topic: { ...S, description: '要是已有的主题' }, one: { ...S, description: '一句话说清它讲什么，80 字以内' },
     more: { type: 'array', items: S, minItems: 3, maxItems: 3, description: '三句：讲了什么、能用在哪、可信吗' }, url: S, ep: S, by: { ...S, description: '作者或来源' }, lang: { ...S, description: '如 中文、英文' }, media: { type: 'string', enum: ['视频', '播客', ''], description: '只用于 feed；YouTube、TED、mp4 和 ep 会自动认' },
     pub: { ...S, description: '原文发布日期，如 2027-01-05' }, dur: { ...N, description: '总长，秒' }, segs: { type: 'array', maxItems: 4, items: { type: 'array', minItems: 2, maxItems: 3 }, description: '只看这几段：[[开始秒, 结束秒, "讲什么"], …]' }, zh: { type: 'array', maxItems: 12, items: S, description: '要点，每条 400 字以内；用自己的话概括，不要整篇搬原文' },
-    odd: { ...S, description: '为什么这是平时碰不到的内容；写了会标「没见过的」' }, position: { ...I, description: '排第几，从 1 数；新加的不写：feed、video 排最前，podcast 排在这个主题最后' },
+    odd: { ...S, description: '为什么这是平时碰不到的内容；写了会标「没见过的」' }, position: { ...I, description: '排第几，从 1 数。新加时不写：feed 和 video 放到第 1，原来的往后挪；podcast 放到这个主题的最后' },
     script: { ...S, description: '自己做的播客文稿。每行一句：# 标题 / > 一句话简介 / ## 章节名 / A: 说的话 / ## 来源 / - [1] 标题 | 日期 | https://网址 | 类型' }, audio_file: { ...S, description: '本机 mp3 的完整路径' }, line_times: { type: 'array', items: N, description: '每句开始的秒数，和文稿句数一样多' }, chapters: { type: 'array', items: { type: 'array', minItems: 2, maxItems: 2 }, description: '别人节目的章节：[[秒, "标题"], …]' }
   }, ['place'], { idempotentHint: true }, a => {
     const { conf } = config();
@@ -357,12 +358,12 @@ const TOOLS = [
   }),
   tool('read_feedback', '读喜欢不喜欢', '读本人点的喜欢、不喜欢、有用、没用，和每条看没看完，用来决定下次多放什么、少放什么。不写 text：读在 preview 页面里点的。写 text：读本人从手机上 App「更多」→「搬到另一台设备」→「复制全部内容」复制来的那段。', { text: S }, [], { readOnlyHint: true }, a => feedback(a.text)),
   tool('check', '查错', '查主题、网址、缺的文件和重复的内容。links 写 true 时，再逐个打开网址看还在不在。', { links: { type: 'boolean' } }, [], { readOnlyHint: true, openWorldHint: true }, async a => {
-    const p = problems(), dead = [];
+    const p = problems(), dead = []; let total = 0;
     if (a.links) {
-      const d = all(), q = [...d.feed.items.map(x => [x.title, x.url]), ...d.picks.items.map(x => [x.title, x.url]), ...d.ext.episodes.map(x => [x.title, x.audio])].filter(x => x[1]);
-      await Promise.all(Array.from({ length: 6 }, async () => { for (let x; (x = q.shift());) { try { const r = await fetch(x[1], { headers: { range: 'bytes=0-1' }, signal: AbortSignal.timeout(15000) }); r.body?.cancel(); if (r.status >= 400) dead.push(`${x[0]}：HTTP ${r.status}，${x[1]}`); } catch (e) { dead.push(`${x[0]}：打不开，${x[1]}`); } } }));
+      const d = all(), q = [...d.feed.items.map(x => [x.title, x.url]), ...d.picks.items.map(x => [x.title, x.url]), ...d.ext.episodes.map(x => [x.title, x.audio])].filter(x => x[1]); total = q.length;
+      await Promise.all(Array.from({ length: 6 }, async () => { for (let x; (x = q.shift());) { try { const r = await fetch(x[1], { headers: { range: 'bytes=0-1' }, signal: AbortSignal.timeout(15000) }); r.body?.cancel(); if (r.status >= 400) dead.push(`${x[0]}：HTTP ${r.status}，${x[1]}`); } catch (e) { dead.push(`${x[0]}：没连上（${e.name === 'TimeoutError' ? '等了 15 秒没回' : e.cause?.code || e.cause?.message || e.message}），${x[1]}`); } } }));
     }
-    return { ok: !p.length && !dead.length, problems: p, ...(a.links ? { links: dead, note: dead.length ? '有的网站会挡程序访问（403、429），请本人点开确认' : '' } : {}) };
+    return { ok: !p.length && !dead.length, problems: p, ...(a.links ? { links_checked: total, links_bad: dead, note: dead.length ? '404、410 多半是真的没了；403、429 多半是网站挡程序访问；「没连上」可能是这台电脑的网络不放行。后两种请本人点开确认。' : '' } : {}) };
   }),
   tool('preview', '在本机打开看', '在这台电脑上开一个网址，看改完的样子。lan 写 true 时，同一个 Wi-Fi 里的手机也能打开，只在家里这类信得过的网络用。', { lan: { type: 'boolean' }, port: { type: 'integer', minimum: 1024, maximum: 65535 } }, [], { idempotentHint: true }, preview),
   tool('publish', '发布到自己的网址', '把改动提交并推到这份仓库的 GitHub，网页约 1 到 3 分钟后更新，任何人都能打开。先给本人看过 preview、得到明确同意，再把 confirm 写成 true。', { confirm: { type: 'boolean' }, message: { ...S, description: '这次改了什么，一句话' } }, ['confirm', 'message'], { destructiveHint: true, openWorldHint: true }, a => {
@@ -383,6 +384,7 @@ function topicInto(topics, a) {
   if (name === '自己加的') no('「自己加的」留给用的人自己加的视频，换个名字');
   if (name !== from && l.some(t => t.name === name)) no(`已经有「${name}」了；要合并就用 remove_topic 的 move_to`);
   if (a.color !== undefined && !/^#[0-9a-f]{6}$/i.test(a.color)) no('颜色要写成 #rrggbb：' + a.color);
+  if (a.art) a = { ...a, art: artOf(a.art) };
   if (a.art && !drawings().includes(a.art)) no(`没有「${a.art}」这幅线条画。可选：${drawings().join('、')}`);
   if (i < 0 && a.new_name !== undefined) no('没有这个主题：' + from);
   const free = ['#0b7355', '#1d4fd8', '#9a5312', '#5b3fb0', '#c63a22', '#1f6f8b', '#8a2f5f', '#4d4a9c'], topic = { color: free.find(c => !l.some(t => t.color === c)) || free[0], art: '', ...l[i], name, ...(a.color ? { color: a.color } : {}), ...(a.art !== undefined ? { art: a.art } : {}) };
