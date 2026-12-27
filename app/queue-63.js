@@ -1022,7 +1022,9 @@
      记在 app-fb；做过什么按次序记在 app-fb-out。FORM 是收反馈的地址（config.js 的 feedback，本机预览时由 mcp/server.js 给），留空时只存本机，填上以后把攒着的一次补交。
      一包 {d:本机随机码, n:第几包, e:[{i,k,a,v,t}]}，对方按缺号查漏，同一包重交不算两次。 */
   const FORM = { url: '', field: '' };
-  { const f = App.conf.feedback; if (f && (!f.host || f.host === location.hostname)) Object.assign(FORM, { url: f.url || '', field: f.field || '' }); } // 写了 host 就只有那个网址下的才交：别人复制去的、本机打开的都不交
+  Object.assign(FORM, App.conf.feedback);
+  /* 自己加的视频不交，网址里可能有私人的东西；只交「该看」、片单和播客里有的 */
+  const okToSend = e => !!e.i || !/^vid:/.test(e.k) || App.vid.isPick(e.k.slice(4));
   const rate = k => (rd('fb') || {})[k] || {};
   const FB = [['like', 1, '喜欢'], ['like', -1, '不喜欢'], ['use', 1, '有用'], ['use', -1, '没用']];
   const fbHtml = x => { const k = keyFor(x), r = rate(k); return `<div class="fb" role="group" aria-label="觉得怎么样">${FB.map(([w, v, t]) => `<button type="button" data-a="fb" data-k="${esc(k)}" data-w="${w}" data-v="${v}" aria-pressed="${r[w] === v}">${t}</button>`).join('')}</div>`; };
@@ -1068,7 +1070,7 @@
   }
   let sending = false;
   async function sendFb() {
-    if (!FORM.url || sending || !navigator.onLine) return;
+    if (!FORM.url || sending || !navigator.onLine || !Object.keys(rd('fb') || {}).length) return; // 从没评过的不交，路过的人不留记录
     sending = true;
     try {
       if (!rd('fb-id')) {
@@ -1080,8 +1082,8 @@
       for (;;) {
         let pack = rd('fb-pack');
         if (!pack) {
-          const l = rd('fb-out') || [];
-          if (!l.length) break;
+          const all = rd('fb-out') || [], l = all.filter(okToSend);
+          if (!l.length) { if (all.length) wr('fb-out', []); break; }
           pack = { d: rd('fb-id'), n: (rd('fb-n') || 0) + 1, e: l.slice(0, 150) };
           wr('fb-pack', pack); wr('fb-n', pack.n); wr('fb-out', l.slice(150));
         }

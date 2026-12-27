@@ -118,7 +118,8 @@ const App = (() => {
   /* 公共小工具 */
   /* 名字、时区、主题都在 config.js；没取到时用这里的 */
   const CONF = (typeof window === 'object' && window.CONF) || {}, TOPICS = Array.isArray(CONF.topics) ? CONF.topics.filter(t => t && t.name) : [];
-  const conf = { name: String(CONF.name || '信息源输入'), tz: 'Europe/London', daily: !!CONF.daily, feedback: CONF.feedback, topics: TOPICS.map(t => t.name), art: t => topicOf(t)?.art ?? t };
+  const conf = { name: String(CONF.name || '信息源输入'), tz: 'Europe/London', daily: !!CONF.daily, topics: TOPICS.map(t => t.name), art: t => topicOf(t)?.art ?? t };
+  { const f = CONF.feedback; if (f && f.url && (!f.host || f.host === location.hostname)) conf.feedback = { url: f.url, field: f.field }; } // 写了 host 就只有那个网址下的才交：别人复制去的、本机打开的都不交
   try { new Intl.DateTimeFormat('en', { timeZone: CONF.tz }); conf.tz = CONF.tz || conf.tz; } catch (e) {}
   const topicOf = t => TOPICS.find(x => x.name === t);
   /* 底色浅就用深字 */

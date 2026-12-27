@@ -387,7 +387,7 @@
       const input = h('textarea', { rows: 3, id: 'import', placeholder: '把另一台设备复制的内容粘贴到这里', 'aria-label': '备份内容', style: 'margin-top:12px' });
       setKids(el,
         h('div', { class: 'sh' }, h('b', null, '搬到另一台设备'), btn('返回', 'tx', () => sheet.close())),
-        h('p', { class: 'sheet-hint' }, '记录只存在这个浏览器里。在这边复制，到另一台设备的这个页面粘贴，两边会合在一起。旧的「只看片单」里复制的内容也能贴进来。'),
+        h('p', { class: 'sheet-hint' }, '记录存在这个浏览器里。' + (App.conf.feedback ? '只要评过一次，你点的喜欢、不喜欢和看没看过就会自动发给挑内容的人，发的是内容编号和时间，自己加的视频不发。' : '') + '在这边复制，到另一台设备的这个页面粘贴，两边会合在一起。旧的「只看片单」里复制的内容也能贴进来。'),
         btn('复制全部内容', 'go', () => copy(JSON.stringify({ app: 1, watch: state, listen: App.listen.dump(), moved: App.listen.dumpMoved(), hist: hist.dump(), today: App.today.dump() }), '已复制，视频和播客记录都在里面'), { style: 'margin-top:12px' }),
         input,
         btn('合并进来', 'go', () => {
@@ -1171,6 +1171,7 @@
       toPart(it, opts.part);
       start(it, { from: 'today', ...opts });
     },
+    isPick: id => !!state.got['pick|' + id],
     ready: () => picksReady || state.items.length > 0,
     remove(id) { const it = find(id); if (it) removeItem(it); },
     warm,
