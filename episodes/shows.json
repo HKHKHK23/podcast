@@ -529,6 +529,20 @@
      "300 多份规划里，257 个城市选了同一行"
     ]
    ]
+  },
+  {
+   "id": "jiangdianwude-76",
+   "ext": true,
+   "ord": 19,
+   "rev": "1",
+   "json": "episodes/ext/jiangdianwude-76.json",
+   "audio": "https://media.xyzcdn.net/65fcf6abc76c33d57ced5945/lu5al93iUA7uSclmF6sd0DvAalaR.m4a",
+   "show": "生物",
+   "title": "讲点武德：肌酸要不要吃",
+   "date": "2026-11-29",
+   "duration": 3573.0,
+   "ev": "2026-11-29。两位运动医学、康复专业的主播讲肌酸怎么起作用、谁适合、怎么吃。先听 4:13 到 5:03。要打折扣：有肾病、孕期或长期吃药的人先问医生。",
+   "ask": true
   }
  ]
 }
