@@ -820,7 +820,7 @@
     const t = sheetOf(), s = seen(), now = new Set(d.items.map(x => x.id));
     const rest = t ? t.items.filter(x => !s[x.id] && !now.has(x.id) && fits(x)) : [];
     if (rest.length) { for (const x of rest) s[x.id] = { ...x, at: Date.parse(t.date + 'T12:00:00Z'), lapsed: true }; keep(s); }
-    if (!touched) { if (!was || was.date !== d.date) pos = {}; ses = null; }
+    if (!touched) { if (!was || was.date !== d.date) pos = {}; else for (const z in pos) if (pos[z].top) delete pos[z]; /* 本来就停在最上面的，当天又放进来新的，直接露出来 */ ses = null; }
     else if (ses) for (const t of 'tvp') join(ZONE[t], t === tab);
   }
   /* 新内容比手指晚到：没在看的区、还停在最上面的，直接换成新的；已经滑开的，正看着的不动，新的接在已经排出来的后面 */
@@ -856,7 +856,7 @@
   let pos = Object.fromEntries(Object.entries(rd('feed-pos') || {}).filter(([z, p]) => ZONES.includes(z) && p && Date.now() - p.at < 1800000)), undoPos = null, turned = 0;
   function mark(box) {
     const y = box.getBoundingClientRect().top + 8, e = kids(box).find(k => k.getBoundingClientRect().bottom > y);
-    if (e) pos[ZONE[tab]] = { k: keyOf(e), off: topOf(e, box), h: e.offsetHeight, at: Date.now() };
+    if (e) pos[ZONE[tab]] = { k: keyOf(e), off: topOf(e, box), h: e.offsetHeight, at: Date.now(), ...(box.scrollTop <= 2 ? { top: 1 } : {}) };
   }
   function place(lostOnly) {
     const box = pgEl.querySelector('.fd'), p = pos[ZONE[tab]];

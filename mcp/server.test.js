@@ -64,6 +64,9 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   ok(f.items?.some(x => x.title === '乙' && x.like === '喜欢' && x.topic === '阳台种菜'), 'AI 读到「喜欢」：' + JSON.stringify(f.items));
   ok((await c.use('read_feedback', { text: await p.evaluate(() => JSON.stringify({ app: 1, today: App.today.dump() })) })).topics['阳台种菜'].喜欢 === 1, '从手机复制来的那段也能读'); ok(/复制全部内容/.test((await c.use('read_feedback', { text: '{' })).error), '贴错了会说');
 
+  /* 停在最上面时放进来一条新的：重开就在眼前，不用往上翻 */
+  await go('t'); await c.use('save_item', { ...base, title: '刚放的', url: 'https://example.com/new' }); await go('t'); ok(await p.evaluate(() => { const b = document.querySelector('.fd').getBoundingClientRect(), e = document.querySelector('.fd .nt1'); return /刚放的/.test(e.textContent) && e.getBoundingClientRect().top >= b.top - 1; }), '刚放进来的一条，重开就在最上面');
+
   /* 删、发布 */
   ok(/move_to/.test((await c.use('remove_topic', { name: '做菜' })).error), '还有内容的主题不会直接删'); await c.use('remove_item', { place: 'podcast', id: P.saved }); await c.use('remove_item', { place: 'video', id: V.saved }); await go('v'); ok(!(await tiles()).length, '删掉的视频不在页面里了');
   ok(/公开可见/.test((await c.use('publish', { confirm: false, message: '换成我的' })).error) && git(HUB, 'log', '-1', '--format=%s') !== '换成我的', '没得到同意不发布');
