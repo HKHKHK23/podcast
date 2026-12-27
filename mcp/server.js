@@ -442,7 +442,7 @@ const TOOLS = [
     const { head } = config(), old = all(), zone = a.tz || Intl.DateTimeFormat().resolvedOptions().timeZone; let topics = [];
     for (const t of a.topics) topics = topicInto(topics, t).topics;
     const T = TOOLS.find(t => t.name === 'set_app');
-    T.run({ name: a.name, tz: zone, daily: false }); saveConfig({ ...config().conf, topics }, head);
+    T.run({ name: a.name, tz: zone, daily: false }); saveConfig({ ...config().conf, feedback: undefined, topics }, head); // 原作者收反馈的表单不带走
     write(FEED, { v: old.feed.v, date: later(old.feed.date, zone), items: [] });
     write(PICKS, { v: old.picks.v, gone: [], moved: {}, old: [...new Set([...(old.picks.old || []), ...old.picks.items.map(x => videoId(x.url))])], items: [] });
     write(OWN, { v: old.own.v, episodes: [] }); write(EXT, { v: old.ext.v, episodes: [] }); write(ONE, { v: 1, items: {} });

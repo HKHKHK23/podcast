@@ -492,15 +492,15 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <noscript>这个页面要打开 JavaScript 才能用。</noscript>
-<script defer src="config.js?r=6.2"></script>
-<script defer src="shell-62.js?r=6.2"></script>
-<script defer src="listen-62.js?r=6.2"></script>
-<script defer src="watch-62.js?r=6.2"></script>
-<script defer src="queue-62.js?r=6.2"></script>
+<script defer src="config.js?r=6.3"></script>
+<script defer src="shell-63.js?r=6.3"></script>
+<script defer src="listen-63.js?r=6.3"></script>
+<script defer src="watch-63.js?r=6.3"></script>
+<script defer src="queue-63.js?r=6.3"></script>
 <script>
 (function(){
   var q=(document.scripts[0]&&document.scripts[0].getAttribute('src')||'').split('?')[1]||'';
-  var qs=q?'?'+q:'',FS=['config.js','shell-62.js','listen-62.js','watch-62.js','queue-62.js'];
+  var qs=q?'?'+q:'',FS=['config.js','shell-63.js','listen-63.js','watch-63.js','queue-63.js'];
   var ok=function(){return typeof App==='object'&&App.ep&&App.vid&&App.ready4};
   var show=function(m){var t=document.getElementById('boot-t'),s=document.getElementById('boot-s'),d=document.getElementById('boot');if(t)t.textContent='正在更新，请稍等';if(s)s.textContent=m;if(d)d.hidden=false};
   setTimeout(function(){if(!ok())show('新文件到齐后会自动打开。')},400);
@@ -508,7 +508,7 @@ textarea,.in2{width:100%;background:var(--sf);color:var(--ink);border:0;border-r
   function loadSeq(i){
     if(ok()||i>=FS.length){busy=false;return}
     var f=FS[i];
-    if((f==='config.js'&&window.CONF)||(f==='shell-62.js'&&typeof App==='object')||(f==='listen-62.js'&&typeof App==='object'&&App.ep)||(f==='watch-62.js'&&typeof App==='object'&&App.vid)||(f==='queue-62.js'&&ok()))return loadSeq(i+1);
+    if((f==='config.js'&&window.CONF)||(f==='shell-63.js'&&typeof App==='object')||(f==='listen-63.js'&&typeof App==='object'&&App.ep)||(f==='watch-63.js'&&typeof App==='object'&&App.vid)||(f==='queue-63.js'&&ok()))return loadSeq(i+1);
     var sc=document.createElement('script');sc.src=f+qs;
     sc.onload=function(){loadSeq(i+1)};
     sc.onerror=function(){busy=false;if(++tries<12)setTimeout(retry,Math.min(4000,1000*tries));else show('更新还没下完，联网后刷新一下就行。')};

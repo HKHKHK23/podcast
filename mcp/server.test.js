@@ -33,7 +33,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   p.on('pageerror', e => errs.push(e.message)); await p.route(u => !/localhost|127\.0\.0\.1/.test(u.hostname), r => r.abort());
   const shot = n => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }), go = async t => { await p.reload(); await p.waitForTimeout(1300); if (t) { await p.tap('#tab-' + t); await p.waitForTimeout(400); } }, tiles = () => p.$$eval('.tp b', l => l.map(e => e.textContent)), titles = () => p.$$eval('#pg .nt1 .tx9 b', l => l.map(e => e.textContent));
   const { url } = await c.use('preview', {}); await p.goto(url); await p.waitForTimeout(1500); await shot('1_原来的内容'); ok((await titles()).length > 0, '本机能打开原来的内容');
-  const r = await c.use('start_fresh', fresh); ok(!r.error && r.removed.feed > 0, '清空并换名：' + JSON.stringify(r));
+  const r = await c.use('start_fresh', fresh); ok(!r.error && r.removed.feed > 0, '清空并换名：' + JSON.stringify(r)); ok(!/feedback"|docs\.google/.test(fs.readFileSync(ME + '/app/config.js', 'utf8').split('window.CONF')[1]), '原作者收反馈的表单没带走');
   ok(!fs.readdirSync(ME + '/episodes').some(f => /mp3/.test(f)) && !(await c.use('get_app', {})).problems.length, '旧的声音文件都删了，查不出问题');
   await go('t'); await shot('2_清空后'); ok(await p.title() === '晚饭后' && !(await titles()).length && /还没有内容/.test(await p.textContent('#pg')), '清空后页面是空的，名字换了'); await go('v'); ok(!(await tiles()).length, '「视频」页没有旧主题');
 
