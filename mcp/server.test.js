@@ -24,7 +24,8 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   /* 原仓库里不许清空、不许发布 */
   git(ME, 'remote', 'set-url', 'origin', 'https://github.com/HKHKHK23/podcast.git');
   const fresh = { confirm: true, name: '晚饭后', tz: 'Asia/Shanghai', topics: [{ name: '做菜', color: '#ffd166', art: '生物' }, { name: '园艺', color: '#0b7355' }] };
-  ok(/Fork/.test((await c.use('start_fresh', fresh)).error) && /Fork/.test((await c.use('publish', { confirm: true, message: 'x' })).error), '接在原仓库上：不许清空，也不许发布'); git(ME, 'remote', 'set-url', 'origin', HUB);
+  ok(/Fork/.test((await c.use('start_fresh', fresh)).error), '接在原仓库上不许清空');
+  { const h = git(ME, 'rev-parse', 'HEAD'), e = (await c.use('publish', { confirm: true, message: 'x' })).error; ok(/Fork/.test(e) && git(ME, 'rev-parse', 'HEAD') === h, '没有原仓库的权限：推不上去，也没留下提交：' + String(e).slice(0, 60)); } git(ME, 'remote', 'set-url', 'origin', HUB);
   ok(/confirm/.test((await c.use('start_fresh', { ...fresh, confirm: false })).error), '没得到同意不清空');
   await c.use('set_app', { tz: 'Asia/Tokyo' }); ok(/还没提交/.test((await c.use('start_fresh', fresh)).error), '有没提交的改动时不清空'); git(ME, 'checkout', '--', '.');
   /* 先开着原来的内容看过，再清空：旧片单不留在页面里 */
@@ -68,6 +69,10 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   ok(/公开可见/.test((await c.use('publish', { confirm: false, message: '换成我的' })).error) && git(HUB, 'log', '-1', '--format=%s') !== '换成我的', '没得到同意不发布');
   const pub = await c.use('publish', { confirm: true, message: '换成我的' }), out = T + '/live'; execFileSync('git', ['clone', '-q', HUB, out]);
   ok(pub.published && git(HUB, 'log', '-1', '--format=%s', branch) === '换成我的' && /晚饭后/.test(fs.readFileSync(out + '/app/index.html', 'utf8')) && fs.existsSync(out + '/episodes/my-01.mp3') && !fs.existsSync(out + '/.data') && !fs.existsSync(out + '/episodes/ai-01-next-token.mp3'), '发布到自己的仓库，反馈没有跟着传上去 ' + (pub.error || ''));
+
+  /* 别处先推过新内容：接上再推，两边都在 */
+  git(out, 'config', 'user.name', 'x'); git(out, 'config', 'user.email', 'x@example.com'); fs.writeFileSync(out + '/别处加的.txt', '1'); git(out, 'add', '-A'); git(out, 'commit', '-qm', '别处'); git(out, 'push', '-q', 'origin', 'HEAD');
+  await c.use('save_item', { ...base, title: '丙', url: 'https://example.com/c' }); const pub2 = await c.use('publish', { confirm: true, message: '再放一条' }); ok(pub2.published && git(HUB, 'log', '-2', '--format=%s', branch) === '再放一条\n别处', '别处先推过时接上再推 ' + (pub2.error || ''));
 
   /* 本机网址不外泄 */
   const get = async u => (await fetch(new URL(u, url))).status; ok(await get('/.data/feedback.jsonl') === 404 && await get('/.git/config') === 404 && await get('/..%2f..%2fetc/passwd') === 404, '本机网址打不开隐藏文件和仓库外的文件');

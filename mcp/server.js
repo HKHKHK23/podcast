@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 让 AI 来改这个 App 的 MCP 接口。只用 Node 18 以上自带的东西，不用装依赖，不要任何钥匙。
+/* 让 AI 把文章、视频、播客一条条放进这个 App 的 MCP 接口。只用 Node 18 以上自带的东西，不用装依赖，不要任何钥匙。
    在自己电脑上跑，只读写它所在的这份仓库；publish 之前什么都不会离开这台电脑。
    接法：把「node 本文件的完整路径」加进你的 AI 的 MCP 设置，见 README「让你的 AI 来改」。 */
 'use strict';
@@ -253,62 +253,7 @@ const TOOLS = [
     return { name: conf.name, tz: conf.tz, daily: !!conf.daily, original_repo: isUpstream(), topics: conf.topics.map(t => ({ ...t, feed: n(a.feed.items, t.name), video: n(a.picks.items, t.name), podcast: n(a.eps, t.name, 'show') })),
       totals: { feed: a.feed.items.length, video: a.picks.items.length, podcast: a.eps.length }, drawings: drawings().map(d => ({ art: d, looks: LOOKS[d] || '' })), problems: problems() };
   }),
-  tool('set_app', '改名字和时区', '改 App 的名字、时区。daily 只在每天都会加新内容时才设 true：设了以后清单看到底会写「明天早上有新的」。', { name: { ...S, description: '12 个字以内，手机主屏幕才显示得全' }, tz: { ...S, description: '如 Asia/Shanghai、Europe/London' }, daily: { type: 'boolean' } }, [], { idempotentHint: true }, a => {
-    const { head, conf } = config();
-    if (a.tz !== undefined) { try { new Intl.DateTimeFormat('en', { timeZone: a.tz }); } catch (e) { no('没有这个时区：' + a.tz); } conf.tz = a.tz; }
-    if (a.daily !== undefined) conf.daily = a.daily;
-    if (a.name !== undefined) {
-      const n = str(a.name, 12, '名字') || no('名字不能空'); if (/[<>"&\\]/.test(n)) no('名字里不能有 < > " & \\');
-      conf.name = n;
-      for (const f of ['index.html', 'app/index.html']) put(f, fs.readFileSync(at(f), 'utf8').replace(/<title>[^<]*<\/title>/, () => `<title>${n}</title>`).replace(/(<meta name="apple-mobile-web-app-title" content=")[^"]*/, (_, p) => p + n).replace(/(<a href="app\/">打开)[^<]*/, (_, p) => p + n));
-      write('manifest.webmanifest', { ...read('manifest.webmanifest'), name: n, short_name: n });
-    }
-    saveConfig(conf, head); return { name: conf.name, tz: conf.tz, daily: !!conf.daily };
-  }),
-  tool('start_fresh', '清空，从头开始', '清空原作者的全部内容和主题，换成给的名字和主题，App 的功能都留着；daily 会变回 false。先问过本人再用，confirm 要写 true。在原仓库里会拒绝，要先 Fork 一份。清掉的文件还在 git 历史里。', {
-    confirm: { type: 'boolean' }, name: { ...S, description: 'App 的新名字，12 个字以内' }, tz: S, topics: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: S, color: { ...S, description: '#rrggbb' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；不写就是一圈螺旋线' } } } } }, ['confirm', 'name', 'topics'], { destructiveHint: true }, a => {
-    if (a.confirm !== true) no('这一步会清空全部内容。本人同意后把 confirm 写成 true 再来。');
-    if (isUpstream()) no('这是原作者的仓库，不能清空。请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。');
-    if (tryGit('status', '--porcelain', '--', 'app', 'episodes')) no('这份仓库里有还没提交的改动，清空后找不回来。先提交（或撤掉）再来。');
-    const { head } = config(), old = all(), zone = a.tz || Intl.DateTimeFormat().resolvedOptions().timeZone; let topics = [];
-    for (const t of a.topics) topics = topicInto(topics, t).topics;
-    const T = TOOLS.find(t => t.name === 'set_app');
-    T.run({ name: a.name, tz: zone, daily: false }); saveConfig({ ...config().conf, topics }, head);
-    write(FEED, { v: old.feed.v, date: today(zone), items: [] });
-    write(PICKS, { v: old.picks.v, gone: [], moved: {}, old: [...new Set([...(old.picks.old || []), ...old.picks.items.map(x => videoId(x.url))])], items: [] });
-    write(OWN, { v: old.own.v, episodes: [] }); write(EXT, { v: old.ext.v, episodes: [] }); write(ONE, { v: 1, items: {} });
-    for (const f of ['episodes', 'app/subs', 'scripts']) if (fs.existsSync(at(f))) for (const n of fs.readdirSync(at(f))) if (!/^(index|shows)\.json$/.test(n)) fs.rmSync(at(f, n), { recursive: true });
-    fs.rmSync(FB, { force: true });
-    return { name: config().conf.name, tz: zone, daily: false, topics: topics.map(t => t.name), removed: { feed: old.feed.items.length, video: old.picks.items.length, podcast: old.eps.length }, next: '用 save_item 加内容，再用 preview 打开看。' };
-  }),
-  tool('save_topic', '加或改一个主题', '没有这个名字就新建，有就改。改名时，这个主题下的内容一起跟着改。', { name: S, new_name: S, color: { ...S, description: '卡片底色，#rrggbb；字的颜色会自动选深或浅' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；写空字符串就是一圈螺旋线' }, position: { ...I, description: '排第几，从 1 数' } }, ['name'], { idempotentHint: true }, a => {
-    const { head, conf } = config(), r = topicInto(conf.topics, a);
-    saveConfig({ ...conf, topics: r.topics }, head);
-    if (r.from !== r.topic.name) {
-      const d = all(); for (const x of [...d.feed.items, ...d.picks.items]) if (x.topic === r.from) x.topic = r.topic.name;
-      for (const x of d.eps) if (x.show === r.from) x.show = r.topic.name;
-      if (d.ext.heard) d.ext.heard = d.ext.heard.map(h => h === r.from ? r.topic.name : h);
-      write(FEED, d.feed); write(PICKS, d.picks); write(OWN, d.own); write(EXT, d.ext);
-    }
-    return { topic: r.topic, order: r.topics.map(t => t.name) };
-  }),
-  tool('remove_topic', '去掉一个主题', '下面还有内容时要给 move_to，把内容挪到另一个主题；不想要的内容先用 remove_item 删。', { name: S, move_to: S }, ['name'], { destructiveHint: true }, a => {
-    const { head, conf } = config(), d = all(), has = n => conf.topics.some(t => t.name === n), l = [...d.feed.items, ...d.picks.items].filter(x => x.topic === a.name), e = d.eps.filter(x => x.show === a.name);
-    if (!has(a.name)) no('没有这个主题：' + a.name);
-    if (l.length + e.length) {
-      if (!a.move_to) no(`「${a.name}」下面还有 ${l.length + e.length} 条内容，请写 move_to，或先把它们删掉`);
-      if (!has(a.move_to) || a.move_to === a.name) no('move_to 要是另一个已有的主题');
-      for (const x of l) x.topic = a.move_to; for (const x of e) x.show = a.move_to;
-      write(FEED, d.feed); write(PICKS, d.picks); write(OWN, d.own); write(EXT, d.ext);
-    }
-    conf.topics = conf.topics.filter(t => t.name !== a.name); saveConfig(conf, head);
-    return { removed: a.name, moved: l.length + e.length, order: conf.topics.map(t => t.name) };
-  }),
-  tool('list_items', '列内容', '按页面上的次序列出内容。写了 id 就给那一条的全部字段。', { place: PLACE, topic: S, id: S }, ['place'], { readOnlyHint: true }, a => {
-    const l = listOf(a.place); if (a.id) return l.find(x => idIn(a.place, x) === a.id) || no('没有这一条：' + a.id);
-    return { place: PLACES[a.place], items: l.filter(x => !a.topic || (x.topic || x.show) === a.topic).map((x, i) => ({ position: i + 1, id: idIn(a.place, x), topic: x.topic || x.show, title: x.title, one: x.one || '', url: x.ext || !x.show ? x.url || x.audio || '' : '' })) };
-  }),
-  tool('save_item', '加或改一条内容', `写了已有的 id 就只改给出的字段；没写 id 就新加。新加要有 title、topic、one、more。只写你打开原文、原片核对过的内容，数字照原文，不编造。
+  tool('save_item', '放一条内容进来', `把一篇文章、一个视频或一集播客放进 App；也用来改已有的。写了已有的 id 就只改给出的字段；没写 id 就新加。新加要有 title、topic、one、more。只写你打开原文、原片核对过的内容，数字照原文，不编造。
 · feed：再给 url（网页、YouTube、TED 或 mp4），或给 ep（「播客」页里一集的 id）。要在 App 里直接读中文要点，就写 zh。
 · video：再给 url（YouTube、TED、mp4、哔哩哔哩、Vimeo），最好写 dur。
 · podcast：别人的节目给 url（节目公开的音频网址）和 dur；自己做的给 script 和 audio_file。`, {
@@ -347,6 +292,10 @@ const TOOLS = [
     setPos(l, x, a.position); write(a.place === 'feed' ? FEED : PICKS, d);
     return { saved: idIn(a.place, x), place: a.place, title: x.title, topic: x.topic, position: l.indexOf(x) + 1 };
   }),
+  tool('list_items', '列内容', '按页面上的次序列出内容。写了 id 就给那一条的全部字段。', { place: PLACE, topic: S, id: S }, ['place'], { readOnlyHint: true }, a => {
+    const l = listOf(a.place); if (a.id) return l.find(x => idIn(a.place, x) === a.id) || no('没有这一条：' + a.id);
+    return { place: PLACES[a.place], items: l.filter(x => !a.topic || (x.topic || x.show) === a.topic).map((x, i) => ({ position: i + 1, id: idIn(a.place, x), topic: x.topic || x.show, title: x.title, one: x.one || '', url: x.ext || !x.show ? x.url || x.audio || '' : '' })) };
+  }),
   tool('remove_item', '删一条内容', '删掉一条。自己做的播客会连声音文件一起删。看过的人那边，记录还在「看过」里。', { place: PLACE, id: S }, ['place', 'id'], { destructiveHint: true }, a => {
     const d = all(), hit = l => { const i = l.findIndex(x => idIn(a.place, x) === a.id); return i < 0 ? null : l.splice(i, 1)[0]; };
     if (a.place === 'feed') { const x = hit(d.feed.items) || no('没有这一条：' + a.id); write(FEED, d.feed); return { removed: x.title }; }
@@ -355,6 +304,25 @@ const TOOLS = [
     d.feed.items = d.feed.items.filter(i => i.ep !== a.id); write(OWN, d.own); write(EXT, d.ext); write(FEED, d.feed);
     for (const f of pathsOf(x)) fs.rmSync(at(f), { force: true });
     return { removed: x.title, also_from_feed: n - d.feed.items.length };
+  }),
+  tool('preview', '在本机打开看', '在这台电脑上开一个网址，看改完的样子。lan 写 true 时，同一个 Wi-Fi 里的手机也能打开，只在家里这类信得过的网络用。', { lan: { type: 'boolean' }, port: { type: 'integer', minimum: 1024, maximum: 65535 } }, [], { idempotentHint: true }, preview),
+  tool('publish', '发布到自己的网址', '把改动提交并推到这份仓库的 GitHub，网页约 1 到 3 分钟后更新，任何人都能打开。先给本人看过 preview、得到明确同意，再把 confirm 写成 true。', { confirm: { type: 'boolean' }, message: { ...S, description: '这次改了什么，一句话' } }, ['confirm', 'message'], { destructiveHint: true, openWorldHint: true }, a => {
+    const p = problems(); if (p.length) no('还有问题，没有发布：\n' + p.join('\n'));
+    const url = tryGit('remote', 'get-url', 'origin'), m = /github\.com[/:]([^/]+)\/(.+?)(?:\.git)?\/?$/.exec(url);
+    if (!url) no('这份仓库没有连到 GitHub（没有 origin）。');
+    const FILES = ['index.html', 'manifest.webmanifest', 'app', 'episodes', 'scripts'].filter(f => tryGit('ls-files', '--cached', '--others', '--exclude-standard', '--', f)), change = git('status', '--porcelain', '--', ...FILES).split('\n').filter(Boolean);
+    if (a.confirm !== true) no(`将把 ${change.length} 个文件的改动推到 ${url}，公开可见。本人同意后把 confirm 写成 true 再来。`);
+    const say = e => String(e.stderr || e.message).trim().slice(0, 600), branch = git('rev-parse', '--abbrev-ref', 'HEAD'), denied = /denied|403|not found|could not read Username|authentication/i;
+    try { git('push', '--dry-run', 'origin', 'HEAD:refs/heads/' + branch); } catch (e) { if (denied.test(say(e))) no('没有权限推到 ' + url + '，什么都没提交。' + (UPSTREAM.test(url) ? '这是原作者的仓库：请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。' : '请本人先在这台电脑上登录 GitHub。') + '\n' + say(e)); }
+    if (change.length) { git('add', '-A', '--', ...FILES); git('commit', '-q', '-m', a.message.slice(0, 200), '--', ...FILES); }
+    const push = () => git('push', 'origin', 'HEAD:refs/heads/' + branch);
+    try { push(); } catch (e) { // 别处先推过新内容：接上它再推一次，两边改到同一处就停下
+      if (!/rejected|fetch first|non-fast-forward/.test(say(e))) no('已经提交在本机，但没推上去：' + say(e));
+      try { git('pull', '--rebase', '--autostash', 'origin', branch); } catch (f) { tryGit('rebase', '--abort'); no('已经提交在本机，但没推上去：GitHub 上有别的新改动，和这次改到了同一处，要先合并。' + say(f)); }
+      const q = problems(); if (q.length) no('和 GitHub 上的新改动接起来后有问题，没推上去：\n' + q.join('\n'));
+      try { push(); } catch (f) { no('已经提交在本机，但没推上去：' + say(f)); }
+    }
+    return { published: true, files: change.length, commit: git('rev-parse', '--short', 'HEAD'), ...(m ? { page: `https://${m[1].toLowerCase()}.github.io/${m[2].toLowerCase() === m[1].toLowerCase() + '.github.io' ? '' : m[2] + '/'}`, first_time: `第一次发布前，本人要在 https://github.com/${m[1]}/${m[2]}/settings/pages 的 Branch 里选 ${branch} 和 /(root)，点 Save。` } : {}) };
   }),
   tool('read_feedback', '读喜欢不喜欢', '读本人点的喜欢、不喜欢、有用、没用，和每条看没看完，用来决定下次多放什么、少放什么。不写 text：读在 preview 页面里点的。写 text：读本人从手机上 App「更多」→「搬到另一台设备」→「复制全部内容」复制来的那段。', { text: S }, [], { readOnlyHint: true }, a => feedback(a.text)),
   tool('check', '查错', '查主题、网址、缺的文件和重复的内容。links 写 true 时，再逐个打开网址看还在不在。', { links: { type: 'boolean' } }, [], { readOnlyHint: true, openWorldHint: true }, async a => {
@@ -365,18 +333,56 @@ const TOOLS = [
     }
     return { ok: !p.length && !dead.length, problems: p, ...(a.links ? { links_checked: total, links_bad: dead, note: dead.length ? '404、410 多半是真的没了；403、429 多半是网站挡程序访问；「没连上」可能是这台电脑的网络不放行。后两种请本人点开确认。' : '' } : {}) };
   }),
-  tool('preview', '在本机打开看', '在这台电脑上开一个网址，看改完的样子。lan 写 true 时，同一个 Wi-Fi 里的手机也能打开，只在家里这类信得过的网络用。', { lan: { type: 'boolean' }, port: { type: 'integer', minimum: 1024, maximum: 65535 } }, [], { idempotentHint: true }, preview),
-  tool('publish', '发布到自己的网址', '把改动提交并推到这份仓库的 GitHub，网页约 1 到 3 分钟后更新，任何人都能打开。先给本人看过 preview、得到明确同意，再把 confirm 写成 true。', { confirm: { type: 'boolean' }, message: { ...S, description: '这次改了什么，一句话' } }, ['confirm', 'message'], { destructiveHint: true, openWorldHint: true }, a => {
-    const p = problems(); if (p.length) no('还有问题，没有发布：\n' + p.join('\n'));
-    const url = tryGit('remote', 'get-url', 'origin'), m = /github\.com[/:]([^/]+)\/(.+?)(?:\.git)?\/?$/.exec(url);
-    if (UPSTREAM.test(url)) no('这是原作者的仓库，你没有权限发布到这里。请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。');
-    if (!url) no('这份仓库没有连到 GitHub（没有 origin）。');
-    const FILES = ['index.html', 'manifest.webmanifest', 'app', 'episodes', 'scripts'].filter(f => fs.existsSync(at(f)) || tryGit('ls-files', f)), change = git('status', '--porcelain', '--', ...FILES).split('\n').filter(Boolean);
-    if (a.confirm !== true) no(`将把 ${change.length} 个文件的改动推到 ${url}，公开可见。本人同意后把 confirm 写成 true 再来。`);
-    if (change.length) { git('add', '-A', '--', ...FILES); git('commit', '-q', '-m', a.message.slice(0, 200), '--', ...FILES); }
-    const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
-    try { git('push', 'origin', 'HEAD:' + branch); } catch (e) { no('已经提交在本机，但没推上去：' + String(e.stderr || e.message).trim().slice(0, 600)); }
-    return { published: true, files: change.length, commit: git('rev-parse', '--short', 'HEAD'), ...(m ? { page: `https://${m[1].toLowerCase()}.github.io/${m[2].toLowerCase() === m[1].toLowerCase() + '.github.io' ? '' : m[2] + '/'}`, first_time: `第一次发布前，本人要在 https://github.com/${m[1]}/${m[2]}/settings/pages 的 Branch 里选 ${branch} 和 /(root)，点 Save。` } : {}) };
+  tool('save_topic', '加或改一个主题', '没有这个名字就新建，有就改。改名时，这个主题下的内容一起跟着改。', { name: S, new_name: S, color: { ...S, description: '卡片底色，#rrggbb；字的颜色会自动选深或浅' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；写空字符串就是一圈螺旋线' }, position: { ...I, description: '排第几，从 1 数' } }, ['name'], { idempotentHint: true }, a => {
+    const { head, conf } = config(), r = topicInto(conf.topics, a);
+    saveConfig({ ...conf, topics: r.topics }, head);
+    if (r.from !== r.topic.name) {
+      const d = all(); for (const x of [...d.feed.items, ...d.picks.items]) if (x.topic === r.from) x.topic = r.topic.name;
+      for (const x of d.eps) if (x.show === r.from) x.show = r.topic.name;
+      if (d.ext.heard) d.ext.heard = d.ext.heard.map(h => h === r.from ? r.topic.name : h);
+      write(FEED, d.feed); write(PICKS, d.picks); write(OWN, d.own); write(EXT, d.ext);
+    }
+    return { topic: r.topic, order: r.topics.map(t => t.name) };
+  }),
+  tool('remove_topic', '去掉一个主题', '下面还有内容时要给 move_to，把内容挪到另一个主题；不想要的内容先用 remove_item 删。', { name: S, move_to: S }, ['name'], { destructiveHint: true }, a => {
+    const { head, conf } = config(), d = all(), has = n => conf.topics.some(t => t.name === n), l = [...d.feed.items, ...d.picks.items].filter(x => x.topic === a.name), e = d.eps.filter(x => x.show === a.name);
+    if (!has(a.name)) no('没有这个主题：' + a.name);
+    if (l.length + e.length) {
+      if (!a.move_to) no(`「${a.name}」下面还有 ${l.length + e.length} 条内容，请写 move_to，或先把它们删掉`);
+      if (!has(a.move_to) || a.move_to === a.name) no('move_to 要是另一个已有的主题');
+      for (const x of l) x.topic = a.move_to; for (const x of e) x.show = a.move_to;
+      write(FEED, d.feed); write(PICKS, d.picks); write(OWN, d.own); write(EXT, d.ext);
+    }
+    conf.topics = conf.topics.filter(t => t.name !== a.name); saveConfig(conf, head);
+    return { removed: a.name, moved: l.length + e.length, order: conf.topics.map(t => t.name) };
+  }),
+  tool('set_app', '改名字和时区', '改 App 的名字、时区。daily 只在每天都会加新内容时才设 true：设了以后清单看到底会写「明天早上有新的」。', { name: { ...S, description: '12 个字以内，手机主屏幕才显示得全' }, tz: { ...S, description: '如 Asia/Shanghai、Europe/London' }, daily: { type: 'boolean' } }, [], { idempotentHint: true }, a => {
+    const { head, conf } = config();
+    if (a.tz !== undefined) { try { new Intl.DateTimeFormat('en', { timeZone: a.tz }); } catch (e) { no('没有这个时区：' + a.tz); } conf.tz = a.tz; }
+    if (a.daily !== undefined) conf.daily = a.daily;
+    if (a.name !== undefined) {
+      const n = str(a.name, 12, '名字') || no('名字不能空'); if (/[<>"&\\]/.test(n)) no('名字里不能有 < > " & \\');
+      conf.name = n;
+      for (const f of ['index.html', 'app/index.html']) put(f, fs.readFileSync(at(f), 'utf8').replace(/<title>[^<]*<\/title>/, () => `<title>${n}</title>`).replace(/(<meta name="apple-mobile-web-app-title" content=")[^"]*/, (_, p) => p + n).replace(/(<a href="app\/">打开)[^<]*/, (_, p) => p + n));
+      write('manifest.webmanifest', { ...read('manifest.webmanifest'), name: n, short_name: n });
+    }
+    saveConfig(conf, head); return { name: conf.name, tz: conf.tz, daily: !!conf.daily };
+  }),
+  tool('start_fresh', '清空，从头开始', '清空原作者的全部内容和主题，换成给的名字和主题，App 的功能都留着；daily 会变回 false。先问过本人再用，confirm 要写 true。在原仓库里会拒绝，要先 Fork 一份。清掉的文件还在 git 历史里。', {
+    confirm: { type: 'boolean' }, name: { ...S, description: 'App 的新名字，12 个字以内' }, tz: S, topics: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: S, color: { ...S, description: '#rrggbb' }, art: { ...S, description: 'get_app 的 drawings 里某一项的 art，按 looks（画的样子）挑；不写就是一圈螺旋线' } } } } }, ['confirm', 'name', 'topics'], { destructiveHint: true }, a => {
+    if (a.confirm !== true) no('这一步会清空全部内容。本人同意后把 confirm 写成 true 再来。');
+    if (isUpstream()) no('这是原作者的仓库，不能清空。请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。');
+    if (tryGit('status', '--porcelain', '--', 'app', 'episodes')) no('这份仓库里有还没提交的改动，清空后找不回来。先提交（或撤掉）再来。');
+    const { head } = config(), old = all(), zone = a.tz || Intl.DateTimeFormat().resolvedOptions().timeZone; let topics = [];
+    for (const t of a.topics) topics = topicInto(topics, t).topics;
+    const T = TOOLS.find(t => t.name === 'set_app');
+    T.run({ name: a.name, tz: zone, daily: false }); saveConfig({ ...config().conf, topics }, head);
+    write(FEED, { v: old.feed.v, date: today(zone), items: [] });
+    write(PICKS, { v: old.picks.v, gone: [], moved: {}, old: [...new Set([...(old.picks.old || []), ...old.picks.items.map(x => videoId(x.url))])], items: [] });
+    write(OWN, { v: old.own.v, episodes: [] }); write(EXT, { v: old.ext.v, episodes: [] }); write(ONE, { v: 1, items: {} });
+    for (const f of ['episodes', 'app/subs', 'scripts']) if (fs.existsSync(at(f))) for (const n of fs.readdirSync(at(f))) if (!/^(index|shows)\.json$/.test(n)) fs.rmSync(at(f, n), { recursive: true });
+    fs.rmSync(FB, { force: true });
+    return { name: config().conf.name, tz: zone, daily: false, topics: topics.map(t => t.name), removed: { feed: old.feed.items.length, video: old.picks.items.length, podcast: old.eps.length }, next: '用 save_item 加内容，再用 preview 打开看。' };
   })
 ];
 function topicInto(topics, a) {
@@ -396,7 +402,7 @@ const idIn = (place, x) => place === 'video' ? videoId(x.url) : x.id;
 const listOf = place => { const a = all(); return place === 'feed' ? a.feed.items : place === 'video' ? a.picks.items : config().conf.topics.flatMap(t => a.eps.filter(e => e.show === t.name).sort((x, y) => (x.n || x.ord || 1e6) - (y.n || y.ord || 1e6))); };
 
 /* ---------- MCP：一行一条 JSON-RPC ---------- */
-const GUIDE = '这个接口改的是本机这一份 App：三页「该看」「视频」「播客」，内容按主题分。顺序：get_app 看现状；问本人喜欢什么、不喜欢什么；要换成自己的内容用 start_fresh，只微调就用 save_topic、save_item；check 查错；preview 给本人看；本人明确同意后才 publish。之后每次更新前先 read_feedback。内容要真的打开看过、核对过再写，网址不能编。';
+const GUIDE = '用这个接口把文章、视频、播客一条条放进本人的 App。三页：「该看」（feed，排好次序的总清单，平时都放这里）、「视频」、「播客」，内容按主题分。本人说「把这个放进来」时：get_app 看有哪些主题；真的打开内容看过；save_item 放进去（一句话、讲了什么、能用在哪、可信吗；视频和播客只有几段值得看时写 segs）；preview 给本人看；本人明确同意后才 publish。没看过的部分在「可信吗」里写明，网址不能编。自己找内容前先 read_feedback，照本人的喜欢和不喜欢来。只有本人想换成自己的一套时，才用 set_app、save_topic、start_fresh。';
 /* 照 inputSchema 查一遍参数，说清哪里不对 */
 function fits(s, v, w) {
   const is = { string: x => typeof x === 'string', number: x => Number.isFinite(x), integer: x => Number.isInteger(x), boolean: x => typeof x === 'boolean', array: Array.isArray, object: x => !!x && typeof x === 'object' && !Array.isArray(x) };
