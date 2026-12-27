@@ -105,8 +105,11 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   /* 清单的日期比当地今天晚（跨时区的晚上）：放进去的照样看得到 */
   { const F = ME + '/app/feed.json', j = JSON.parse(fs.readFileSync(F)); j.date = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10); fs.writeFileSync(F, JSON.stringify(j)); await go('t'); await c.use('save_item', { ...base, topic: '新主题', title: '晚上放的', url: 'https://example.com/late' }); await go('t'); ok((await titles()).some(t => /晚上放的/.test(t)), '清单日期比当地今天晚，新放的也看得到'); }
 
+  /* git 可以设几个推送地址，会全推：问本人时都要写出来 */
+  git(ME, 'remote', 'set-url', '--add', '--push', 'origin', HUB); git(ME, 'remote', 'set-url', '--add', '--push', 'origin', T + '/另一处.git'); { const e = (await c.use('publish', { confirm: false, message: 'x' })).error; ok(e.includes(HUB) && e.includes('另一处.git'), '几个推送地址都写出来：' + e); } git(ME, 'config', '--unset-all', 'remote.origin.pushurl');
+
   /* 本机网址不外泄 */
-  const get = async u => (await fetch(new URL(u, url))).status; ok(await get('/.data/feedback.jsonl') === 404 && await get('/.git/config') === 404 && await get('/..%2f..%2fetc/passwd') === 404, '本机网址打不开隐藏文件和仓库外的文件');
+  const get = async u => (await fetch(new URL(u, url))).status; ok(await get('/.data/feedback.jsonl') === 404 && await get('/.git/config') === 404 && await get('/..%2f..%2fetc/passwd') === 404 && await get('/a%00b.js') === 400 && await get('/app/') === 200, '本机网址打不开隐藏文件和仓库外的文件');
   ok((await fetch(new URL('/__feedback', url), { method: 'POST', headers: { origin: 'https://evil.example' }, body: 'p={}' })).status === 403, '别的网站不能往反馈里写'); ok(!errs.length, '页面 0 个报错 ' + errs);
   await b.close(); c.end(); fs.rmSync(T, { recursive: true, force: true }); console.log(bad ? `有 ${bad} 项没过` : '全过'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + e.stack); process.exit(1); });

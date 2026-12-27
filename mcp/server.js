@@ -227,6 +227,7 @@ function serve(q, r) {
   }
   if (q.method !== 'GET' && q.method !== 'HEAD') return end(405);
   let rel; try { rel = decodeURIComponent(u.pathname); } catch (e) { return end(400); }
+  if (rel.includes('\0')) return end(400);
   if (rel === '/') return end(302, '', { location: '/app/' });
   if (rel.endsWith('/')) rel += 'index.html';
   const f = path.join(ROOT, rel);
@@ -374,10 +375,10 @@ const TOOLS = [
   tool('preview', '在本机打开看', '在这台电脑上开一个网址，看改完的样子。lan 写 true 时，同一个 Wi-Fi 里的手机也能打开，只在家里这类信得过的网络用。', { lan: { type: 'boolean' }, port: { type: 'integer', minimum: 1024, maximum: 65535 } }, [], { idempotentHint: true }, preview),
   tool('publish', '发布到自己的网址', '把改动提交并推到这份仓库的 GitHub，网页约 1 到 3 分钟后更新，任何人都能打开。先给本人看过 preview、得到明确同意，再把 confirm 写成 true。', { confirm: { type: 'boolean' }, message: { ...S, description: '这次改了什么，一句话' } }, ['confirm', 'message'], { destructiveHint: true, openWorldHint: true }, a => {
     const p = problems(); if (p.length) no('还有问题，没有发布：\n' + p.join('\n'));
-    const url = tryGit('remote', 'get-url', 'origin'), m = /github\.com[/:]([^/]+)\/(.+?)(?:\.git)?\/?$/.exec(url);
+    const url = tryGit('remote', 'get-url', 'origin'), to = tryGit('remote', 'get-url', '--push', '--all', 'origin').split('\n').join(' 和 '), m = /github\.com[/:]([^/]+)\/(.+?)(?:\.git)?\/?$/.exec(url);
     if (!url) no('这份仓库没有连到 GitHub（没有 origin）。');
     const FILES = ['index.html', 'manifest.webmanifest', 'app', 'episodes', 'scripts'].filter(f => tryGit('ls-files', '--cached', '--others', '--exclude-standard', '--', f)), change = git('status', '--porcelain', '--', ...FILES).split('\n').filter(Boolean);
-    if (a.confirm !== true) no(`将把 ${change.length} 个文件的改动推到 ${url}，公开可见。本人同意后把 confirm 写成 true 再来。`);
+    if (a.confirm !== true) no(`将把 ${change.length} 个文件的改动推到 ${to}，公开可见。本人同意后把 confirm 写成 true 再来。`);
     const say = e => String(e.stderr || e.message).trim().slice(0, 600), branch = git('rev-parse', '--abbrev-ref', 'HEAD'), denied = /denied|403|not found|could not read|authentication/i;
     try { git('push', '--dry-run', 'origin', 'HEAD:refs/heads/' + branch); } catch (e) { if (denied.test(say(e))) no('没有权限推到 ' + url + '，什么都没提交。' + (UPSTREAM.test(url) ? '这是原作者的仓库：请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。' : '请本人先在这台电脑上登录 GitHub。') + '\n' + say(e)); }
     if (change.length) { git('add', '-A', '--', ...FILES); git('commit', '-q', '-m', a.message.slice(0, 200), '--', ...FILES); }
