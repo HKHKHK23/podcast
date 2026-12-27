@@ -49,7 +49,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   ok((await c.use('save_item', { place: 'feed', id: A.saved, position: 1, title: '甲改' })).position === 1, '改标题、挪到第 1');
   { /* 一份清单分三页：次序按同一页数，删掉不影响别的 */
     const v = { ...base, title: '视频一', dur: 60, url: 'https://www.youtube.com/watch?v=bbbbbbbbbb1' }, a = await c.use('save_item', v), b2 = await c.use('save_item', { ...v, title: '视频二', url: 'https://www.youtube.com/watch?v=bbbbbbbbbb2', position: 2 }), l = (await c.use('list_items', { place: 'feed' })).items;
-    ok(a.page === '视频' && b2.page === '视频' && b2.position === 2 && A.page === '文章' && l.map(x => x.page + x.position + x.title).join() === '视频1视频一,视频2视频二,文章1甲改,文章2乙' || l.map(x => x.page + x.position + x.title).sort().join() === '文章1甲改,文章2乙,视频1视频一,视频2视频二', '清单里写着在哪一页、排第几：' + JSON.stringify([a.position, b2, l.map(x => x.page + x.position + x.title)]));
+    ok(a.page === '视频' && b2.position === 2 && A.page === '文章' && l.map(x => x.page + x.position + x.title).sort().join() === '文章1甲改,文章2乙,视频1视频一,视频2视频二', '清单里写着在哪一页、排第几：' + JSON.stringify([a.position, b2, l.map(x => x.page + x.position + x.title)]));
     for (const x of [a, b2]) await c.use('remove_item', { place: 'feed', id: x.saved }); }
   const V = await c.use('save_item', { place: 'video', topic: '园艺', title: '修枝', one: '先剪枯枝。', more, url: 'https://www.youtube.com/watch?v=aaaaaaaaaa1', dur: 300, by: '演示频道' }); ok(V.saved === 'yt:aaaaaaaaaa1:1', '加视频');
   const P = await c.use('save_item', { place: 'podcast', topic: '做菜', title: '外面的节目', one: '讲盐。', more, url: 'https://example.com/a.mp3', dur: 1800, chapters: [[0, '开场'], [60, '什么时候放盐']] }); ok(P.saved, '加别人的播客 ' + (P.error || ''));

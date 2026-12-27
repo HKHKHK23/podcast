@@ -456,7 +456,7 @@
     return {
       id: s1(x.id, 80), type: TYPES[x.type] ? x.type : '读', topic: s1(x.topic, 40), title: s1(x.title, 200), by: s1(x.by, 80),
       lang: s1(x.lang, 40), sub: s1(x.sub, 80), src: https(x.src), ep: s1(x.ep, 80), url: https(x.url), act: s1(x.act, 30),
-      zone: !ZONES.includes(x.zone) ? '' : x.zone === '图文' && ZONES.indexOf(x.media) > 0 ? x.media : x.zone, media: x.media === '视频' || x.media === '播客' ? x.media : '', why: s1(x.why, 200), pub: /^\d{4}(-\d\d){0,2}$/.test(x.pub) && !isNaN(Date.parse(x.pub)) ? String(x.pub) : '',
+      zone: !ZONES.includes(x.zone) ? '' : x.zone === '图文' && ZONES.indexOf(x.media) > 0 ? x.media : x.zone, media: [x.media, x.zone].find(m => m === '视频' || m === '播客') || '', why: s1(x.why, 200), pub: /^\d{4}(-\d\d){0,2}$/.test(x.pub) && !isNaN(Date.parse(x.pub)) ? String(x.pub) : '',
       dur: +x.dur > 0 ? +x.dur : 0, until: typeof x.until === 'number' ? x.until : Date.parse(x.until || '') || 0,
       text: (Array.isArray(x.text) ? x.text : [x.text]).map(t => s1(t, 300)).filter(Boolean).slice(0, 3),
       segs: App.cleanSegs(x.segs, +x.dur),
