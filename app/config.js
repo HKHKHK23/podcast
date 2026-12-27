@@ -5,6 +5,7 @@ window.CONF = {
  "tz": "Europe/London",
  "daily": true,
  "topics": [
+  { "name": "AI 基础", "color": "#f0b429", "art": "AI 基础" },
   { "name": "动画和短片", "color": "#5b3fb0", "art": "动画和短片" },
   { "name": "AI 前沿", "color": "#1d4fd8", "art": "AI 前沿" },
   { "name": "看懂世界", "color": "#0b7355", "art": "看懂世界" },
@@ -14,7 +15,6 @@ window.CONF = {
   { "name": "科技访谈", "color": "#1f6f8b", "art": "科技访谈" },
   { "name": "生物", "color": "#8a2f5f", "art": "生物" },
   { "name": "设计和好玩", "color": "#5b3fb0", "art": "设计和好玩" },
-  { "name": "AI 基础", "color": "#f0b429", "art": "AI 基础" },
   { "name": "历史与故事", "color": "#8a4b2a", "art": "" }
  ]
 };

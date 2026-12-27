@@ -17,7 +17,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.jso
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, q.url.split('?')[0].replace(/^\/podcast/, '')); if (/[\\/]$/.test(f)) f += 'index.html';
   if (/picks2\.json$/.test(f)) { r.writeHead(200, { 'content-type': T['.json'] }); return r.end(JSON.stringify(PICKS)); }
-  if (/app\/(today|feed)\.json$/.test(f)) f += '.none';
+  if (/app\/(today|feed)\.json$|app\/config\.js$/.test(f)) f += '.none'; // 主题照上面片单的次序，不用 config.js 的
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': T[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f));
 });
