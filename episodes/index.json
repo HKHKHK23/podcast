@@ -272,6 +272,24 @@
    ]
   },
   {
+   "id": "phil-01",
+   "rev": "488dfbf268",
+   "json": "episodes/phil-01.json",
+   "audio": "episodes/phil-01.mp3",
+   "mime": "audio/mpeg",
+   "size": 8387619,
+   "show": "哲学基础",
+   "n": 1,
+   "title": "哲学在问什么",
+   "date": "2026-12-27",
+   "duration": 698.9,
+   "marks": [
+    111.35,
+    291.77,
+    535.56
+   ]
+  },
+  {
    "id": "taste-01",
    "rev": "644dfb7b94",
    "json": "episodes/taste-01.json",
