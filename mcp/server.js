@@ -24,6 +24,7 @@ function config() {
 }
 const saveConfig = (c, head) => put(CONFIG, `${head}window.CONF = ${JSON.stringify(c, null, 1)};\n`);
 const today = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const later = (d, tz) => { const t = today(tz); return d > t ? d : t; }; // 清单的日期只往后走：比手机上存的早，App 会当成旧的不要
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const tryGit = (...a) => { try { return git(...a); } catch (e) { return ''; } };
 const isUpstream = () => UPSTREAM.test(tryGit('remote', 'get-url', 'origin'));
@@ -200,7 +201,7 @@ function feedback(text) {
     let j; try { j = JSON.parse(text); } catch (e) { no('这段不是从 App「更多」→「搬到另一台设备」→「复制全部内容」复制的'); }
     const d = j.today || no('这段里没有「该看」的记录');
     for (const [k, r] of Object.entries(d.fb || {})) for (const w of ['like', 'use']) if (r[w]) add(k, w, r[w], +r.t || 0);
-    for (const [id, x] of Object.entries(d.seen || {})) { const k = keyOf('feed', { ...x, id }); if (!name.has(k)) name.set(k, { title: x.title, topic: x.topic }); add(k, 'did', x.want ? 'want' : x.fin || x.read ? 'done' : x.lapsed ? 'past' : 'off', +x.at || 0); }
+    for (const [id, x] of Object.entries(d.seen || {})) { const k = keyOf('feed', { ...x, id }); if (!name.has(k)) name.set(k, { title: x.title, topic: x.topic }); if (!x.rate) add(k, 'did', x.want ? 'want' : x.fin || x.read ? 'done' : x.lapsed ? 'past' : 'off', +x.at || 0); }
   } else if (fs.existsSync(FB)) for (const line of fs.readFileSync(FB, 'utf8').split('\n')) {
     let j; try { j = JSON.parse(line); } catch (e) { continue; }
     for (const e of Array.isArray(j.e) ? j.e : []) { if (e.a === 'like' || e.a === 'use') add(e.k, e.a, e.v, e.t); else add(e.k, 'did', e.a === 'back' ? '' : e.a, e.t); }
@@ -244,13 +245,70 @@ async function preview({ lan = false, port = 8123 }) {
   return { url: `http://localhost:${n}/app/`, ...(lan && ip ? { phone_url: `http://${ip}:${n}/app/` } : {}), note: '改完内容刷新页面就能看到。在这里点的喜欢、不喜欢存在这台电脑的 .data/ 里，用 read_feedback 读。AI 关掉后这个网址就停。' + (lan ? '同一个 Wi-Fi 里的手机可以打开 phone_url。' : '') };
 }
 
+/* ---------- 两份副本都放过内容时，按每条内容合并，不按文件的行 ---------- */
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* 三方合并一个值：只有一边改过就用那边的，两边都改过用这边的 */
+const pick = (b, o, t) => same(o, b) ? t : o;
+const fields = (b = {}, o, t) => { const r = {}; for (const k of new Set([...Object.keys(t), ...Object.keys(o)])) { const v = pick(b[k], o[k], t[k]); if (v !== undefined) r[k] = v; } return r; };
+function mergeList(b, o, t, id) {
+  const map = l => new Map(l.map(x => [id(x), x])), B = map(b), O = map(o), T = map(t), both = k => B.has(k) && O.has(k) && T.has(k);
+  const seq = l => l.map(id).filter(both).join('\n'), [main, side] = seq(o) !== seq(b) ? [o, t] : [t, o]; // 这边排过次序就照这边的
+  const keep = k => O.has(k) && T.has(k) || (O.has(k) || T.has(k)) && !B.has(k); // 哪边删了就算删了
+  const out = main.map(id).filter(keep);
+  side.map(id).forEach((k, i, l) => { if (!keep(k) || out.includes(k)) return; const near = l.slice(0, i).reverse().find(p => out.includes(p)); out.splice(near === undefined ? 0 : out.indexOf(near) + 1, 0, k); });
+  return out.map(k => O.has(k) && T.has(k) ? fields(B.get(k), O.get(k), T.get(k)) : O.get(k) || T.get(k));
+}
+const union = (...l) => [...new Set(l.flat().filter(Boolean))];
+const MERGE = {
+  [FEED]: (b, o, t) => ({ ...t, date: [o.date, t.date].sort().pop(), items: mergeList(b.items, o.items, t.items, x => x.id) }),
+  [PICKS]: (b, o, t) => { const items = mergeList(b.items, o.items, t.items, x => videoId(x.url)), on = new Set(items.map(x => videoId(x.url))); return { ...t, gone: union(t.gone, o.gone), moved: { ...t.moved, ...o.moved }, old: union(t.old, o.old).filter(i => !on.has(i)), items }; },
+  [OWN]: (b, o, t) => ({ ...t, episodes: mergeList(b.episodes, o.episodes, t.episodes, x => x.id) }),
+  [EXT]: (b, o, t) => ({ ...t, ...(o.heard || t.heard ? { heard: pick(b.heard, o.heard, t.heard) } : {}), episodes: mergeList(b.episodes, o.episodes, t.episodes, x => x.id) }),
+  [ONE]: (b, o, t) => { const r = {}; for (const k of union(Object.keys(t.items), Object.keys(o.items))) { const v = pick(b.items[k], o.items[k], t.items[k]); if (v) r[k] = v; } return { ...t, items: r }; },
+  [CONFIG]: (b, o, t) => ({ ...fields(b, o, t), topics: mergeList(b.topics, o.topics, t.topics, x => x.name) })
+};
+const parseConf = s => JSON.parse(s.slice(s.indexOf('window.CONF =') + 13).trim().replace(/;$/, ''));
+function joinRemote(branch) {
+  git('fetch', 'origin', branch); const theirs = git('rev-parse', 'FETCH_HEAD');
+  let base = tryGit('merge-base', 'HEAD', theirs); if (!base) { git('fetch', '--unshallow', 'origin'); base = git('merge-base', 'HEAD', theirs); }
+  const show = (c, f) => { const s = git('show', `${c}:${f}`); return f === CONFIG ? parseConf(s) : JSON.parse(s); };
+  const has = (c, f) => !!tryGit('rev-parse', '--verify', '--quiet', `${c}:${f}`), ours = git('rev-parse', 'HEAD');
+  try {
+    const out = Object.entries(MERGE).filter(([f]) => [base, ours, theirs].every(c => has(c, f))).map(([f, m]) => [f, m(show(base, f), show(ours, f), show(theirs, f))]);
+    try { git('merge', '--no-commit', '--no-ff', theirs); } catch (e) { if (!tryGit('rev-parse', '--verify', '--quiet', 'MERGE_HEAD')) throw e; }
+    for (const [f, v] of out) if (f === CONFIG) saveConfig(v, config0(ours)); else write(f, v);
+    /* 同一主题里两边排到同一个号的，重新从 1 排 */
+    const own = read(OWN), ext = read(EXT), eps = [...own.episodes, ...ext.episodes];
+    for (const s of new Set(eps.map(e => e.show))) { const g = eps.filter(e => e.show === s), no1 = g.map(e => e.n || e.ord); if (new Set(no1).size < g.length) g.map((e, i) => [e, no1[i] || 1e6]).sort((x, y) => x[1] - y[1]).forEach(([e], i) => { e[e.ext ? 'ord' : 'n'] = i + 1; }); }
+    write(OWN, own); write(EXT, ext);
+    const used = new Set(eps.flatMap(pathsOf));
+    for (const f of git('-c', 'core.quotepath=off', 'diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean)) {
+      if (MERGE[f]) continue;
+      if (!/^(episodes\/|index\.html$|app\/index\.html$|manifest\.webmanifest$)/.test(f)) no('两边都改了程序文件 ' + f + '，要由会写代码的人来合并');
+      if (f.startsWith('episodes/') && !used.has(f)) git('rm', '-q', '-f', '--', f); else git('checkout', has(ours, f) ? ours : theirs, '--', f);
+    }
+    for (const f of used) if (!fs.existsSync(at(f))) git('checkout', has(ours, f) ? ours : theirs, '--', f);
+    const p = problems(); if (p.length) no('合起来以后有问题：\n' + p.join('\n'));
+    git('add', '-A', '--', ...Object.keys(MERGE), 'episodes'); git('commit', '-q', '-m', '接上另一份副本放的内容');
+  } catch (e) { tryGit('merge', '--abort'); throw e; }
+}
+const config0 = c => { const s = git('show', `${c}:${CONFIG}`); return s.slice(0, s.indexOf('window.CONF =')); };
+/* 本机没有改动时，先更新到 GitHub 上最新的；没联网、有改动就照旧用本机的 */
+function refresh() {
+  if (!tryGit('remote', 'get-url', 'origin') || tryGit('status', '--porcelain')) return false;
+  const b = tryGit('rev-parse', '--abbrev-ref', 'HEAD'), was = tryGit('rev-parse', 'HEAD');
+  try { execFileSync('git', ['pull', '-q', '--ff-only', 'origin', b], { cwd: ROOT, stdio: 'ignore', timeout: 20000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }); } catch (e) { return false; }
+  return tryGit('rev-parse', 'HEAD') !== was;
+}
+
 /* ---------- 工具 ---------- */
 const S = { type: 'string' }, N = { type: 'number' }, I = { type: 'integer', minimum: 1 }, PLACE = { type: 'string', enum: Object.keys(PLACES), description: 'feed＝「该看」（第一页，排好次序的总清单），video＝「视频」页，podcast＝「播客」页' };
 const tool = (name, title, description, properties, required, hints, run) => ({ name, title, description, inputSchema: { type: 'object', properties, required, additionalProperties: false }, annotations: { title, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false, ...hints }, run });
 const TOOLS = [
-  tool('get_app', '看现状', '先调用这个。返回 App 的名字、时区、全部主题（次序、颜色、线条画、各有几条）、可选的线条画，和现在查出的问题。', {}, [], { readOnlyHint: true }, () => {
+  tool('get_app', '看现状', '先调用这个。返回 App 的名字、时区、全部主题（次序、颜色、线条画、各有几条）、可选的线条画，和现在查出的问题。本机没有改动时，会先更新到 GitHub 上最新的内容。', {}, [], { idempotentHint: true, openWorldHint: true }, () => {
+    const updated = refresh();
     const { conf } = config(), a = all(), n = (l, t, k = 'topic') => l.filter(x => x[k] === t).length;
-    return { name: conf.name, tz: conf.tz, daily: !!conf.daily, original_repo: isUpstream(), topics: conf.topics.map(t => ({ ...t, feed: n(a.feed.items, t.name), video: n(a.picks.items, t.name), podcast: n(a.eps, t.name, 'show') })),
+    return { ...(updated ? { updated: '刚更新到 GitHub 上最新的内容' } : {}), name: conf.name, tz: conf.tz, daily: !!conf.daily, original_repo: isUpstream(), topics: conf.topics.map(t => ({ ...t, feed: n(a.feed.items, t.name), video: n(a.picks.items, t.name), podcast: n(a.eps, t.name, 'show') })),
       totals: { feed: a.feed.items.length, video: a.picks.items.length, podcast: a.eps.length }, drawings: drawings().map(d => ({ art: d, looks: LOOKS[d] || '' })), problems: problems() };
   }),
   tool('save_item', '放一条内容进来', `把一篇文章、一个视频或一集播客放进 App；也用来改已有的。写了已有的 id 就只改给出的字段；没写 id 就新加。新加要有 title、topic、one、more。只写你打开原文、原片核对过的内容，数字照原文，不编造。
@@ -287,7 +345,7 @@ const TOOLS = [
       if (a.media !== undefined) x.media = a.media; else if (!old || a.url !== undefined || a.ep !== undefined) x.media = x.ep ? '播客' : x.url && plays(videoId(x.url)) ? '视频' : ''; if (!x.media) delete x.media;
       if (!old) Object.assign(x, { id: a.id || slug(x.url || x.ep || 'note', x.url || x.ep || x.title), zone: '图文', add: today(conf.tz) });
       if (!old && l.some(y => y.id === x.id || (x.url && y.url === x.url))) no('「该看」里已经有这一条：' + x.title);
-      d.date = today(conf.tz);
+      d.date = later(d.date, conf.tz);
     }
     setPos(l, x, a.position); write(a.place === 'feed' ? FEED : PICKS, d);
     return { saved: idIn(a.place, x), place: a.place, title: x.title, topic: x.topic, position: l.indexOf(x) + 1 };
@@ -315,14 +373,14 @@ const TOOLS = [
     const say = e => String(e.stderr || e.message).trim().slice(0, 600), branch = git('rev-parse', '--abbrev-ref', 'HEAD'), denied = /denied|403|not found|could not read|authentication/i;
     try { git('push', '--dry-run', 'origin', 'HEAD:refs/heads/' + branch); } catch (e) { if (denied.test(say(e))) no('没有权限推到 ' + url + '，什么都没提交。' + (UPSTREAM.test(url) ? '这是原作者的仓库：请先在 GitHub 上点 Fork，把自己名下的那一份克隆下来，再把 AI 接到那一份。' : '请本人先在这台电脑上登录 GitHub。') + '\n' + say(e)); }
     if (change.length) { git('add', '-A', '--', ...FILES); git('commit', '-q', '-m', a.message.slice(0, 200), '--', ...FILES); }
-    const push = () => git('push', 'origin', 'HEAD:refs/heads/' + branch);
-    try { push(); } catch (e) { // 别处先推过新内容：接上它再推一次，两边改到同一处就停下
-      if (!/rejected|fetch first|non-fast-forward/.test(say(e))) no('已经提交在本机，但没推上去：' + say(e));
-      try { git('pull', '--rebase', '--autostash', 'origin', branch); } catch (f) { tryGit('rebase', '--abort'); no('已经提交在本机，但没推上去：GitHub 上有别的新改动，和这次改到了同一处，要先合并。' + say(f)); }
-      const q = problems(); if (q.length) no('和 GitHub 上的新改动接起来后有问题，没推上去：\n' + q.join('\n'));
-      try { push(); } catch (f) { no('已经提交在本机，但没推上去：' + say(f)); }
+    let joined = false;
+    for (let n = 0; ; n++) { // 别处先推过：把两边放的内容合起来再推
+      try { git('push', 'origin', 'HEAD:refs/heads/' + branch); break; } catch (e) {
+        if (n > 2 || !/rejected|fetch first|non-fast-forward/.test(say(e))) no('已经提交在本机，但没推上去：' + say(e));
+        try { joinRemote(branch); joined = true; } catch (f) { no('已经提交在本机，但没推上去，和 GitHub 上的新改动合不起来：' + say(f)); }
+      }
     }
-    return { published: true, files: change.length, commit: git('rev-parse', '--short', 'HEAD'), ...(m ? { page: `https://${m[1].toLowerCase()}.github.io/${m[2].toLowerCase() === m[1].toLowerCase() + '.github.io' ? '' : m[2] + '/'}`, first_time: `第一次发布前，本人要在 https://github.com/${m[1]}/${m[2]}/settings/pages 的 Branch 里选 ${branch} 和 /(root)，点 Save。` } : {}) };
+    return { published: true, ...(joined ? { note: '另一份副本先发布过，两边放的内容已经合在一起' } : {}), files: change.length, commit: git('rev-parse', '--short', 'HEAD'), ...(m ? { page: `https://${m[1].toLowerCase()}.github.io/${m[2].toLowerCase() === m[1].toLowerCase() + '.github.io' ? '' : m[2] + '/'}`, first_time: `第一次发布前，本人要在 https://github.com/${m[1]}/${m[2]}/settings/pages 的 Branch 里选 ${branch} 和 /(root)，点 Save。` } : {}) };
   }),
   tool('read_feedback', '读喜欢不喜欢', '读本人点的喜欢、不喜欢、有用、没用，和每条看没看完，用来决定下次多放什么、少放什么。不写 text：读在 preview 页面里点的。写 text：读本人从手机上 App「更多」→「搬到另一台设备」→「复制全部内容」复制来的那段。', { text: S }, [], { readOnlyHint: true }, a => feedback(a.text)),
   tool('check', '查错', '查主题、网址、缺的文件和重复的内容。links 写 true 时，再逐个打开网址看还在不在。', { links: { type: 'boolean' } }, [], { readOnlyHint: true, openWorldHint: true }, async a => {
@@ -377,11 +435,11 @@ const TOOLS = [
     for (const t of a.topics) topics = topicInto(topics, t).topics;
     const T = TOOLS.find(t => t.name === 'set_app');
     T.run({ name: a.name, tz: zone, daily: false }); saveConfig({ ...config().conf, topics }, head);
-    write(FEED, { v: old.feed.v, date: today(zone), items: [] });
+    write(FEED, { v: old.feed.v, date: later(old.feed.date, zone), items: [] });
     write(PICKS, { v: old.picks.v, gone: [], moved: {}, old: [...new Set([...(old.picks.old || []), ...old.picks.items.map(x => videoId(x.url))])], items: [] });
     write(OWN, { v: old.own.v, episodes: [] }); write(EXT, { v: old.ext.v, episodes: [] }); write(ONE, { v: 1, items: {} });
     for (const f of ['episodes', 'app/subs', 'scripts']) if (fs.existsSync(at(f))) for (const n of fs.readdirSync(at(f))) if (!/^(index|shows)\.json$/.test(n)) fs.rmSync(at(f, n), { recursive: true });
-    fs.rmSync(FB, { force: true });
+    for (const f of [FB, at('app/picks.json'), at('app/today.json')]) fs.rmSync(f, { force: true });
     return { name: config().conf.name, tz: zone, daily: false, topics: topics.map(t => t.name), removed: { feed: old.feed.items.length, video: old.picks.items.length, podcast: old.eps.length }, next: '用 save_item 加内容，再用 preview 打开看。' };
   })
 ];

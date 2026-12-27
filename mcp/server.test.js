@@ -62,6 +62,7 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   /* 反馈 */
   let f = {}; for (let n = 0; n < 8 && !f.items?.length; n++) { f = await c.use('read_feedback', {}); if (!f.items.length) { await p.reload(); await p.waitForTimeout(5000); } }
   ok(f.items?.some(x => x.title === '乙' && x.like === '喜欢' && x.topic === '阳台种菜'), 'AI 读到「喜欢」：' + JSON.stringify(f.items));
+  { const r = await c.use('read_feedback', { text: await p.evaluate(() => JSON.stringify({ app: 1, today: App.today.dump() })) }), x = r.items.find(i => i.like); ok(x && !x.did, '点了喜欢的不会说成没看就收走：' + JSON.stringify(x)); }
   ok((await c.use('read_feedback', { text: await p.evaluate(() => JSON.stringify({ app: 1, today: App.today.dump() })) })).topics['阳台种菜'].喜欢 === 1, '从手机复制来的那段也能读'); ok(/复制全部内容/.test((await c.use('read_feedback', { text: '{' })).error), '贴错了会说');
 
   /* 停在最上面时放进来一条新的：重开就在眼前，不用往上翻 */
@@ -76,6 +77,21 @@ const more = ['讲了什么。', '能用在哪。', '可信吗。'];
   /* 别处先推过新内容：接上再推，两边都在 */
   git(out, 'config', 'user.name', 'x'); git(out, 'config', 'user.email', 'x@example.com'); fs.writeFileSync(out + '/别处加的.txt', '1'); git(out, 'add', '-A'); git(out, 'commit', '-qm', '别处'); git(out, 'push', '-q', 'origin', 'HEAD');
   await c.use('save_item', { ...base, title: '丙', url: 'https://example.com/c' }); const pub2 = await c.use('publish', { confirm: true, message: '再放一条' }); ok(pub2.published && git(HUB, 'log', '-2', '--format=%s', branch) === '再放一条\n别处', '别处先推过时接上再推 ' + (pub2.error || ''));
+
+  /* 两份副本都放内容：后发的那份也发得出去，两边的都在 */
+  const DB = T + '/b'; execFileSync('git', ['clone', '-q', '--depth', '1', 'file://' + HUB, DB]); git(DB, 'config', 'user.name', 'b'); git(DB, 'config', 'user.email', 'b@example.com');
+  const d = client(DB), t1 = { place: 'feed', topic: '做菜', one: '一句。', more }, feed = async () => { fs.rmSync(out, { recursive: true, force: true }); execFileSync('git', ['clone', '-q', HUB, out]); return JSON.parse(fs.readFileSync(out + '/app/feed.json')).items.map(x => x.title); };
+  await c.use('save_item', { ...t1, title: 'A1', url: 'https://example.com/a1' }); await c.use('save_item', { place: 'podcast', topic: '做菜', title: 'A播', one: '一', more, url: 'https://example.com/ap.mp3', dur: 60 }); await c.use('save_topic', { name: '读书' }); ok((await c.use('publish', { confirm: true, message: 'A 发' })).published, 'A 先发');
+  await d.use('save_item', { ...t1, title: 'B1', url: 'https://example.com/b1' }); await d.use('save_item', { place: 'podcast', topic: '做菜', title: 'B播', one: '一', more, url: 'https://example.com/bp.mp3', dur: 60 }); await d.use('save_topic', { name: '跑步' });
+  const cId = (await d.use('list_items', { place: 'feed' })).items.find(x => x.title === '丙').id; await d.use('remove_item', { place: 'feed', id: cId }); const r1 = await d.use('publish', { confirm: true, message: 'B 发' }), l1 = await feed();
+  ok(r1.published && l1.includes('A1') && l1.includes('B1') && !l1.includes('丙'), 'B 后发也成，两边放的都在，B 删的没回来：' + (r1.error || l1)); const g1 = await d.use('get_app', {});
+  ok(!g1.problems.length && ['读书', '跑步'].every(n => g1.topics.some(t => t.name === n)) && new Set(JSON.parse(fs.readFileSync(out + '/episodes/shows.json')).episodes.map(e => e.ord)).size === 2, '主题和播客也合上了，集数不重号 ' + g1.problems);
+  await d.use('save_item', { ...t1, title: 'B2', url: 'https://example.com/b2' }); ok((await d.use('publish', { confirm: true, message: 'B 再发' })).published, 'B 接着还能发');
+  const g2 = await c.use('get_app', {}); ok(g2.updated && (await c.use('list_items', { place: 'feed' })).items.some(x => x.title === 'B2'), 'A 没有改动时，看现状会先更新到最新');
+  const idOf = async (w, n) => (await w.use('list_items', { place: 'feed' })).items.find(x => x.title === n).id, a1 = await idOf(c, 'A1'); await c.use('save_item', { place: 'feed', id: a1, one: 'A 改的一句。' }); await c.use('publish', { confirm: true, message: 'A 改字' }); await d.use('save_item', { place: 'feed', id: a1, by: 'B 写的作者' }); await d.use('save_item', { place: 'feed', id: await idOf(d, 'B1'), position: 1 });
+  const r2 = await d.use('publish', { confirm: true, message: 'B 改作者' }), l2 = await feed(), x2 = JSON.parse(fs.readFileSync(out + '/app/feed.json')).items.find(x => x.id === a1); ok(r2.published && x2.one === 'A 改的一句。' && x2.by === 'B 写的作者' && l2[0] === 'B1', '同一条两边改了不同的字段都留下，B 排的次序也在 ' + (r2.error || l2)); d.end();
+  /* 清单的日期比当地今天晚（跨时区的晚上）：放进去的照样看得到 */
+  { const F = ME + '/app/feed.json', j = JSON.parse(fs.readFileSync(F)); j.date = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10); fs.writeFileSync(F, JSON.stringify(j)); await go('t'); await c.use('save_item', { ...base, title: '晚上放的', url: 'https://example.com/late' }); await go('t'); ok((await titles()).some(t => /晚上放的/.test(t)), '清单日期比当地今天晚，新放的也看得到'); }
 
   /* 本机网址不外泄 */
   const get = async u => (await fetch(new URL(u, url))).status; ok(await get('/.data/feedback.jsonl') === 404 && await get('/.git/config') === 404 && await get('/..%2f..%2fetc/passwd') === 404, '本机网址打不开隐藏文件和仓库外的文件');

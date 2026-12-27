@@ -25,6 +25,8 @@ AI 打开看过，写上一句话、讲了什么、能用在哪、可信吗；�
    git clone --depth 1 https://github.com/你的用户名/podcast my-feed
    ```
 
+   要下载约 110 MB，大头是原作者的播客声音；清空以后就没有了。
+
 3. 把它接到你的 AI。Claude Code 在 my-feed 的上一层文件夹里运行：
 
    ```
@@ -119,13 +121,14 @@ B: 另一个人的话。
 ## 数据存在哪
 
 - 播放进度和答题结果只存在这台手机上，换手机不会跟过去。重新配音后会按比例接上原来的位置。
-- 没听完的节目自动存到手机，断网能听，最多 30 期；听完的不再占空间。
+- 自己做的节目没听完时自动存到手机，断网能听，最多 30 期；听完的不再占空间。别人的节目要联网听。
 
 ## 测试
 
 ```
 NODE_PATH=$(npm root -g) node mcp/server.test.js   # AI 接口：复制一份、换内容、发布到临时仓库
-NODE_PATH=$(npm root -g) node app/test.js          # App；同一文件夹里其余 *.test.js 同样跑
+NODE_PATH=$(npm root -g) node app/test.js          # App；其余 *.test.js 同样跑
+# test.js 和 swap.test.js 要在前面加 OLD=旧版文件夹，写法见文件开头
 ```
 
 节目内容只做信息整理，不构成投资或医疗建议。
