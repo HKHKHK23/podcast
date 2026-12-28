@@ -19,6 +19,7 @@ const srv = http.createServer(async (q, r) => {
 const idx = root => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, 'episodes/index.json'))).episodes.map(e => [e.id, e]));
 (async () => {
   await new Promise(z => srv.listen(0, z)); const U = `http://127.0.0.1:${srv.address().port}/podcast/app/`, O = idx(OLD), N = idx(NEW), id = 'ai-01-next-token', o = O[id], n = N[id];
+  const cred = /^IndexTTS/.test(JSON.parse(fs.readFileSync(path.join(NEW, 'episodes', id + '.json'))).voices.A) ? 1 : 0; // 只有 IndexTTS 的配音要写出处
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   /* 先用旧声音听一段，并等旧音频存进手机 */
   const open = async (at = 120) => {
@@ -47,7 +48,7 @@ const idx = root => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root
     { const { p, c } = await open(); await reader(p, 'text'); await p.waitForSelector('.line'); ok(!await p.locator('.cred').count(), '换之前：旧文稿，没有新配音说明');
       eps = NEW; await seenAgain(p); ok(await isNew(p), '正开着文稿听：声音换新'); await p.waitForTimeout(800);
       const first = JSON.parse(fs.readFileSync(path.join(NEW, 'episodes', id + '.json'))).transcript;
-      ok(await p.locator('.cred').count() === 1 && await p.locator('.line').count() === first.length && await p.locator('.line').nth(3).evaluate(e => { const c = e.cloneNode(true); c.querySelectorAll('sup').forEach(x => x.remove()); return c.textContent; }) === first[3].text.replace(/\[\d+\]/g, ''), '文稿跟着换成新的一版，有配音说明');
+      ok(await p.locator('.cred').count() === cred && await p.locator('.line').count() === first.length && await p.locator('.line').nth(3).evaluate(e => { const c = e.cloneNode(true); c.querySelectorAll('sup').forEach(x => x.remove()); return c.textContent; }) === first[3].text.replace(/\[\d+\]/g, ''), '文稿跟着换成新的一版，配音说明和声音对得上');
       await p.locator('.line').nth(6).evaluate(e => e.scrollIntoView({ block: 'center' })); await p.locator('.line').nth(6).locator('.sn').first().tap(); await p.waitForTimeout(500); const a = await au(p);
       ok(near(a.t, first[6].t, 2) && a.src.includes(n.rev), `点第 7 句从新稿的位置听（${a.t.toFixed(1)}，应为 ${first[6].t}）`); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close(); }
     { const { p, c } = await open(); await reader(p, 'quiz'); await p.waitForSelector('.q[data-i="1"] .o'); await p.locator('.q[data-i="1"] .o').first().tap(); eps = NEW; await seenAgain(p); ok(await isNew(p), '正做题：声音换新'); await p.waitForTimeout(800);
@@ -61,7 +62,7 @@ const idx = root => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root
       ok(a.on && a.src.includes(o.rev) && near(a.t, 123, 5), `新声音${w}：旧声音照常放，不断（${a.t.toFixed(1)} 秒）`); ok(!await p.locator('.cred').count(), '文稿也还是和声音配套的旧稿');
       ok(await p.evaluate(async rev => (await (await caches.open('app-audio')).keys()).some(k => /ai-01.*mp3/.test(k.url) && k.url.includes(rev)), o.rev), '旧存档还留着');
       await p.evaluate(() => document.getElementById('au').pause()); await p.waitForTimeout(400); await p.evaluate(() => App.ep.toggle()); await p.waitForTimeout(500); a = await au(p); ok(a.on && a.src.includes(o.rev), '暂停再播也照常');
-      stall = ''; await seenAgain(p); ok(await isNew(p), '网好了：换成新声音'); await p.waitForTimeout(1200); a = await au(p); ok(a.on && near(a.t, 124 * n.duration / o.duration, 8) && await p.locator('.cred').count() === 1, `位置接得上，文稿也换了（${a.t.toFixed(1)} 秒）`);
+      stall = ''; await seenAgain(p); ok(await isNew(p), '网好了：换成新声音'); await p.waitForTimeout(1200); a = await au(p); ok(a.on && near(a.t, 124 * n.duration / o.duration, 8) && await p.locator('.cred').count() === cred, `位置接得上，文稿也换了（${a.t.toFixed(1)} 秒）`);
       ok(!await p.evaluate(async rev => (await (await caches.open('app-audio')).keys()).some(k => k.url.includes(rev)), o.rev), '旧存档清掉了'); ok(!p.errs.length, '0 报错 ' + p.errs); await c.close();
     }
     { const { p, c } = await open(); await reader(p, 'text'); await p.waitForSelector('.line'); await p.evaluate(() => { const a = document.getElementById('au'); a.currentTime = a.duration - .5; }); await p.waitForFunction(() => document.getElementById('au').ended); await p.waitForTimeout(300);

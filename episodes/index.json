@@ -255,20 +255,20 @@
   },
   {
    "id": "book-01-franklin-01",
-   "rev": "d8bf2e14fa",
+   "rev": "499ec4c484",
    "json": "episodes/book-01-franklin-01.json",
    "audio": "episodes/book-01-franklin-01.mp3",
    "mime": "audio/mpeg",
-   "size": 8650159,
+   "size": 8277444,
    "show": "推荐书",
    "n": 1,
    "title": "十几岁的学徒，怎么自己练会写文章",
    "date": "2026-12-27",
-   "duration": 720.29,
+   "duration": 689.24,
    "marks": [
-    218.75,
-    383.06,
-    573.5
+    207.26,
+    368.15,
+    547.51
    ]
   },
   {
