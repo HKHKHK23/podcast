@@ -3,254 +3,254 @@
  "episodes": [
   {
    "id": "ai-01-next-token",
-   "rev": "749564c146",
+   "rev": "5819fda9ff",
    "json": "episodes/ai-01-next-token.json",
    "audio": "episodes/ai-01-next-token.mp3",
    "mime": "audio/mpeg",
-   "size": 7207718,
+   "size": 7081550,
    "show": "AI 基础",
    "n": 1,
    "title": "你按下回车之后，AI 在做什么",
    "date": "2026-12-22",
-   "duration": 600.57,
+   "duration": 589.57,
    "marks": [
-    190.15,
-    280.08,
-    398.17
+    189.03,
+    275.76,
+    390.22
    ]
   },
   {
    "id": "ai-02-ai-map",
-   "rev": "f5027f3672",
+   "rev": "d0ce7effad",
    "json": "episodes/ai-02-ai-map.json",
    "audio": "episodes/ai-02-ai-map.mp3",
    "mime": "audio/mpeg",
-   "size": 8355048,
+   "size": 8323234,
    "show": "AI 基础",
    "n": 2,
    "title": "一张地图：AI、机器学习、深度学习、大模型谁包着谁",
    "date": "2026-12-22",
-   "duration": 696.17,
+   "duration": 693.03,
    "marks": [
-    128.98,
-    327.11,
-    543.01
+    135.29,
+    331.9,
+    544.86
    ]
   },
   {
    "id": "ai-03-neural-net",
-   "rev": "47c3c10aa8",
+   "rev": "e146279beb",
    "json": "episodes/ai-03-neural-net.json",
    "audio": "episodes/ai-03-neural-net.mp3",
    "mime": "audio/mpeg",
-   "size": 6669172,
+   "size": 6790017,
    "show": "AI 基础",
    "n": 3,
    "title": "神经网络到底学会了什么",
    "date": "2026-12-22",
-   "duration": 555.69,
+   "duration": 565.28,
    "marks": [
-    227.91,
-    358.62,
-    432.67
+    239.24,
+    368.9,
+    445.02
    ]
   },
   {
    "id": "ai-04-attention",
-   "rev": "c5eb902253",
+   "rev": "74a0c98502",
    "json": "episodes/ai-04-attention.json",
    "audio": "episodes/ai-04-attention.mp3",
    "mime": "audio/mpeg",
-   "size": 5569536,
+   "size": 5357790,
    "show": "AI 基础",
    "n": 4,
    "title": "注意力：它怎么知道“它”说的是谁",
    "date": "2026-12-22",
-   "duration": 464.05,
+   "duration": 445.92,
    "marks": [
-    153.03,
-    221.98,
-    383.66
+    148.79,
+    218.0,
+    375.37
    ]
   },
   {
    "id": "ai-05-where-knowledge",
-   "rev": "54e404f634",
+   "rev": "243dde5823",
    "json": "episodes/ai-05-where-knowledge.json",
    "audio": "episodes/ai-05-where-knowledge.mp3",
    "mime": "audio/mpeg",
-   "size": 5467978,
+   "size": 5369395,
    "show": "AI 基础",
    "n": 5,
    "title": "它的知识从哪来，为什么不知道昨天的事",
    "date": "2026-12-22",
-   "duration": 455.6,
+   "duration": 446.89,
    "marks": [
-    92.24,
-    218.81,
-    381.7
+    98.2,
+    224.34,
+    381.16
    ]
   },
   {
    "id": "ai-06-hallucination",
-   "rev": "e3bc153797",
+   "rev": "ca61bc8423",
    "json": "episodes/ai-06-hallucination.json",
    "audio": "episodes/ai-06-hallucination.mp3",
    "mime": "audio/mpeg",
-   "size": 5698671,
+   "size": 5559336,
    "show": "AI 基础",
    "n": 6,
    "title": "它为什么会一本正经地编",
    "date": "2026-12-22",
-   "duration": 474.82,
+   "duration": 462.73,
    "marks": [
-    99.16,
-    281.3,
-    402.34
+    99.3,
+    277.15,
+    398.94
    ]
   },
   {
    "id": "ai-07-thinking",
-   "rev": "c9424d2347",
+   "rev": "ebadb674c1",
    "json": "episodes/ai-07-thinking.json",
    "audio": "episodes/ai-07-thinking.mp3",
    "mime": "audio/mpeg",
-   "size": 6008065,
+   "size": 6023271,
    "show": "AI 基础",
    "n": 7,
    "title": "会先想一想的 AI，贵在哪",
    "date": "2026-12-22",
-   "duration": 500.6,
+   "duration": 501.38,
    "marks": [
-    75.52,
-    172.67,
-    336.42
+    79.8,
+    179.16,
+    341.61
    ]
   },
   {
    "id": "ai-08-agents",
-   "rev": "6e22997f92",
+   "rev": "3836edd2c0",
    "json": "episodes/ai-08-agents.json",
    "audio": "episodes/ai-08-agents.mp3",
    "mime": "audio/mpeg",
-   "size": 5834722,
+   "size": 5962150,
    "show": "AI 基础",
    "n": 8,
    "title": "只会写字的 AI，怎么长出手来",
    "date": "2026-12-22",
-   "duration": 486.15,
+   "duration": 496.3,
    "marks": [
-    145.72,
-    237.47,
-    424.52
+    155.71,
+    247.24,
+    434.95
    ]
   },
   {
    "id": "ai-09-done",
-   "rev": "d57f624bfe",
+   "rev": "404a51058a",
    "json": "episodes/ai-09-done.json",
    "audio": "episodes/ai-09-done.mp3",
    "mime": "audio/mpeg",
-   "size": 6171391,
+   "size": 5675956,
    "show": "AI 基础",
    "n": 9,
    "title": "它说做完了，为什么其实没做完",
    "date": "2026-12-22",
-   "duration": 514.21,
+   "duration": 472.43,
    "marks": [
-    110.71,
-    434.58,
-    434.58
+    100.6,
+    397.7,
+    397.7
    ]
   },
   {
    "id": "ai-10-risk",
-   "rev": "f27286fdda",
+   "rev": "91347ddf57",
    "json": "episodes/ai-10-risk.json",
    "audio": "episodes/ai-10-risk.mp3",
    "mime": "audio/mpeg",
-   "size": 6209005,
+   "size": 5942088,
    "show": "AI 基础",
    "n": 10,
    "title": "把邮箱网盘接给 AI，风险在哪",
    "date": "2026-12-22",
-   "duration": 517.35,
+   "duration": 494.61,
    "marks": [
-    125.24,
-    330.59,
-    461.03
+    117.74,
+    316.44,
+    440.39
    ]
   },
   {
    "id": "ai-11-which-model",
-   "rev": "14bf01b476",
+   "rev": "c460ac0bf0",
    "json": "episodes/ai-11-which-model.json",
    "audio": "episodes/ai-11-which-model.mp3",
    "mime": "audio/mpeg",
-   "size": 6810561,
+   "size": 6490669,
    "show": "AI 基础",
    "n": 11,
    "title": "全世界第一的 AI，这个第一能信几成",
    "date": "2026-12-23",
-   "duration": 567.46,
+   "duration": 540.32,
    "marks": [
-    140.15,
-    338.4,
-    509.12
+    131.53,
+    323.9,
+    484.37
    ]
   },
   {
    "id": "ai-12-images-video-voice",
-   "rev": "8c65bc8d93",
+   "rev": "bf41c12a85",
    "json": "episodes/ai-12-images-video-voice.json",
    "audio": "episodes/ai-12-images-video-voice.mp3",
    "mime": "audio/mpeg",
-   "size": 6838457,
+   "size": 6596618,
    "show": "AI 基础",
    "n": 12,
    "title": "从一片雪花点里，怎么长出一张脸",
    "date": "2026-12-23",
-   "duration": 569.78,
+   "duration": 549.17,
    "marks": [
-    137.38,
-    309.12,
-    515.54
+    134.31,
+    302.58,
+    497.35
    ]
   },
   {
    "id": "ai-13-ai-in-biology",
-   "rev": "5865c797f3",
+   "rev": "40018549cb",
    "json": "episodes/ai-13-ai-in-biology.json",
    "audio": "episodes/ai-13-ai-in-biology.mp3",
    "mime": "audio/mpeg",
-   "size": 7045353,
+   "size": 7022316,
    "show": "AI 基础",
    "n": 13,
    "title": "AI 进了生物学，哪些能信，哪些还不能",
    "date": "2026-12-23",
-   "duration": 587.03,
+   "duration": 584.64,
    "marks": [
-    240.18,
-    372.51,
-    502.59
+    234.93,
+    371.53,
+    502.55
    ]
   },
   {
    "id": "ai-14-tell-it-back",
-   "rev": "9a45fd7e36",
+   "rev": "47c08f7e8b",
    "json": "episodes/ai-14-tell-it-back.json",
    "audio": "episodes/ai-14-tell-it-back.mp3",
    "mime": "audio/mpeg",
-   "size": 6132513,
+   "size": 5590371,
    "show": "AI 基础",
    "n": 14,
    "title": "不看稿，把 AI 从头讲一遍",
    "date": "2026-12-23",
-   "duration": 510.96,
+   "duration": 465.31,
    "marks": [
-    141.42,
-    401.27,
-    475.62
+    128.41,
+    368.93,
+    435.1
    ]
   },
   {
@@ -273,20 +273,20 @@
   },
   {
    "id": "phil-01",
-   "rev": "488dfbf268",
+   "rev": "2ff4051dec",
    "json": "episodes/phil-01.json",
    "audio": "episodes/phil-01.mp3",
    "mime": "audio/mpeg",
-   "size": 8387619,
+   "size": 8506877,
    "show": "哲学基础",
    "n": 1,
    "title": "哲学在问什么",
    "date": "2026-12-27",
-   "duration": 698.9,
+   "duration": 708.35,
    "marks": [
-    111.35,
-    291.77,
-    535.56
+    113.48,
+    302.75,
+    549.6
    ]
   },
   {
