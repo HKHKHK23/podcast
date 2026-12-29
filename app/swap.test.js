@@ -19,7 +19,7 @@ const srv = http.createServer(async (q, r) => {
 const idx = root => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, 'episodes/index.json'))).episodes.map(e => [e.id, e]));
 (async () => {
   await new Promise(z => srv.listen(0, z)); const U = `http://127.0.0.1:${srv.address().port}/podcast/app/`, O = idx(OLD), N = idx(NEW), id = 'ai-01-next-token', o = O[id], n = N[id];
-  const cred = /^IndexTTS/.test(JSON.parse(fs.readFileSync(path.join(NEW, 'episodes', id + '.json'))).voices.A) ? 1 : 0; // 只有 IndexTTS 的配音要写出处
+  const cred = /^(IndexTTS|豆包)/.test(JSON.parse(fs.readFileSync(path.join(NEW, 'episodes', id + '.json'))).voices.A) ? 1 : 0; // AI 配音要写明
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   /* 先用旧声音听一段，并等旧音频存进手机 */
   const open = async (at = 120) => {
