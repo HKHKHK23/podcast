@@ -338,7 +338,7 @@ const TOOLS = [
     place: PLACE, id: { ...S, description: '改已有的那条时写' }, title: S, topic: { ...S, description: '要是已有的主题' }, one: { ...S, description: '一句话说清它讲什么，80 字以内' },
     more: { type: 'array', items: S, minItems: 3, maxItems: 3, description: '三句：讲了什么、能用在哪、可信吗' }, url: S, ep: S, by: { ...S, description: '作者或来源' }, lang: { ...S, description: '如 中文、英文' }, media: { type: 'string', enum: ['视频', '播客', ''], description: '只用于 feed；YouTube、TED、mp4 和 ep 会自动认' },
     pub: { ...S, description: '原文发布日期，如 2027-01-05' }, dur: { ...N, description: '总长，秒' }, segs: { type: 'array', maxItems: 4, items: { type: 'array', minItems: 2, maxItems: 3 }, description: '只看这几段：[[开始秒, 结束秒, "讲什么"], …]' }, zh: { type: 'array', maxItems: 12, items: S, description: '要点，每条 400 字以内；用自己的话概括，不要整篇搬原文' },
-    odd: { ...S, description: '为什么这是平时碰不到的内容；写了会标「没见过的」' }, position: { ...I, description: '排第几，从 1 数；feed 只在同一页的几条里数。新加时不写：feed 和 video 放到第 1，原来的往后挪；podcast 放到这个主题的最后' },
+    odd: { ...S, description: '为什么这是平时碰不到的内容；写了会标「没见过的」' }, position: { ...I, description: '排第几，从 1 数；feed 只在同一页的几条里数，播客在自己的主题里照这个先后排。新加时不写：feed 和 video 放到第 1，原来的往后挪；podcast 放到这个主题的最后' },
     script: { ...S, description: '自己做的播客文稿。每行一句：# 标题 / > 一句话简介 / ## 章节名 / A: 说的话 / ## 来源 / - [1] 标题 | 日期 | https://网址 | 类型' }, audio_file: { ...S, description: '本机 mp3 的完整路径' }, line_times: { type: 'array', items: N, description: '每句开始的秒数，和文稿句数一样多' }, chapters: { type: 'array', items: { type: 'array', minItems: 2, maxItems: 2 }, description: '别人节目的章节：[[秒, "标题"], …]' }
   }, ['place'], { idempotentHint: true }, a => {
     const { conf } = config();
@@ -480,7 +480,7 @@ const idIn = (place, x) => place === 'video' ? videoId(x.url) : x.id;
 const listOf = place => { const a = all(); return place === 'feed' ? a.feed.items : place === 'video' ? a.picks.items : config().conf.topics.flatMap(t => a.eps.filter(e => e.show === t.name).sort((x, y) => (x.n || x.ord || 1e6) - (y.n || y.ord || 1e6))); };
 
 /* ---------- MCP：一行一条 JSON-RPC ---------- */
-const GUIDE = '用这个接口把文章、视频、播客一条条放进本人的 App。三页：「文章」「视频」「播客」，同一条只在一页。平时都放 feed，App 按类型分到自己那一页，各页照次序排；place 写 video、podcast 的是长期按主题留着的。本人说「把这个放进来」时：get_app 看有哪些主题；真的打开内容看过；save_item 放进去（一句话、讲了什么、能用在哪、可信吗；视频和播客只有几段值得看时写 segs）；preview 给本人看；本人明确同意后才 publish。没看过的部分在「可信吗」里写明，网址不能编。自己找内容前先 read_feedback，照本人的喜欢和不喜欢来。只有本人想换成自己的一套时，才用 set_app、save_topic、start_fresh。';
+const GUIDE = '用这个接口把文章、视频、播客一条条放进本人的 App。三页：「文章」「视频」「播客」，同一条只在一页。平时都放 feed，App 按类型分到自己那一页：文章、视频照次序排，播客页只有主题，新的排在自己主题的最前面；place 写 video、podcast 的是长期按主题留着的。本人说「把这个放进来」时：get_app 看有哪些主题；真的打开内容看过；save_item 放进去（一句话、讲了什么、能用在哪、可信吗；视频和播客只有几段值得看时写 segs）；preview 给本人看；本人明确同意后才 publish。没看过的部分在「可信吗」里写明，网址不能编。自己找内容前先 read_feedback，照本人的喜欢和不喜欢来。只有本人想换成自己的一套时，才用 set_app、save_topic、start_fresh。';
 /* 照 inputSchema 查一遍参数，说清哪里不对 */
 function fits(s, v, w) {
   const is = { string: x => typeof x === 'string', number: x => Number.isFinite(x), integer: x => Number.isInteger(x), boolean: x => typeof x === 'boolean', array: Array.isArray, object: x => !!x && typeof x === 'object' && !Array.isArray(x) };

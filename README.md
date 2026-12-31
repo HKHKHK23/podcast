@@ -73,7 +73,7 @@ App 的图标是 `icon-180.png`、`icon-512.png` 和 `app/` 里的同名文件�
 | 文件 | 内容 |
 |---|---|
 | `app/config.js` | 名字、时区、主题的次序和线条画 |
-| `app/feed.json` | 排好次序的清单，App 自己分到「文章」「视频」「播客」三页 |
+| `app/feed.json` | 排好次序的清单，App 自己分到「文章」「视频」「播客」三页；播客页只按主题排 |
 | `app/picks2.json` | 「视频」页里按主题留着的 |
 | `episodes/shows.json` | 「播客」页里别人的节目，声音用节目自己公开的地址 |
 | `episodes/index.json` | 「播客」页里自己做的节目 |

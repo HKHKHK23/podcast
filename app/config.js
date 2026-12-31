@@ -6,6 +6,7 @@ window.CONF = {
  "daily": true,
  "feedback": { "host": "hkhkhk23.github.io", "url": "https://docs.google.com/forms/d/e/1FAIpQLSf-Jwjr4NRXNpbYjchJuLxLtzl-x4M3Z1yVv8raGj27C8SRkA/formResponse", "field": "entry.75312818" },
  "topics": [
+  { "name": "科技访谈", "art": "科技访谈" },
   { "name": "AI 基础", "art": "AI 基础" },
   { "name": "动画和短片", "art": "动画和短片" },
   { "name": "AI 前沿", "art": "AI 前沿" },
@@ -13,7 +14,6 @@ window.CONF = {
   { "name": "推荐书", "art": "推荐书" },
   { "name": "哲学基础", "art": "哲学基础" },
   { "name": "审美", "art": "审美" },
-  { "name": "科技访谈", "art": "科技访谈" },
   { "name": "生物", "art": "生物" },
   { "name": "设计和好玩", "art": "设计和好玩" },
   { "name": "历史与故事", "art": "" }
