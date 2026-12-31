@@ -1051,7 +1051,7 @@
   }
 
   /* ---------- 笔记 ---------- */
-  /* 没记下的草稿，每个视频各一份：{ 视频: { text, at } }；6.7 以前全部视频共用一份 { id, text, at } */
+  /* 没记下的草稿，每个视频各一份：{ 视频: { text, at } }；6.7 以前所有视频共用一份 { id, text, at } */
   function drafts() {
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY + '-draft')); } catch (e) {}
     return !d || typeof d !== 'object' ? {} : typeof d.id === 'string' ? { [d.id]: { text: d.text, at: d.at } } : d;
