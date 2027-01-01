@@ -1109,6 +1109,7 @@
     for (const e of App.ep.list()) {
       const t = hist.get(e.key), v = e.done ? -1 : Math.floor(e.pos);
       if (!t || !v || was[e.id] === v) continue;
+      if (v > 0 && e.segs?.length && Math.abs(v - e.segs[0][0]) < 3) continue; // 打开时自动跳到第一段开头，还没真听
       now[e.id] = v; add.push({ i: idIn(e), k: e.key, a: 'at', v, t });
     }
     if (!add.length) return;
